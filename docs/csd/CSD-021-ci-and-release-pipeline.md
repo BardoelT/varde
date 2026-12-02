@@ -3,7 +3,7 @@ id: CSD-021
 title: CI and release pipeline
 status: approved
 owner: Thijs Bardoel
-version: 0.11
+version: 0.12
 last_updated: 02/12/2026
 related: [CSD-000, CSD-023, CSD-038]
 ---
@@ -21,7 +21,7 @@ The pipeline and the toolchain it uses also go out of date: the release run of 2
 - A universal macOS `.dmg` (Apple Silicon and Intel) attached to a draft GitHub Release.
 - The update files that the in-app update (CSD-023) needs: a signed universal `.app.tar.gz` with its `.sig`, and a `latest.json`, attached to the same draft release.
 - The bundle settings in `tauri.conf.json` that the `.dmg` and the update files need.
-- A weekly dependency check that can also be started by hand: Dependabot pull requests for the actions, the Cargo dependencies and the npm dependencies, and a toolchain check that reports when the pinned Rust or Node version is behind (REQ-14 to REQ-20).
+- A weekly dependency check that can also be started by hand: Dependabot pull requests for the actions, the Cargo dependencies and the npm dependencies, and a toolchain check that reports when the pinned Rust or Node version is behind (REQ-14 to REQ-22).
 
 ### 2.2 Non-goals
 - NG-1: Publishing a release automatically. The owner publishes the draft.
@@ -31,7 +31,7 @@ The pipeline and the toolchain it uses also go out of date: the release run of 2
 - NG-5: Releases from pre-release tags such as `v0.1.0-rc1`.
 - NG-6: (removed in v0.5) The strict CSP is set in `src-tauri/tauri.conf.json` (OQ-1 resolved). It is not a requirement of this pipeline.
 - NG-7: Checks on pull requests or on pushes to any branch. The owner runs them locally before tagging, and the release run repeats them. Dependabot pull requests get no check run either; the owner runs the checks locally before merging them.
-- NG-8: Merging dependency updates automatically, and raising the pinned Rust or Node version automatically. The checks only propose or report; the owner decides.
+- NG-8: Merging anything into `main` automatically, and raising the pinned Rust or Node version automatically. The dependency check merges only into `maintenance` (REQ-21); the owner merges `maintenance` into `main`. The toolchain check only reports.
 
 ## 3. Definitions
 | Term | Meaning |
@@ -41,6 +41,7 @@ The pipeline and the toolchain it uses also go out of date: the release run of 2
 | **App version** | The `version` in `src-tauri/Cargo.toml` and in `src-tauri/tauri.conf.json`. |
 | **Update files** | `Varde_<version>_universal.app.tar.gz`, its signature `Varde_<version>_universal.app.tar.gz.sig` and `latest.json`. |
 | **Dependency check** | The weekly run of Dependabot (`.github/dependabot.yml`) over three ecosystems: `github-actions`, `cargo` and `npm`. |
+| **Maintenance flow** | The workflow `.github/workflows/maintenance-flow.yml`: it merges Dependabot pull requests into `maintenance` and keeps one pull request from `maintenance` into `main` open. |
 | **Toolchain check** | The workflow `.github/workflows/toolchain-check.yml`, which compares the pinned Rust version (`rust-toolchain.toml`) and the pinned Node version (`release.yml`) with the latest stable Rust release and the latest Node LTS release. |
 | **Updater key** | The minisign key pair that signs the update archive. The public key is in `tauri.conf.json` (CSD-023 CON-3), the private key and its password are the Actions secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. It is separate from Apple signing. |
 
@@ -70,7 +71,9 @@ The dependency check runs apart from the release run:
 flowchart TD
     W[Every Monday, or started by hand] --> D[Dependabot: github-actions, cargo, npm]
     D --> P[One grouped pull request per ecosystem<br/>against maintenance]
-    P --> O[Owner reviews, runs the checks locally,<br/>merges into maintenance, then maintenance into main]
+    P --> M[Maintenance flow merges each pull request<br/>into maintenance]
+    M --> Q[One pull request maintenance into main]
+    Q --> O[Owner runs the checks locally and merges]
     W --> T[Toolchain check: Rust and Node pins]
     T --> B{Pin behind the latest stable?}
     B -- Yes --> I[Open or update the one toolchain issue]
@@ -341,13 +344,13 @@ Scenario: Starting the check by hand
   Then the check runs at once and opens its pull requests
 ```
 
-**REQ-16: Updates are never merged automatically** *(unwanted behaviour)*
-If a dependency update pull request is opened, then the pipeline shall leave it open for the owner and shall not merge it.
+**REQ-16: Nothing reaches main without the owner** *(unwanted behaviour)*
+If dependency updates are on `maintenance`, then the pipeline shall leave the pull request from `maintenance` into `main` open for the owner and shall not merge it.
 
 ```gherkin
 @AC-16.1
-Scenario: A pull request stays open
-  Given a dependency update pull request is open
+Scenario: The pull request into main stays open
+  Given the pull request from "maintenance" into "main" is open
   When no one acts on it
   Then it stays open and unmerged
 ```
@@ -415,9 +418,57 @@ Scenario: Permissions and files
   And it creates no commit, branch or pull request
 ```
 
+**REQ-21: Dependabot pull requests merge into maintenance** *(event-driven)*
+When Dependabot opens or updates a pull request against `maintenance`, the maintenance flow shall merge it into `maintenance`, unless the pull request changes a file under `.github/workflows/`, which the workflow token may not write. Such a pull request stays open for the owner. The flow shall never check out or run code from the pull request.
+
+```gherkin
+@AC-21.1
+Scenario: A Cargo update pull request
+  Given Dependabot opens a pull request for the "cargo" group against "maintenance"
+  When the maintenance flow runs
+  Then the pull request is merged into "maintenance"
+
+@AC-21.2
+Scenario: An actions update pull request
+  Given Dependabot opens a pull request that changes a file under ".github/workflows/"
+  When the maintenance flow runs
+  Then the flow leaves it open and logs a notice that the owner merges it
+
+@AC-21.3
+Scenario: Another author
+  Given a pull request against "maintenance" from someone other than Dependabot
+  When the maintenance flow is considered
+  Then it does not merge it
+```
+
+**REQ-22: One pull request from maintenance into main** *(event-driven)*
+When `maintenance` is ahead of `main` and no pull request from `maintenance` into `main` is open, the maintenance flow shall open one. If one is open, then the flow shall leave it, so later merges only add commits to it.
+
+```gherkin
+@AC-22.1
+Scenario: The first update lands
+  Given "maintenance" is level with "main"
+  When Dependabot's first pull request is merged into "maintenance"
+  Then one pull request from "maintenance" into "main" is open
+
+@AC-22.2
+Scenario: Further updates land
+  Given the pull request from "maintenance" into "main" is open
+  When the next Dependabot pull request is merged into "maintenance"
+  Then no second pull request is opened
+  And the open one shows the new commits
+
+@AC-22.3
+Scenario: Nothing to release
+  Given "maintenance" is level with "main"
+  When the maintenance flow runs
+  Then no pull request is opened
+```
+
 ## 5. Interfaces and contracts
 - `.github/workflows/release.yml`: the release workflow. It runs on tags matching `v[0-9]+.[0-9]+.[0-9]+` and holds the check jobs and the release job. There is no workflow for pull requests or pushes.
 - `.github/dependabot.yml`: one weekly entry (Monday) each for `github-actions`, `cargo` (`/`, where `Cargo.lock` lives) and `npm` (`/`). Each entry has one group for all its updates and `target-branch: maintenance`. Dependabot is a GitHub service, not a workflow, so it is not run on a runner.
+- `.github/workflows/maintenance-flow.yml`: runs on `pull_request_target` against `maintenance` (it only acts for the author `dependabot[bot]`) and on `push` to `maintenance`. It merges the Dependabot pull request with `gh pr merge --merge` and then opens the one `maintenance` into `main` pull request if `maintenance` is ahead and none is open. Permissions: `contents: write` and `pull-requests: write`. Opening the pull request needs the repository setting Actions > General > "Allow GitHub Actions to create and approve pull requests" turned on.
 - `.github/workflows/toolchain-check.yml`: runs on a weekly `schedule` and on `workflow_dispatch`. It reads the latest stable Rust and Node LTS versions from their public release feeds, with no secret, and opens, updates or closes one issue labelled `toolchain`.
 - `package.json` and `package-lock.json` at the repository root: they hold the dev-only dependencies of the DOM tests and the `npm test` script. The workflow installs them from the lock file (`npm ci`) in the check job.
 - `rust-toolchain.toml` at the repository root: the exact Rust version (with rustfmt, clippy and both macOS targets) used locally and in the release run. The workflow installs the same version explicitly, because the install action cannot read the file.
@@ -428,11 +479,11 @@ Scenario: Permissions and files
 
 ## 6. Constraints
 - CON-1: The macOS checks and the `.dmg` build use `macos-latest`; the Windows jobs of CSD-038 use `windows-latest`. Rationale: the `.dmg` can only be built on macOS and the Windows setup file on Windows.
-- CON-2: Workflows request read-only repository permission, and only the release job (and, for issues only, the toolchain check) gets write access. Rationale: least privilege; the repository is public.
+- CON-2: Workflows request read-only repository permission, and only the release job, the toolchain check (issues only) and the maintenance flow (pull requests and `maintenance` only) get write access. Rationale: least privilege; the repository is public.
 - CON-3: Workflow files and bundle settings change only with the owner's approval. Rationale: `CLAUDE.md` asks first for `.github/workflows/` and `tauri.conf.json`.
 - CON-4: Dependency licences stay MIT, Apache-2.0, BSD or compatible. Rationale: `CLAUDE.md` Dependencies rule.
 - CON-5: JavaScript dependencies exist only for the frontend tests, are dev-only, are installed from the lock file and never enter the app bundle; the app itself needs no Node and no build step. Rationale: `CLAUDE.md` says no npm build step, and the owner approved this tests-only exception.
-- CON-6: Every third-party action in a workflow, including the toolchain check, is pinned to a full 40-character commit SHA, with the readable version as a trailing comment. Rationale: a moved tag cannot change what a release run executes; the repository is public and builds the app people install.
+- CON-6: Every third-party action in a workflow, including the toolchain check and the maintenance flow, is pinned to a full 40-character commit SHA, with the readable version as a trailing comment. Rationale: a moved tag cannot change what a release run executes; the repository is public and builds the app people install.
 - CON-7: Cargo commands that resolve dependencies in the release run (`clippy`, `test`, `tauri build`, `install`) use `--locked`, so the run builds what `Cargo.lock` says. Rationale: a release must not pick up newer dependencies than the ones that were tested.
 - CON-8: The Rust version in `rust-toolchain.toml` and the `toolchain` of the install action in `release.yml` are the same, and change in one commit. Rationale: the checks and the release build use the compiler the owner tested with.
 
@@ -450,7 +501,8 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 | AC-10.1, AC-10.2 | Confirm the repository has only the two updater key secrets, the run completes, and read the log for the key and the password. |
 | AC-13.1 | Push a throwaway tag on a scratch fork without one of the secrets and read the run. |
 
-| AC-14.1, AC-14.2, AC-14.3, AC-15.1, AC-16.1, AC-17.1 | Merge the config, start "Check for updates" for each ecosystem on GitHub and read the pull requests, their target branch and the `uses:` lines. Wait one Monday for the scheduled run. |
+| AC-14.1, AC-14.2, AC-14.3, AC-15.1, AC-17.1 | Merge the config, start "Check for updates" for each ecosystem on GitHub and read the pull requests, their target branch and the `uses:` lines. Wait one Monday for the scheduled run. |
+| AC-16.1, AC-21.1, AC-21.2, AC-21.3, AC-22.1, AC-22.2, AC-22.3 | After the first Dependabot run: read the maintenance flow runs, the merged pull requests on `maintenance` and the one pull request into `main`; merge a second update and check no second pull request opens; leave a workflow-file update open and check the notice. |
 | AC-18.1 | Run the release workflow after the action bumps and search its log for "Node.js 20". |
 | AC-19.1, AC-19.2, AC-19.3, AC-19.4 | Start the toolchain check by hand with a deliberately old pin on a scratch branch, with the issue open, and with current pins. Read the issue each time. |
 | AC-20.1 | Read the workflow file. |
@@ -462,6 +514,7 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 - OQ-4: (resolved 02/12/2026) The toolchain check compares the Node pin with the latest LTS release, not the latest Current, so an odd-numbered release never triggers an issue.
 
 ## 9. Changelog
+- 0.12 (02/12/2026): Dependabot pull requests are merged into `maintenance` by a workflow, and one pull request from `maintenance` into `main` is kept open for the owner (new REQ-21, REQ-22; REQ-16 narrowed to `main`; NG-8 narrowed; definition, flow, section 5, CON-2, CON-6, section 7). Dependabot itself can only open pull requests, so the merge step is a workflow. Pull requests that change workflow files stay for the owner, because the workflow token may not write them. Requested by the owner, who approved the change.
 - 0.11 (02/12/2026): The dependency pull requests target a `maintenance` branch instead of `development` (REQ-14, AC-14.1, flow, section 5), so update batches stay apart from feature work. The owner merges them into `maintenance` and `maintenance` reaches `main` through a pull request, like `development`. Requested by the owner, who approved the change.
 - 0.10 (02/12/2026): Dependencies and toolchains are kept current (GitHub issue 92): a weekly Dependabot check for the actions, Cargo and npm with grouped pull requests against `development` (new REQ-14 to REQ-17, REQ-18 for the Node.js 20 warning), a manual start (REQ-15) and a toolchain check for the Rust and Node pins that keeps one issue (REQ-19, REQ-20). New NG-8, definitions, flow, section 5, CON-2 and CON-6 widened, section 7, OQ-4. Back to `draft` until re-approved.
 - 0.9 (26/11/2026): Windows joins the pipeline (CSD-038, GitHub issue 86): NG-3 now excludes only Linux, CON-1 allows `windows-latest`, `related` adds CSD-038. The Windows checks, build, smoke test and `latest.json` entry are specified in CSD-038 and extend REQ-1, REQ-4, REQ-7 to REQ-9 and REQ-12. Back to `draft` until re-approved.
