@@ -153,21 +153,24 @@ test('test_csd036_ac_3_1_escape_closes_only_the_picker', async () => {
 });
 
 test('test_csd036_ac_3_2_other_ways_to_close_it', async () => {
-  const app = await jobDialog();
-  const field = startDate(app);
-  await click(app, field);
-  field.ownerDocument.body.dispatchEvent(new app.window.MouseEvent('mousedown', { bubbles: true }));
-  assert.equal(picker(app), null, 'a click outside');
-  await click(app, field);
-  key(app, field, 'Tab');
-  assert.equal(picker(app), null, 'Tab');
-  await click(app, field);
-  await click(app, cellOf(app, '2026-11-10'));
-  assert.equal(picker(app), null, 'a pick');
-  await click(app, field);
-  app.$('job-dialog').close();
-  assert.equal(picker(app), null, 'closing the dialog');
-  app.close();
+  // The picker opens on the current month, and the test picks a day of November 2026: pin the clock.
+  await withClock(async () => {
+    const app = await jobDialog();
+    const field = startDate(app);
+    await click(app, field);
+    field.ownerDocument.body.dispatchEvent(new app.window.MouseEvent('mousedown', { bubbles: true }));
+    assert.equal(picker(app), null, 'a click outside');
+    await click(app, field);
+    key(app, field, 'Tab');
+    assert.equal(picker(app), null, 'Tab');
+    await click(app, field);
+    await click(app, cellOf(app, '2026-11-10'));
+    assert.equal(picker(app), null, 'a pick');
+    await click(app, field);
+    app.$('job-dialog').close();
+    assert.equal(picker(app), null, 'closing the dialog');
+    app.close();
+  });
 });
 
 test('test_csd036_ac_4_1_the_grid_of_november_2026', async () => {
