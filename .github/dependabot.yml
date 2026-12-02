@@ -1,11 +1,11 @@
 # CSD-021 REQ-14 to REQ-17: a weekly check for newer versions, one grouped pull request per
-# ecosystem against development. Nothing merges automatically (REQ-16). GitHub actions stay pinned to
+# ecosystem against maintenance. Nothing merges automatically (REQ-16). GitHub actions stay pinned to
 # a full commit SHA with the version as a comment (CON-6): Dependabot keeps that form.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
-    target-branch: development
+    target-branch: maintenance
     schedule:
       interval: weekly
       day: monday
@@ -14,7 +14,7 @@ updates:
         patterns: ["*"]
   - package-ecosystem: cargo
     directory: /
-    target-branch: development
+    target-branch: maintenance
     schedule:
       interval: weekly
       day: monday
@@ -23,7 +23,7 @@ updates:
         patterns: ["*"]
   - package-ecosystem: npm
     directory: /
-    target-branch: development
+    target-branch: maintenance
     schedule:
       interval: weekly
       day: monday
