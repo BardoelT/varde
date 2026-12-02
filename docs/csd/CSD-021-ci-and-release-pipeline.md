@@ -3,7 +3,7 @@ id: CSD-021
 title: CI and release pipeline
 status: approved
 owner: Thijs Bardoel
-version: 0.10
+version: 0.11
 last_updated: 02/12/2026
 related: [CSD-000, CSD-023, CSD-038]
 ---
@@ -69,8 +69,8 @@ The dependency check runs apart from the release run:
 ```mermaid
 flowchart TD
     W[Every Monday, or started by hand] --> D[Dependabot: github-actions, cargo, npm]
-    D --> P[One grouped pull request per ecosystem<br/>against development]
-    P --> O[Owner reviews, runs the checks locally, merges]
+    D --> P[One grouped pull request per ecosystem<br/>against maintenance]
+    P --> O[Owner reviews, runs the checks locally,<br/>merges into maintenance, then maintenance into main]
     W --> T[Toolchain check: Rust and Node pins]
     T --> B{Pin behind the latest stable?}
     B -- Yes --> I[Open or update the one toolchain issue]
@@ -308,14 +308,14 @@ Scenario Outline: A secret is missing
 ```
 
 **REQ-14: A weekly dependency check** *(event-driven)*
-When a week has passed since the last check, the dependency check shall look for newer versions of the pinned GitHub Actions, the Cargo dependencies and the npm dependencies, and shall open one grouped pull request per ecosystem against `development`.
+When a week has passed since the last check, the dependency check shall look for newer versions of the pinned GitHub Actions, the Cargo dependencies and the npm dependencies, and shall open one grouped pull request per ecosystem against `maintenance`.
 
 ```gherkin
 @AC-14.1
 Scenario: A newer version exists
   Given a newer version of a Cargo dependency exists
   When the Monday check runs
-  Then one pull request for the "cargo" ecosystem is open against "development"
+  Then one pull request for the "cargo" ecosystem is open against "maintenance"
   And it groups all Cargo updates found
 
 @AC-14.2
@@ -417,7 +417,7 @@ Scenario: Permissions and files
 
 ## 5. Interfaces and contracts
 - `.github/workflows/release.yml`: the release workflow. It runs on tags matching `v[0-9]+.[0-9]+.[0-9]+` and holds the check jobs and the release job. There is no workflow for pull requests or pushes.
-- `.github/dependabot.yml`: one weekly entry (Monday) each for `github-actions`, `cargo` (`/`, where `Cargo.lock` lives) and `npm` (`/`). Each entry has one group for all its updates and `target-branch: development`. Dependabot is a GitHub service, not a workflow, so it is not run on a runner.
+- `.github/dependabot.yml`: one weekly entry (Monday) each for `github-actions`, `cargo` (`/`, where `Cargo.lock` lives) and `npm` (`/`). Each entry has one group for all its updates and `target-branch: maintenance`. Dependabot is a GitHub service, not a workflow, so it is not run on a runner.
 - `.github/workflows/toolchain-check.yml`: runs on a weekly `schedule` and on `workflow_dispatch`. It reads the latest stable Rust and Node LTS versions from their public release feeds, with no secret, and opens, updates or closes one issue labelled `toolchain`.
 - `package.json` and `package-lock.json` at the repository root: they hold the dev-only dependencies of the DOM tests and the `npm test` script. The workflow installs them from the lock file (`npm ci`) in the check job.
 - `rust-toolchain.toml` at the repository root: the exact Rust version (with rustfmt, clippy and both macOS targets) used locally and in the release run. The workflow installs the same version explicitly, because the install action cannot read the file.
@@ -462,6 +462,7 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 - OQ-4: (resolved 02/12/2026) The toolchain check compares the Node pin with the latest LTS release, not the latest Current, so an odd-numbered release never triggers an issue.
 
 ## 9. Changelog
+- 0.11 (02/12/2026): The dependency pull requests target a `maintenance` branch instead of `development` (REQ-14, AC-14.1, flow, section 5), so update batches stay apart from feature work. The owner merges them into `maintenance` and `maintenance` reaches `main` through a pull request, like `development`. Requested by the owner, who approved the change.
 - 0.10 (02/12/2026): Dependencies and toolchains are kept current (GitHub issue 92): a weekly Dependabot check for the actions, Cargo and npm with grouped pull requests against `development` (new REQ-14 to REQ-17, REQ-18 for the Node.js 20 warning), a manual start (REQ-15) and a toolchain check for the Rust and Node pins that keeps one issue (REQ-19, REQ-20). New NG-8, definitions, flow, section 5, CON-2 and CON-6 widened, section 7, OQ-4. Back to `draft` until re-approved.
 - 0.9 (26/11/2026): Windows joins the pipeline (CSD-038, GitHub issue 86): NG-3 now excludes only Linux, CON-1 allows `windows-latest`, `related` adds CSD-038. The Windows checks, build, smoke test and `latest.json` entry are specified in CSD-038 and extend REQ-1, REQ-4, REQ-7 to REQ-9 and REQ-12. Back to `draft` until re-approved.
 - 0.8 (18/11/2026): REQ-9 now stops the run before the build when a release for the tag exists, draft or published (new AC-9.2), because an old draft would otherwise sit next to the new one. Flow diagram follows. Back to `draft` until re-approved.
