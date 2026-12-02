@@ -3,8 +3,8 @@ id: CSD-021
 title: CI and release pipeline
 status: approved
 owner: Thijs Bardoel
-version: 0.9
-last_updated: 26/11/2026
+version: 0.10
+last_updated: 02/12/2026
 related: [CSD-000, CSD-023, CSD-038]
 ---
 
@@ -13,12 +13,15 @@ related: [CSD-000, CSD-023, CSD-038]
 ## 1. Intent
 The repository has no automated checks and no way to produce an installable app. Format, lint and test failures (Rust and frontend) are only caught if the owner runs them by hand, and a release means building a `.dmg` on one Mac. This capability adds one GitHub Actions pipeline that runs only when a version tag is pushed: it runs the checks, builds the app and leaves a draft GitHub Release for the owner to publish. Nothing runs on pull requests or merges. It is for the owner, who is the only publisher. GitHub issue 29 asked for it.
 
+The pipeline and the toolchain it uses also go out of date: the release run of 27/11/2026 warned that `actions/checkout` and `actions/setup-node` target Node.js 20, which GitHub is retiring. Since v0.10 a weekly dependency check keeps the pinned actions, the Rust and npm dependencies and the pinned toolchains current (GitHub issue 92).
+
 ## 2. Scope
 ### 2.1 In scope
 - A release run triggered by a stable version tag, with guards on the tag. It starts with the checks: format, lint, the Rust tests, the frontend DOM tests and the `cargo deny` licence and advisory check.
 - A universal macOS `.dmg` (Apple Silicon and Intel) attached to a draft GitHub Release.
 - The update files that the in-app update (CSD-023) needs: a signed universal `.app.tar.gz` with its `.sig`, and a `latest.json`, attached to the same draft release.
 - The bundle settings in `tauri.conf.json` that the `.dmg` and the update files need.
+- A weekly dependency check that can also be started by hand: Dependabot pull requests for the actions, the Cargo dependencies and the npm dependencies, and a toolchain check that reports when the pinned Rust or Node version is behind (REQ-14 to REQ-20).
 
 ### 2.2 Non-goals
 - NG-1: Publishing a release automatically. The owner publishes the draft.
@@ -27,7 +30,8 @@ The repository has no automated checks and no way to produce an installable app.
 - NG-4: (removed in v0.7) Updating from inside the app is now CSD-023. Key rotation for the update signature, release channels and `tauri-action` stay out.
 - NG-5: Releases from pre-release tags such as `v0.1.0-rc1`.
 - NG-6: (removed in v0.5) The strict CSP is set in `src-tauri/tauri.conf.json` (OQ-1 resolved). It is not a requirement of this pipeline.
-- NG-7: Checks on pull requests or on pushes to any branch. The owner runs them locally before tagging, and the release run repeats them.
+- NG-7: Checks on pull requests or on pushes to any branch. The owner runs them locally before tagging, and the release run repeats them. Dependabot pull requests get no check run either; the owner runs the checks locally before merging them.
+- NG-8: Merging dependency updates automatically, and raising the pinned Rust or Node version automatically. The checks only propose or report; the owner decides.
 
 ## 3. Definitions
 | Term | Meaning |
@@ -36,6 +40,8 @@ The repository has no automated checks and no way to produce an installable app.
 | **Release tag** | A tag of the form `vMAJOR.MINOR.PATCH`, for example `v0.1.0`. |
 | **App version** | The `version` in `src-tauri/Cargo.toml` and in `src-tauri/tauri.conf.json`. |
 | **Update files** | `Varde_<version>_universal.app.tar.gz`, its signature `Varde_<version>_universal.app.tar.gz.sig` and `latest.json`. |
+| **Dependency check** | The weekly run of Dependabot (`.github/dependabot.yml`) over three ecosystems: `github-actions`, `cargo` and `npm`. |
+| **Toolchain check** | The workflow `.github/workflows/toolchain-check.yml`, which compares the pinned Rust version (`rust-toolchain.toml`) and the pinned Node version (`release.yml`) with the latest stable Rust release and the latest Node LTS release. |
 | **Updater key** | The minisign key pair that signs the update archive. The public key is in `tauri.conf.json` (CSD-023 CON-3), the private key and its password are the Actions secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. It is separate from Apple signing. |
 
 ## 4. Requirements
@@ -57,6 +63,18 @@ flowchart TD
     E --> J[Write latest.json]
     J --> G[Create draft GitHub Release with<br/>the dmg and the update files]
     G --> H[Owner reviews and publishes]
+```
+
+The dependency check runs apart from the release run:
+```mermaid
+flowchart TD
+    W[Every Monday, or started by hand] --> D[Dependabot: github-actions, cargo, npm]
+    D --> P[One grouped pull request per ecosystem<br/>against development]
+    P --> O[Owner reviews, runs the checks locally, merges]
+    W --> T[Toolchain check: Rust and Node pins]
+    T --> B{Pin behind the latest stable?}
+    B -- Yes --> I[Open or update the one toolchain issue]
+    B -- No --> Z[Close the issue if open]
 ```
 
 **REQ-1: Checks only in the release run** *(event-driven)*
@@ -289,8 +307,118 @@ Scenario Outline: A secret is missing
     | TAURI_SIGNING_PRIVATE_KEY_PASSWORD   |
 ```
 
+**REQ-14: A weekly dependency check** *(event-driven)*
+When a week has passed since the last check, the dependency check shall look for newer versions of the pinned GitHub Actions, the Cargo dependencies and the npm dependencies, and shall open one grouped pull request per ecosystem against `development`.
+
+```gherkin
+@AC-14.1
+Scenario: A newer version exists
+  Given a newer version of a Cargo dependency exists
+  When the Monday check runs
+  Then one pull request for the "cargo" ecosystem is open against "development"
+  And it groups all Cargo updates found
+
+@AC-14.2
+Scenario: Everything is current
+  Given every watched dependency is at its latest version
+  When the Monday check runs
+  Then no pull request is opened
+
+@AC-14.3
+Scenario: The three ecosystems are watched
+  When the dependency check is configured
+  Then it covers "github-actions", "cargo" and "npm"
+```
+
+**REQ-15: A manual dependency check** *(ubiquitous)*
+The owner shall be able to start the dependency check by hand at any time.
+
+```gherkin
+@AC-15.1
+Scenario: Starting the check by hand
+  Given the owner opens Insights > Dependency graph > Dependabot on GitHub
+  When the owner chooses "Check for updates" for an ecosystem
+  Then the check runs at once and opens its pull requests
+```
+
+**REQ-16: Updates are never merged automatically** *(unwanted behaviour)*
+If a dependency update pull request is opened, then the pipeline shall leave it open for the owner and shall not merge it.
+
+```gherkin
+@AC-16.1
+Scenario: A pull request stays open
+  Given a dependency update pull request is open
+  When no one acts on it
+  Then it stays open and unmerged
+```
+
+**REQ-17: Action updates keep their pin** *(unwanted behaviour)*
+If an update changes a third-party action, then the pull request shall pin it to a full 40-character commit SHA with the readable version as a trailing comment (CON-6).
+
+```gherkin
+@AC-17.1
+Scenario: An action is bumped
+  Given a pull request that updates "actions/checkout"
+  When its diff is read
+  Then the "uses:" line holds a full 40-character SHA
+  And ends with a comment naming the new version
+```
+
+**REQ-18: Workflows run on a supported Node.js runtime** *(ubiquitous)*
+The workflows shall use action versions that run on a Node.js runtime GitHub supports, so a run shows no Node.js deprecation warning for an action.
+
+```gherkin
+@AC-18.1
+Scenario: No Node.js deprecation warning
+  Given a finished release run
+  When its log is read
+  Then it contains no warning that an action targets "Node.js 20"
+```
+
+**REQ-19: A weekly toolchain check** *(event-driven)*
+When a week has passed, or the owner starts it by hand, the toolchain check shall compare the Rust version in `rust-toolchain.toml` and the Node version in `release.yml` with the latest stable Rust release and the latest Node LTS release. If either is behind, then it shall open one issue naming the pinned and the latest version, or update that issue if it is already open. If both are current, then it shall close that issue.
+
+```gherkin
+@AC-19.1
+Scenario: Rust is behind
+  Given "rust-toolchain.toml" pins "1.99.1" and the latest stable Rust is "1.100.0"
+  When the toolchain check runs
+  Then one open issue names "1.99.1" and "1.100.0"
+
+@AC-19.2
+Scenario: The issue is already open
+  Given the toolchain issue is open
+  When the toolchain check runs again and finds a still newer version
+  Then the same issue is updated and no second issue is opened
+
+@AC-19.3
+Scenario: Both pins are current
+  Given both pinned versions equal the latest stable Rust and the latest Node LTS
+  When the toolchain check runs
+  Then no issue is open, and an open toolchain issue is closed
+
+@AC-19.4
+Scenario: Started by hand
+  Given the owner starts "toolchain-check" from the Actions tab
+  When the run finishes
+  Then it has made the same comparison as the weekly run
+```
+
+**REQ-20: The toolchain check changes nothing but its issue** *(ubiquitous)*
+The toolchain check shall change no file and no setting in the repository, and shall use no secret other than the token GitHub provides to the workflow run.
+
+```gherkin
+@AC-20.1
+Scenario: Permissions and files
+  When "toolchain-check.yml" is read
+  Then it asks for "contents: read" and "issues: write" only
+  And it creates no commit, branch or pull request
+```
+
 ## 5. Interfaces and contracts
-- `.github/workflows/release.yml`: the only workflow. It runs on tags matching `v[0-9]+.[0-9]+.[0-9]+` and holds the check jobs and the release job. There is no workflow for pull requests or pushes.
+- `.github/workflows/release.yml`: the release workflow. It runs on tags matching `v[0-9]+.[0-9]+.[0-9]+` and holds the check jobs and the release job. There is no workflow for pull requests or pushes.
+- `.github/dependabot.yml`: one weekly entry (Monday) each for `github-actions`, `cargo` (`/`, where `Cargo.lock` lives) and `npm` (`/`). Each entry has one group for all its updates and `target-branch: development`. Dependabot is a GitHub service, not a workflow, so it is not run on a runner.
+- `.github/workflows/toolchain-check.yml`: runs on a weekly `schedule` and on `workflow_dispatch`. It reads the latest stable Rust and Node LTS versions from their public release feeds, with no secret, and opens, updates or closes one issue labelled `toolchain`.
 - `package.json` and `package-lock.json` at the repository root: they hold the dev-only dependencies of the DOM tests and the `npm test` script. The workflow installs them from the lock file (`npm ci`) in the check job.
 - `rust-toolchain.toml` at the repository root: the exact Rust version (with rustfmt, clippy and both macOS targets) used locally and in the release run. The workflow installs the same version explicitly, because the install action cannot read the file.
 - `deny.toml`: the allowed licences for `cargo deny`, checked for the two macOS targets only.
@@ -300,11 +428,11 @@ Scenario Outline: A secret is missing
 
 ## 6. Constraints
 - CON-1: The macOS checks and the `.dmg` build use `macos-latest`; the Windows jobs of CSD-038 use `windows-latest`. Rationale: the `.dmg` can only be built on macOS and the Windows setup file on Windows.
-- CON-2: Workflows request read-only repository permission, and only the release job gets write access. Rationale: least privilege; the repository is public.
+- CON-2: Workflows request read-only repository permission, and only the release job (and, for issues only, the toolchain check) gets write access. Rationale: least privilege; the repository is public.
 - CON-3: Workflow files and bundle settings change only with the owner's approval. Rationale: `CLAUDE.md` asks first for `.github/workflows/` and `tauri.conf.json`.
 - CON-4: Dependency licences stay MIT, Apache-2.0, BSD or compatible. Rationale: `CLAUDE.md` Dependencies rule.
 - CON-5: JavaScript dependencies exist only for the frontend tests, are dev-only, are installed from the lock file and never enter the app bundle; the app itself needs no Node and no build step. Rationale: `CLAUDE.md` says no npm build step, and the owner approved this tests-only exception.
-- CON-6: Every third-party action in a workflow is pinned to a full 40-character commit SHA, with the readable version as a trailing comment. Rationale: a moved tag cannot change what a release run executes; the repository is public and builds the app people install.
+- CON-6: Every third-party action in a workflow, including the toolchain check, is pinned to a full 40-character commit SHA, with the readable version as a trailing comment. Rationale: a moved tag cannot change what a release run executes; the repository is public and builds the app people install.
 - CON-7: Cargo commands that resolve dependencies in the release run (`clippy`, `test`, `tauri build`, `install`) use `--locked`, so the run builds what `Cargo.lock` says. Rationale: a release must not pick up newer dependencies than the ones that were tested.
 - CON-8: The Rust version in `rust-toolchain.toml` and the `toolchain` of the install action in `release.yml` are the same, and change in one commit. Rationale: the checks and the release build use the compiler the owner tested with.
 
@@ -322,12 +450,19 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 | AC-10.1, AC-10.2 | Confirm the repository has only the two updater key secrets, the run completes, and read the log for the key and the password. |
 | AC-13.1 | Push a throwaway tag on a scratch fork without one of the secrets and read the run. |
 
+| AC-14.1, AC-14.2, AC-14.3, AC-15.1, AC-16.1, AC-17.1 | Merge the config, start "Check for updates" for each ecosystem on GitHub and read the pull requests, their target branch and the `uses:` lines. Wait one Monday for the scheduled run. |
+| AC-18.1 | Run the release workflow after the action bumps and search its log for "Node.js 20". |
+| AC-19.1, AC-19.2, AC-19.3, AC-19.4 | Start the toolchain check by hand with a deliberately old pin on a scratch branch, with the issue open, and with current pins. Read the issue each time. |
+| AC-20.1 | Read the workflow file. |
+
 ## 8. Open questions
 - OQ-1: (resolved 03/11/2026) A strict CSP is set in `src-tauri/tauri.conf.json` (default-src 'self', no remote scripts, no `unsafe-eval`).
 - OQ-2: Which follow-up CSD covers signing and notarization (NG-2)? Owner: Thijs.
 - OQ-3: Who bumps the app version, and in which commit, so the tag matches (REQ-5)? Owner: Thijs.
+- OQ-4: (resolved 02/12/2026) The toolchain check compares the Node pin with the latest LTS release, not the latest Current, so an odd-numbered release never triggers an issue.
 
 ## 9. Changelog
+- 0.10 (02/12/2026): Dependencies and toolchains are kept current (GitHub issue 92): a weekly Dependabot check for the actions, Cargo and npm with grouped pull requests against `development` (new REQ-14 to REQ-17, REQ-18 for the Node.js 20 warning), a manual start (REQ-15) and a toolchain check for the Rust and Node pins that keeps one issue (REQ-19, REQ-20). New NG-8, definitions, flow, section 5, CON-2 and CON-6 widened, section 7, OQ-4. Back to `draft` until re-approved.
 - 0.9 (26/11/2026): Windows joins the pipeline (CSD-038, GitHub issue 86): NG-3 now excludes only Linux, CON-1 allows `windows-latest`, `related` adds CSD-038. The Windows checks, build, smoke test and `latest.json` entry are specified in CSD-038 and extend REQ-1, REQ-4, REQ-7 to REQ-9 and REQ-12. Back to `draft` until re-approved.
 - 0.8 (18/11/2026): REQ-9 now stops the run before the build when a release for the tag exists, draft or published (new AC-9.2), because an old draft would otherwise sit next to the new one. Flow diagram follows. Back to `draft` until re-approved.
 - 0.7 (18/11/2026): The release also produces the update files for the in-app update (CSD-023, GitHub issue 39): a signed universal `.app.tar.gz` with its `.sig`, and a `latest.json` listing it under both `darwin-aarch64` and `darwin-x86_64`, all on the draft release (REQ-8 widened, new AC-8.2, new REQ-11 to REQ-13, definitions, flow, sections 2.1 and 5). REQ-10 now allows the two updater key secrets and no others (AC-10.1 reworded, new AC-10.2); the release is no longer free of secrets. NG-4 removed. Apple signing stays out (NG-2). Back to `draft` until re-approved.
