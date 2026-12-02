@@ -1,0 +1,50 @@
+# CSD-021 REQ-19, REQ-20: a weekly check that the pinned Rust and Node versions are not behind.
+# It changes no file: it only opens, updates or closes one issue.
+name: Toolchain check
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  toolchain:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Compare the pins with the latest releases
+        run: |
+          set -euo pipefail
+          pinned_rust=$(sed -nE 's/^channel *= *"([0-9]+\.[0-9]+\.[0-9]+)".*/\1/p' rust-toolchain.toml | head -n1)
+          pinned_node=$(sed -nE 's/^ *node-version: *"?([0-9]+)"?.*/\1/p' .github/workflows/release.yml | head -n1)
+          latest_rust=$(gh api repos/rust-lang/rust/releases/latest --jq .tag_name)
+          latest_node=$(curl -fsSL https://nodejs.org/dist/index.json | jq -r '[.[] | select(.lts != false)][0].version | ltrimstr("v") | split(".")[0]')
+          for v in "$pinned_rust" "$latest_rust"; do [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected Rust version: $v"; exit 1; }; done
+          for v in "$pinned_node" "$latest_node"; do [[ $v =~ ^[0-9]+$ ]] || { echo "Unexpected Node version: $v"; exit 1; }; done
+          echo "Rust: pinned $pinned_rust, latest $latest_rust"
+          echo "Node: pinned $pinned_node, latest LTS $latest_node"
+
+          behind=""
+          [[ $pinned_rust != "$latest_rust" ]] && behind+="- Rust: pinned \`$pinned_rust\` in \`rust-toolchain.toml\` and \`release.yml\`, latest stable \`$latest_rust\`"$'\n'
+          (( pinned_node < latest_node )) && behind+="- Node: pinned \`$pinned_node\` in \`release.yml\`, latest LTS \`$latest_node\`"$'\n'
+
+          title="Toolchain pins are behind the latest releases"
+          number=$(gh issue list --label toolchain --state open --json number --jq '.[0].number // empty')
+          if [[ -n $behind ]]; then
+            body=$(printf '%s\n\n%s\n%s' "The weekly toolchain check (CSD-021 REQ-19) found:" "$behind" "Change the pin in all its places in one commit (CSD-021 CON-8), then run the checks.")
+            gh label create toolchain --description "Pinned Rust or Node version is behind" --color 5319e7 2>/dev/null || true
+            if [[ -n $number ]]; then
+              gh issue edit "$number" --body "$body"
+            else
+              gh issue create --title "$title" --label toolchain --body "$body"
+            fi
+          elif [[ -n $number ]]; then
+            gh issue close "$number" --comment "Both pins are current again."
+          fi
