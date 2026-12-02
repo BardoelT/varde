@@ -1,5 +1,5 @@
 # CSD-021 REQ-14 to REQ-17: a weekly check for newer versions, one grouped pull request per
-# ecosystem against maintenance. Nothing merges automatically (REQ-16). GitHub actions stay pinned to
+# ecosystem against maintenance. The maintenance flow merges them into maintenance (REQ-21), never into main (REQ-16). GitHub actions stay pinned to
 # a full commit SHA with the version as a comment (CON-6): Dependabot keeps that form.
 version: 2
 updates:
