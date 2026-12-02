@@ -39,7 +39,10 @@ jobs:
             exit 0
           fi
           for attempt in 1 2 3 4 5 6; do
-            if gh pr merge "$PR" --merge; then exit 0; fi
+            # --delete-branch removes the Dependabot head branch, never maintenance or main.
+            if gh pr merge "$PR" --merge --delete-branch; then exit 0; fi
+            # A merge that went through but could not delete its branch is still a merge.
+            if [[ $(gh pr view "$PR" --json state --jq .state) == MERGED ]]; then exit 0; fi
             echo "Merge attempt $attempt failed; retrying in 20 seconds."
             sleep 20
           done
