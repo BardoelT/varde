@@ -6,7 +6,9 @@
     reason = "Tauri commands receive their arguments by value"
 )]
 
+use std::ffi::OsString;
 use std::future::Future;
+use std::path::{Path, PathBuf};
 
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tauri_plugin_updater::{Error as PluginError, Update, UpdaterExt};
@@ -188,6 +190,66 @@ pub fn may_restart(unsaved_now: bool, unsaved_confirmed: bool) -> bool {
     !unsaved_now || unsaved_confirmed
 }
 
+/// The `.app` folder that contains the binary at `exe`, the nearest one when
+/// several folders are named `.app` (CSD-023 REQ-15). `None` when the binary is
+/// not inside an application bundle, as under `cargo tauri dev`.
+#[must_use]
+pub fn bundle_of(exe: &Path) -> Option<PathBuf> {
+    exe.ancestors()
+        .find(|folder| {
+            folder
+                .extension()
+                .is_some_and(|extension| extension == "app")
+        })
+        .map(Path::to_path_buf)
+}
+
+/// The arguments of the helper that relaunches the bundle through macOS once
+/// the process `pid` has exited (CSD-023 REQ-15). The pid and the bundle are
+/// separate arguments, never part of the script text, so no path is ever read
+/// as shell code.
+#[must_use]
+pub fn relaunch_args(pid: u32, bundle: &Path) -> Vec<OsString> {
+    const SCRIPT: &str = r#"while kill -0 "$1" 2>/dev/null; do sleep 0.1; done; exec open "$2""#;
+    vec![
+        OsString::from("-c"),
+        OsString::from(SCRIPT),
+        OsString::from("relaunch"),
+        OsString::from(pid.to_string()),
+        bundle.as_os_str().to_owned(),
+    ]
+}
+
+/// Starts the helper of [`relaunch_args`] detached from this process.
+#[cfg(target_os = "macos")]
+fn spawn_relaunch(bundle: &Path) -> std::io::Result<()> {
+    use std::os::unix::process::CommandExt;
+    use std::process::{Command, Stdio};
+    Command::new("/bin/sh")
+        .args(relaunch_args(std::process::id(), bundle))
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .process_group(0)
+        .spawn()
+        .map(|_| ())
+}
+
+/// Restarts the app after an install. On macOS, from inside an application
+/// bundle, the new app is opened through macOS once this process has exited, so
+/// it is the same Dock item and not a second icon (CSD-023 REQ-15); everywhere
+/// else, and when that cannot be started, the app restarts itself (REQ-5).
+fn restart_after_install<R: Runtime>(app: &AppHandle<R>) {
+    #[cfg(target_os = "macos")]
+    if let Some(bundle) = std::env::current_exe().ok().as_deref().and_then(bundle_of) {
+        if spawn_relaunch(&bundle).is_ok() {
+            app.exit(0);
+            return;
+        }
+    }
+    app.restart();
+}
+
 /// Downloads, verifies and installs the newest version, then restarts the app
 /// (CSD-023 REQ-5). Returns only when it ended in an error, when there was
 /// nothing newer, or when the update is installed but the restart waits
@@ -220,7 +282,8 @@ pub async fn install_update<R: Runtime>(
                 .project()
                 .map_or(true, |project| project.status().unsaved_changes);
             if may_restart(unsaved_now, unsaved_confirmed) {
-                app.restart();
+                restart_after_install(&app);
+                return Ok(UpdateCheck::Installed { version });
             }
             Ok(UpdateCheck::Installed { version })
         }
@@ -536,6 +599,47 @@ mod tests {
         assert!(may_restart(true, true), "the user agreed to lose them");
         assert!(may_restart(false, false), "nothing to lose");
         assert!(may_restart(false, true));
+    }
+
+    #[test]
+    fn test_csd023_ac_15_1_the_bundle_is_the_app_folder_that_holds_the_binary() {
+        let exe = Path::new("/Applications/Varde.app/Contents/MacOS/varde");
+        assert_eq!(
+            bundle_of(exe),
+            Some(PathBuf::from("/Applications/Varde.app"))
+        );
+        // The nearest folder wins when a folder above is called .app too.
+        let nested = Path::new("/Users/example/Odd.app/Varde.app/Contents/MacOS/varde");
+        assert_eq!(
+            bundle_of(nested),
+            Some(PathBuf::from("/Users/example/Odd.app/Varde.app"))
+        );
+    }
+
+    #[test]
+    fn test_csd023_ac_15_4_outside_a_bundle_there_is_nothing_to_open() {
+        for exe in [
+            "/usr/local/bin/varde",
+            "/Users/example/varde/target/debug/varde",
+            "C:\\Program Files\\Varde\\varde.exe",
+            "varde",
+        ] {
+            assert_eq!(bundle_of(Path::new(exe)), None, "{exe}");
+        }
+    }
+
+    #[test]
+    fn test_csd023_ac_15_3_the_helper_waits_for_the_pid_and_takes_the_bundle_as_an_argument() {
+        let bundle = Path::new("/Applications/Odd $(touch x) Varde.app");
+        let args = relaunch_args(4242, bundle);
+        assert_eq!(args.get(3), Some(&OsString::from("4242")));
+        assert_eq!(args.get(4), Some(&bundle.as_os_str().to_owned()));
+        let script = args.get(1).unwrap().to_str().unwrap();
+        assert!(script.contains("kill -0 \"$1\"") && script.contains("open \"$2\""));
+        assert!(
+            !script.contains("Varde") && !script.contains("touch"),
+            "the path is never part of the script"
+        );
     }
 
     #[test]
