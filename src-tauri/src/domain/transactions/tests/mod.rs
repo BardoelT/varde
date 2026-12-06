@@ -81,10 +81,23 @@ fn export(rows: &[String]) -> String {
     lines.join("\r\n") + "\r\n"
 }
 
-/// The first account of `data`, added as "Example Bank" when there is none.
+/// The first account of `data`, added as a Knab "Example Bank" when there is none.
 fn first_account(data: &mut Transactions) -> AccountId {
+    first_account_for(data, "")
+}
+
+/// The first account of `data`, added as "Example Bank" when there is none, with
+/// the bank of the format of `text` (an ABN AMRO file has a tab and no semicolon
+/// in its first line).
+fn first_account_for(data: &mut Transactions, text: &str) -> AccountId {
     if data.accounts().is_empty() {
-        data.add_account("Example Bank").unwrap();
+        let first = text.lines().next().unwrap_or_default();
+        let bank = if first.contains('\t') && !first.contains(';') {
+            Bank::AbnAmro
+        } else {
+            Bank::Knab
+        };
+        data.add_account("Example Bank", bank).unwrap();
     }
     data.accounts().first().unwrap().id
 }
@@ -95,7 +108,7 @@ fn import_to_first(
     text: &str,
     currency: Currency,
 ) -> Result<ImportSummary, DomainError> {
-    let account = first_account(data);
+    let account = first_account_for(data, text);
     data.import(account, text, currency)
 }
 

@@ -514,6 +514,12 @@ pub enum DomainError {
     /// Reported as: "This account does not exist."
     #[error("This account does not exist.")]
     TransactionAccountNotFound,
+    /// Reported as: "Choose a bank for the account."
+    #[error("Choose a bank for the account.")]
+    TransactionAccountBankRequired,
+    /// Reported as: "Importing is not available for this bank yet."
+    #[error("Importing is not available for this bank yet.")]
+    TransactionImportBankUnsupported,
     /// Reported as: "This transaction does not exist."
     #[error("This transaction does not exist.")]
     TransactionNotFound,
@@ -711,6 +717,8 @@ impl DomainError {
             Self::TransactionAccountNameTooLong => "TRANSACTION_ACCOUNT_NAME_TOO_LONG",
             Self::TransactionAccountNameTaken => "TRANSACTION_ACCOUNT_NAME_TAKEN",
             Self::TransactionAccountNotFound => "TRANSACTION_ACCOUNT_NOT_FOUND",
+            Self::TransactionAccountBankRequired => "TRANSACTION_ACCOUNT_BANK_REQUIRED",
+            Self::TransactionImportBankUnsupported => "TRANSACTION_IMPORT_BANK_UNSUPPORTED",
             Self::TransactionNotFound => "TRANSACTION_NOT_FOUND",
             Self::TransactionDataInvalid => "TRANSACTION_DATA_INVALID",
             Self::BudgetAmountInvalid => "BUDGET_AMOUNT_INVALID",

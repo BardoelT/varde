@@ -3714,6 +3714,7 @@
   ],
   "list_transaction_accounts": [
     {
+      "bank": "knab",
       "id": "id-18",
       "name": "Example Bank",
       "transaction_count": 8

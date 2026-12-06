@@ -33,7 +33,7 @@ use serde::Deserialize;
 use crate::domain::error::DomainError;
 use crate::domain::money::Currency;
 
-pub use accounts::{Account, AccountId};
+pub use accounts::{Account, AccountId, Bank};
 pub use budgets::{
     parse_amount as parse_budget_amount, parse_month as parse_budget_month,
     parse_year as parse_budget_year, Budget, BudgetScope, BudgetYear, BudgetsView,
@@ -229,10 +229,8 @@ impl Transactions {
         text: &str,
         currency: Currency,
     ) -> Result<ImportSummary, DomainError> {
-        if !self.has_account(account) {
-            return Err(DomainError::TransactionAccountNotFound);
-        }
-        let rows = import::parse(text, currency)?;
+        let bank = self.importable_bank(account)?;
+        let rows = import::parse(text, currency, bank)?;
         let mut seen: HashSet<(String, String)> = self
             .list
             .iter()

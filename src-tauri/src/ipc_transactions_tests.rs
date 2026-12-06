@@ -21,18 +21,31 @@ fn fixture() -> PathBuf {
 
 /// The id of the first account; "Example Bank" is added when there is none.
 fn first_account(app: &Harness) -> String {
+    first_account_with(app, "knab")
+}
+
+/// [`first_account`], added with the given bank when there is none.
+fn first_account_with(app: &Harness, bank: &str) -> String {
     let accounts = app.ok("list_transaction_accounts", json!({}));
     if let Some(first) = accounts.as_array().and_then(|list| list.first()) {
         return first["id"].as_str().unwrap().to_owned();
     }
-    app.ok("add_transaction_account", json!({ "name": "Example Bank" }))["id"]
+    app.ok(
+        "add_transaction_account",
+        json!({ "name": "Example Bank", "bank": bank }),
+    )["id"]
         .as_str()
         .unwrap()
         .to_owned()
 }
 
 fn import(app: &Harness, path: PathBuf) -> Result<Option<(usize, usize)>, Value> {
-    let account = first_account(app);
+    let bank = if path.extension().is_some_and(|extension| extension == "tab") {
+        "abn_amro"
+    } else {
+        "knab"
+    };
+    let account = first_account_with(app, bank);
     let state = app.window.state::<AppState>();
     import_flow(&state, &account, || Some(path))
         .map(|summary| summary.map(|found| (found.added, found.skipped)))
@@ -823,7 +836,7 @@ fn test_csd034_ac_1_1_the_accounts_come_with_their_counts_over_ipc() {
     let bank = first_account(&app);
     let savings = app.ok(
         "add_transaction_account",
-        json!({ "name": "Example Savings" }),
+        json!({ "name": "Example Savings", "bank": "abn_amro" }),
     );
     assert!(savings["id"].is_string());
     assert_eq!(import(&app, fixture()).unwrap(), Some((8, 0)));
@@ -845,8 +858,8 @@ fn test_csd034_ac_2_over_ipc_accounts_are_added_renamed_and_deleted_with_their_t
         "Add Transaction Account"
     );
     app.ok(
-        "rename_transaction_account",
-        json!({ "accountId": bank, "name": "Example Current" }),
+        "edit_transaction_account",
+        json!({ "accountId": bank, "name": "Example Current", "bank": "knab" }),
     );
     assert_eq!(
         app.ok("project_status", json!({}))["undo_label"],
@@ -856,12 +869,15 @@ fn test_csd034_ac_2_over_ipc_accounts_are_added_renamed_and_deleted_with_their_t
         ("", "TRANSACTION_ACCOUNT_NAME_REQUIRED"),
         ("example current", "TRANSACTION_ACCOUNT_NAME_TAKEN"),
     ] {
-        let error = app.err("add_transaction_account", json!({ "name": name }));
+        let error = app.err(
+            "add_transaction_account",
+            json!({ "name": name, "bank": "knab" }),
+        );
         assert_eq!(error["code"], code);
     }
     let error = app.err(
-        "rename_transaction_account",
-        json!({ "accountId": "not-an-id", "name": "Example" }),
+        "edit_transaction_account",
+        json!({ "accountId": "not-an-id", "name": "Example", "bank": "knab" }),
     );
     assert!(error["code"].is_string());
     import(&app, fixture()).unwrap();
@@ -905,7 +921,7 @@ fn test_csd034_ac_6_over_ipc_the_rows_carry_their_account_and_the_filter_takes_a
     let bank = first_account(&app);
     let savings = app.ok(
         "add_transaction_account",
-        json!({ "name": "Example Savings" }),
+        json!({ "name": "Example Savings", "bank": "abn_amro" }),
     );
     import(&app, fixture()).unwrap();
     let all = rows(&app);
@@ -949,4 +965,70 @@ fn test_csd002_ac_27_2_an_import_that_would_exceed_the_file_limit_adds_nothing()
 
     let ok = import_flow_limited(&state, &account, || Some(fixture()), u64::MAX).unwrap();
     assert!(ok.is_some(), "the same import fits under a high limit");
+}
+
+#[test]
+fn test_csd034_ac_10_2_over_ipc_a_bank_is_required_and_one_of_three() {
+    let app = harness();
+    for bank in [None, Some("ing"), Some("")] {
+        let error = app.err(
+            "add_transaction_account",
+            json!({ "name": "Example Bank", "bank": bank }),
+        );
+        assert_eq!(
+            error["code"], "TRANSACTION_ACCOUNT_BANK_REQUIRED",
+            "{bank:?}"
+        );
+    }
+    assert_eq!(account_rows_of(&app).len(), 0);
+    for bank in ["knab", "abn_amro", "other"] {
+        let account = app.ok(
+            "add_transaction_account",
+            json!({ "name": format!("Example {bank}"), "bank": bank }),
+        );
+        assert_eq!(account["bank"], bank);
+    }
+    let rows = account_rows_of(&app);
+    assert_eq!(rows[1]["bank"], "abn_amro");
+    let error = app.err(
+        "edit_transaction_account",
+        json!({ "accountId": rows[0]["id"], "name": "Example knab" }),
+    );
+    assert_eq!(error["code"], "TRANSACTION_ACCOUNT_BANK_REQUIRED");
+}
+
+#[test]
+fn test_csd034_ac_11_3_over_ipc_an_import_into_the_bank_other_is_refused_before_the_dialog() {
+    let app = harness();
+    let account = app.ok(
+        "add_transaction_account",
+        json!({ "name": "Example Bank", "bank": "other" }),
+    );
+    let id = account["id"].as_str().unwrap().to_owned();
+    let asked = std::cell::Cell::new(false);
+    let state = app.window.state::<AppState>();
+    let error = import_flow(&state, &id, || {
+        asked.set(true);
+        Some(fixture())
+    })
+    .unwrap_err();
+    assert_eq!(
+        serde_json::to_value(&error).unwrap()["code"],
+        "TRANSACTION_IMPORT_BANK_UNSUPPORTED"
+    );
+    assert!(!asked.get(), "no file dialog opens");
+    assert_eq!(rows(&app).len(), 0);
+}
+
+#[test]
+fn test_csd034_ac_11_2_over_ipc_a_file_of_the_other_bank_is_rejected() {
+    let app = harness();
+    let account = first_account_with(&app, "abn_amro");
+    let state = app.window.state::<AppState>();
+    let error = import_flow(&state, &account, || Some(fixture())).unwrap_err();
+    assert_eq!(
+        serde_json::to_value(&error).unwrap()["code"],
+        "TRANSACTION_IMPORT_FORMAT"
+    );
+    assert_eq!(rows(&app).len(), 0);
 }

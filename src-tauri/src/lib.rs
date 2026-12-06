@@ -203,7 +203,7 @@ fn configure_with<R: Runtime>(
             transactions::get_categorisation_summary,
             transactions::list_transaction_accounts,
             transactions::add_transaction_account,
-            transactions::rename_transaction_account,
+            transactions::edit_transaction_account,
             transactions::delete_transaction_account,
             transactions::delete_account_transactions,
             transactions::get_transactions_overview,

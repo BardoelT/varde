@@ -165,7 +165,7 @@ fn test_csd002_ac_33_4_any_other_problem_keeps_the_entry() {
         ),
         (
             "newer",
-            Some(r#"{"format_version":6}"#),
+            Some(r#"{"format_version":7}"#),
             "PROJECT_FILE_NEWER",
         ),
         ("unmounted", None, "PROJECT_OPEN_FAILED"),

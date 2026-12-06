@@ -12,7 +12,7 @@ use crate::domain::{
 };
 
 /// Version of the project file format this app writes and understands.
-pub const FORMAT_VERSION: u32 = 5;
+pub const FORMAT_VERSION: u32 = 6;
 
 /// The oldest version the app opens: it adds the sections the newer versions
 /// hold, empty, while reading (CSD-002 REQ-30).
@@ -81,12 +81,39 @@ pub(super) fn to_json(data: &ProjectData) -> Result<String, StorageError> {
     .map_err(|error| StorageError::SaveFailed(io::Error::other(error)))
 }
 
+/// Upgrades a version 4 or 5 file as it opens: a version 4 file gets an empty
+/// `budgets` section (CSD-002 REQ-30) and a file below version 6 gives every
+/// transaction account the bank `other` (CSD-002 REQ-37). A file that already
+/// has what the upgrade adds is invalid.
+fn upgrade_in_memory(value: &mut serde_json::Value, version: u64) -> Result<(), StorageError> {
+    let object = value.as_object_mut().ok_or(StorageError::InvalidFile)?;
+    if version < 5 {
+        if object.contains_key("budgets") {
+            return Err(StorageError::InvalidFile);
+        }
+        object.insert("budgets".to_owned(), serde_json::Value::Array(Vec::new()));
+    }
+    if let Some(accounts) = object
+        .get_mut("transaction_accounts")
+        .and_then(serde_json::Value::as_array_mut)
+    {
+        for account in accounts {
+            let account = account.as_object_mut().ok_or(StorageError::InvalidFile)?;
+            if account.contains_key("bank") {
+                return Err(StorageError::InvalidFile);
+            }
+            account.insert("bank".to_owned(), serde_json::Value::from("other"));
+        }
+    }
+    Ok(())
+}
+
 /// Parses and validates project file contents.
 ///
 /// Files with a missing, zero, older or newer `format_version` are rejected. An
 /// older one has its own error, and is upgraded outside the app first (CSD-002
-/// REQ-20, REQ-29), except a version 4 file, which opens with an empty
-/// `budgets` section (CSD-002 REQ-30).
+/// REQ-20, REQ-29), except a version 4 or 5 file, which is upgraded as it opens
+/// (CSD-002 REQ-30, REQ-37).
 pub(super) fn from_json(text: &str) -> Result<ProjectData, StorageError> {
     let mut value: serde_json::Value =
         serde_json::from_str(text).map_err(|_| StorageError::InvalidFile)?;
@@ -104,12 +131,7 @@ pub(super) fn from_json(text: &str) -> Result<ProjectData, StorageError> {
         return Err(StorageError::FileNewer);
     }
     if version < u64::from(FORMAT_VERSION) {
-        // A version 4 file has no budgets; one that names the section is invalid.
-        let object = value.as_object_mut().ok_or(StorageError::InvalidFile)?;
-        if object.contains_key("budgets") {
-            return Err(StorageError::InvalidFile);
-        }
-        object.insert("budgets".to_owned(), serde_json::Value::Array(Vec::new()));
+        upgrade_in_memory(&mut value, version)?;
     }
     let file: FileOwned = serde_json::from_value(value).map_err(|_| StorageError::InvalidFile)?;
     file.income

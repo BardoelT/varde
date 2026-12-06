@@ -22,6 +22,32 @@ impl IdKind for Account {
 /// The longest account name, in characters.
 pub const MAX_ACCOUNT_CHARS: usize = 50;
 
+/// The bank of an account, which selects its import procedure (CSD-034
+/// REQ-10, REQ-11).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Bank {
+    /// A Knab CSV export (CSD-032 REQ-2).
+    Knab,
+    /// An ABN AMRO TAB export (CSD-032 REQ-34).
+    AbnAmro,
+    /// A bank without an import (yet).
+    Other,
+}
+
+impl Bank {
+    /// Reads the text the frontend sends (`knab`, `abn_amro` or `other`).
+    #[must_use]
+    pub fn parse(text: &str) -> Option<Self> {
+        match text {
+            "knab" => Some(Self::Knab),
+            "abn_amro" => Some(Self::AbnAmro),
+            "other" => Some(Self::Other),
+            _ => None,
+        }
+    }
+}
+
 /// A named place the transactions of one bank are kept (CSD-034 REQ-2).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -30,6 +56,8 @@ pub struct Account {
     pub id: AccountId,
     /// The name, unique ignoring case.
     pub name: String,
+    /// The bank, which says how a file is imported into the account.
+    pub bank: Bank,
 }
 
 /// Checks an account name typed by the user and returns it trimmed. `own` is
@@ -67,25 +95,32 @@ impl Transactions {
         self.accounts.iter().any(|account| account.id == id)
     }
 
-    /// Adds an account at the end of the list (CSD-034 REQ-2).
+    /// Adds an account at the end of the list (CSD-034 REQ-2, REQ-10).
     ///
     /// # Errors
     /// Returns the violated name rule.
-    pub fn add_account(&mut self, name: &str) -> Result<Account, DomainError> {
+    pub fn add_account(&mut self, name: &str, bank: Bank) -> Result<Account, DomainError> {
         let name = valid_account_name(&self.accounts, None, name)?;
         let account = Account {
             id: AccountId::new(),
             name,
+            bank,
         };
         self.accounts.push(account.clone());
         Ok(account)
     }
 
-    /// Renames an account (CSD-034 REQ-2).
+    /// Changes the name and the bank of an account (CSD-034 REQ-2, REQ-10).
+    /// Its transactions stay as they are.
     ///
     /// # Errors
     /// Returns `TransactionAccountNotFound` or the violated name rule.
-    pub fn rename_account(&mut self, id: AccountId, name: &str) -> Result<Account, DomainError> {
+    pub fn edit_account(
+        &mut self,
+        id: AccountId,
+        name: &str,
+        bank: Bank,
+    ) -> Result<Account, DomainError> {
         let name = valid_account_name(&self.accounts, Some(id), name)?;
         let account = self
             .accounts
@@ -93,7 +128,23 @@ impl Transactions {
             .find(|account| account.id == id)
             .ok_or(DomainError::TransactionAccountNotFound)?;
         account.name = name;
+        account.bank = bank;
         Ok(account.clone())
+    }
+
+    /// The bank of an account that can be imported into (CSD-034 REQ-11).
+    ///
+    /// # Errors
+    /// Returns `TransactionAccountNotFound`, or `TransactionImportBankUnsupported`
+    /// for the bank `Other`, which has no import.
+    pub fn importable_bank(&self, id: AccountId) -> Result<Bank, DomainError> {
+        match self.accounts.iter().find(|account| account.id == id) {
+            None => Err(DomainError::TransactionAccountNotFound),
+            Some(account) if account.bank == Bank::Other => {
+                Err(DomainError::TransactionImportBankUnsupported)
+            }
+            Some(account) => Ok(account.bank),
+        }
     }
 
     /// Deletes an account together with all its transactions and returns how

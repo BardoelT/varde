@@ -227,8 +227,8 @@ fn test_csd032_ac_34_4_the_same_booking_is_skipped_and_a_repeat_in_a_row_is_kept
 }
 
 #[test]
-fn test_csd032_ac_34_5_the_format_is_chosen_by_the_file_and_other_files_are_refused() {
-    // A Knab file still works, and a mixed project holds both.
+fn test_csd032_ac_34_5_the_format_follows_the_bank_of_the_account() {
+    // A Knab and an ABN AMRO account each hold their own format, in one project.
     let mut data = imported(&[simple(
         "30-10-2026",
         "Afschrijvingen",
@@ -236,18 +236,40 @@ fn test_csd032_ac_34_5_the_format_is_chosen_by_the_file_and_other_files_are_refu
         "Example Shop",
         "R1",
     )]);
-    let summary = import_to_first(
-        &mut data,
-        &abn_export(&[abn_line("20261030", "0,00", "1,00", "1,00", STRUCTURED)]),
-        Currency::Eur,
-    )
-    .unwrap();
+    let savings = data
+        .add_account("Example Savings", Bank::AbnAmro)
+        .unwrap()
+        .id;
+    let abn = abn_export(&[abn_line("20261030", "0,00", "1,00", "1,00", STRUCTURED)]);
+    let summary = data.import(savings, &abn, Currency::Eur).unwrap();
     assert_eq!(summary.added, 1);
     assert_eq!(data.total_count(), 2);
-    // Text with neither semicolons nor tabs is neither format.
-    for text in ["", "just some text\r\n", "30-10-2026,9.00\r\n"] {
-        let error = import_into_new(text, Currency::Eur).unwrap_err();
-        assert_eq!(error.code(), "TRANSACTION_IMPORT_FORMAT", "{text:?}");
+    // A file of the other bank is refused, whichever way round, and adds nothing.
+    let knab = export(&[simple(
+        "30-10-2026",
+        "Afschrijvingen",
+        "9,00",
+        "Example Shop",
+        "R2",
+    )]);
+    let bank = data.accounts().first().unwrap().id;
+    for (account, text) in [(savings, knab), (bank, abn)] {
+        let error = data.import(account, &text, Currency::Eur).unwrap_err();
+        assert_eq!(error.code(), "TRANSACTION_IMPORT_FORMAT");
+    }
+    assert_eq!(data.total_count(), 2);
+    // Text with neither semicolons nor tabs is neither format, for either bank.
+    for bank in [Bank::Knab, Bank::AbnAmro] {
+        for text in ["", "just some text\r\n", "30-10-2026,9.00\r\n"] {
+            let mut data = Transactions::default();
+            let account = data.add_account("Example Bank", bank).unwrap().id;
+            let error = data.import(account, text, Currency::Eur).unwrap_err();
+            assert_eq!(
+                error.code(),
+                "TRANSACTION_IMPORT_FORMAT",
+                "{bank:?} {text:?}"
+            );
+        }
     }
 }
 

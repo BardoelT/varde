@@ -8,6 +8,7 @@ use tempfile::TempDir;
 use super::history::History;
 use super::*;
 use crate::domain::money::Currency;
+use crate::domain::transactions::Bank;
 
 const HEADER: &str = "Rekeningnummer;Transactiedatum;Valutacode;CreditDebet;Bedrag;Tegenrekeningnummer;Tegenrekeninghouder;Valutadatum;Betaalwijze;Omschrijving;Type betaling;Machtigingsnummer;Incassant ID;Referentie;Boekdatum";
 
@@ -25,7 +26,7 @@ fn project_with(count: usize) -> Project {
     let mut project = Project::new();
     let account = project
         .transactions_mut()
-        .add_account("Example Bank")
+        .add_account("Example Bank", Bank::Knab)
         .unwrap()
         .id;
     project
@@ -227,10 +228,10 @@ fn test_csd034_ac_7_1_accounts_and_the_account_of_every_transaction_are_saved() 
     let mut project = project_with(2);
     project
         .transactions_mut()
-        .add_account("Example Savings")
+        .add_account("Example Savings", Bank::AbnAmro)
         .unwrap();
     let (path, value) = saved_value(&mut project, &dir);
-    assert_eq!(value["format_version"], 5);
+    assert_eq!(value["format_version"], 6);
     let accounts = value["transaction_accounts"].as_array().unwrap();
     assert_eq!(accounts.len(), 2);
     assert_eq!(accounts[0]["name"], "Example Bank");
@@ -285,4 +286,102 @@ fn test_csd034_ac_7_2_a_file_with_a_bad_account_is_invalid() {
             "{what}"
         );
     }
+}
+
+/// A project file of the given version whose account "Example Bank" has no `bank`
+/// (version 5 and below) written to `old.varde`.
+fn old_file_with_account(dir: &TempDir, version: u64, with_bank: bool) -> std::path::PathBuf {
+    let mut project = project_with(2);
+    let (_, mut value) = saved_value(&mut project, dir);
+    value["format_version"] = serde_json::json!(version);
+    if version < 5 {
+        value.as_object_mut().unwrap().remove("budgets");
+    }
+    if !with_bank {
+        for account in value["transaction_accounts"].as_array_mut().unwrap() {
+            account.as_object_mut().unwrap().remove("bank");
+        }
+    }
+    let path = dir.path().join("old.varde");
+    fs::write(&path, serde_json::to_string_pretty(&value).unwrap()).unwrap();
+    path
+}
+
+#[test]
+fn test_csd034_ac_7_1_the_bank_of_an_account_is_saved() {
+    let dir = TempDir::new().unwrap();
+    let mut project = project_with(1);
+    let (_, value) = saved_value(&mut project, &dir);
+    assert_eq!(value["transaction_accounts"][0]["bank"], "knab");
+}
+
+#[test]
+fn test_csd034_ac_7_2_an_account_without_a_bank_or_with_an_unknown_one_is_invalid() {
+    for bank in [None, Some("ing"), Some("")] {
+        let dir = TempDir::new().unwrap();
+        let mut project = project_with(1);
+        let (path, mut value) = saved_value(&mut project, &dir);
+        let account = value["transaction_accounts"][0].as_object_mut().unwrap();
+        account.remove("bank");
+        if let Some(bank) = bank {
+            account.insert("bank".to_owned(), serde_json::json!(bank));
+        }
+        fs::write(&path, serde_json::to_string_pretty(&value).unwrap()).unwrap();
+        let error = Project::new().open(&path).unwrap_err();
+        assert_eq!(error.code(), "PROJECT_INVALID_FILE", "{bank:?}");
+    }
+}
+
+#[test]
+fn test_csd002_ac_37_1_a_version_5_file_opens_with_the_bank_other_and_without_changes() {
+    let dir = TempDir::new().unwrap();
+    let path = old_file_with_account(&dir, 5, false);
+    let original = fs::read_to_string(&path).unwrap();
+    let mut project = Project::new();
+    project.open(&path).unwrap();
+    let accounts = project.transactions().accounts();
+    assert_eq!(accounts.len(), 1);
+    assert_eq!(accounts.first().unwrap().bank, Bank::Other);
+    assert_eq!(project.transactions().total_count(), 2);
+    assert!(!project.status().unsaved_changes);
+    assert_eq!(fs::read_to_string(&path).unwrap(), original);
+}
+
+#[test]
+fn test_csd002_ac_37_2_the_first_save_writes_version_6_and_keeps_the_original() {
+    let dir = TempDir::new().unwrap();
+    let path = old_file_with_account(&dir, 5, false);
+    let original = fs::read_to_string(&path).unwrap();
+    let mut project = Project::new();
+    project.open(&path).unwrap();
+    project.save().unwrap();
+    assert_eq!(
+        fs::read_to_string(dir.path().join("old.varde.bak")).unwrap(),
+        original
+    );
+    let saved: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+    assert_eq!(saved["format_version"], 6);
+    assert_eq!(saved["transaction_accounts"][0]["bank"], "other");
+}
+
+#[test]
+fn test_csd002_ac_37_3_a_version_5_file_with_a_bank_is_invalid() {
+    let dir = TempDir::new().unwrap();
+    let path = old_file_with_account(&dir, 5, true);
+    let error = Project::new().open(&path).unwrap_err();
+    assert_eq!(error.code(), "PROJECT_INVALID_FILE");
+}
+
+#[test]
+fn test_csd002_ac_37_4_a_version_4_file_passes_through_both_upgrades() {
+    let dir = TempDir::new().unwrap();
+    let path = old_file_with_account(&dir, 4, false);
+    let mut project = Project::new();
+    project.open(&path).unwrap();
+    assert_eq!(
+        project.transactions().accounts().first().unwrap().bank,
+        Bank::Other
+    );
+    assert_eq!(project.transactions().budgets().len(), 0);
 }

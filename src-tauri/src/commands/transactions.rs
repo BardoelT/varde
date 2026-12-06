@@ -13,8 +13,8 @@ use tauri_plugin_dialog::DialogExt;
 
 use super::{typed_amount, AppState};
 use crate::domain::transactions::{
-    parse_budget_amount, parse_budget_month, parse_budget_year, Account, AccountId, BudgetScope,
-    BudgetYear, BudgetsView, CategorisationSummary, Category, CategoryId, Granularity,
+    parse_budget_amount, parse_budget_month, parse_budget_year, Account, AccountId, Bank,
+    BudgetScope, BudgetYear, BudgetsView, CategorisationSummary, Category, CategoryId, Granularity,
     ImportSummary, ReapplyScope, Rule, RuleDraft, RuleId, RulePeriod, RuleSuggestions,
     SpendingPeriod, SpendingPeriods, SpendingShares, TransactionDate, TransactionFilter,
     TransactionFilterInput, TransactionId, TransactionInsights, TransactionList,
@@ -97,6 +97,8 @@ pub(crate) fn import_flow_limited(
     max_bytes: u64,
 ) -> Result<Option<ImportSummary>, AppError> {
     let account = AccountId::parse(account_id)?;
+    // An account without an import is refused before the dialog opens (CSD-034 REQ-11).
+    state.project()?.transactions().importable_bank(account)?;
     let Some(path) = ask_path() else {
         return Ok(None);
     };
@@ -314,21 +316,31 @@ pub fn list_transaction_accounts(state: State<'_, AppState>) -> Result<Vec<Accou
 pub fn add_transaction_account(
     state: State<'_, AppState>,
     name: String,
+    bank: Option<String>,
 ) -> Result<Account, AppError> {
+    let bank = parse_bank(bank.as_deref())?;
     let mut project = state.edit(StepLabel::add(Record::TransactionAccount))?;
-    Ok(project.transactions_mut().add_account(&name)?)
+    Ok(project.transactions_mut().add_account(&name, bank)?)
 }
 
-/// Renames an account (CSD-034 REQ-2).
+/// Changes the name and the bank of an account (CSD-034 REQ-2, REQ-10).
 #[tauri::command]
-pub fn rename_transaction_account(
+pub fn edit_transaction_account(
     state: State<'_, AppState>,
     account_id: String,
     name: String,
+    bank: Option<String>,
 ) -> Result<Account, AppError> {
     let id = AccountId::parse(&account_id)?;
+    let bank = parse_bank(bank.as_deref())?;
     let mut project = state.edit(StepLabel::edit(Record::TransactionAccount))?;
-    Ok(project.transactions_mut().rename_account(id, &name)?)
+    Ok(project.transactions_mut().edit_account(id, &name, bank)?)
+}
+
+/// The bank the frontend sent; a missing or unknown one is `TransactionAccountBankRequired`.
+fn parse_bank(text: Option<&str>) -> Result<Bank, DomainError> {
+    text.and_then(Bank::parse)
+        .ok_or(DomainError::TransactionAccountBankRequired)
 }
 
 /// Deletes an account with its transactions, as one undo step, and returns

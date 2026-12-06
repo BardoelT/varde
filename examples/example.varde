@@ -1,5 +1,5 @@
 {
-  "format_version": 5,
+  "format_version": 6,
   "income": {
     "jobs": [
       {
@@ -1646,7 +1646,8 @@
   "transaction_accounts": [
     {
       "id": "00000000-0000-4000-8000-000000000035",
-      "name": "Example Bank"
+      "name": "Example Bank",
+      "bank": "knab"
     }
   ],
   "transaction_categories": [
