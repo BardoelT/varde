@@ -3,8 +3,8 @@ id: CSD-032
 title: Transactions
 status: approved
 owner: Thijs Bardoel
-version: 0.49
-last_updated: 22/11/2026
+version: 0.50
+last_updated: 06/12/2026
 related: [CSD-000, CSD-025, CSD-036, CSD-034, CSD-002, CSD-003, CSD-009, CSD-013, CSD-022, CSD-024, CSD-027, CSD-028, CSD-030, CSD-033, CSD-035, CSD-037]
 ---
 
@@ -19,14 +19,14 @@ The app tracks what the user owns, owes and has spent on notable purchases, but 
 
 ## 2. Scope
 ### 2.1 In scope
-- Importing the transactions of a Knab CSV export or an ABN AMRO TAB export (REQ-34) into the open project, with duplicate skipping and all-or-nothing error handling.
+- Importing the transactions of a Knab CSV export or an ABN AMRO TAB export (REQ-34), as the bank of the account says (CSD-034 REQ-10, REQ-11), into the open project, with duplicate skipping and all-or-nothing error handling.
 - A list of user-defined categories (seeded with defaults) and an ordered list of text rules that assign a category on import.
 - Changing the category of a transaction by hand, re-applying the rules, and deleting a transaction.
 - A Transactions page with an Overview tab (yearly totals, the paged list, the table filters of CSD-028 and a filtered total) a tab for the management of categories and rules, and the Insights tab of CSD-033.
 - Storage of transactions, categories and rules as sections of the project file (CSD-002), and the consequences for undo (CSD-027), the currency confirmation (CSD-003), Discrete mode (CSD-030) and the example project.
 
 ### 2.2 Non-goals
-- NG-1: Banks and formats other than the Knab CSV and the ABN AMRO TAB file, and PDF statements and the ABN AMRO Excel (`.xls`) export, which holds the same lines in a binary format that needs a spreadsheet reader. A parser per format is a follow-up.
+- NG-1: Banks and formats other than the Knab CSV and the ABN AMRO TAB file, and PDF statements and the ABN AMRO Excel (`.xls`) export, which holds the same lines in a binary format that needs a spreadsheet reader. A parser per format is a follow-up, and an account whose bank is "Other" (CSD-034) has no import until then.
 - NG-2: Charts and the Insights tab: they are CSD-033, except the two donut charts of REQ-35 on the Categories tab. The yearly totals of REQ-24 are a table, not Insights.
 - NG-3: A link to the bank accounts of CSD-009, to expenses (CSD-013), to net worth or to the dashboard. Importing never changes a balance or creates an expense. Detecting or netting transfers between own accounts.
 - NG-4: Adding a transaction by hand, and editing its date, amount, counterparty, description or any field other than the category.
@@ -128,7 +128,7 @@ sequenceDiagram
 ### 4.1 Importing
 
 **REQ-1: Import a bank export** *(event-driven)*
-When the user chooses Import transactions on an account of the Accounts page (CSD-034 REQ-3) and picks a file (a Knab CSV, REQ-2, or an ABN AMRO TAB file, REQ-34), the app shall add every transaction of the file that is not a duplicate to that account, categorise each by REQ-10, and show how many were added and how many were skipped as duplicates.
+When the user chooses Import transactions on an account of the Accounts page (CSD-034 REQ-3) and picks a file (a Knab CSV, REQ-2, for an account of the bank Knab, or an ABN AMRO TAB file, REQ-34, for an account of the bank ABN AMRO; CSD-034 REQ-11), the app shall add every transaction of the file that is not a duplicate to that account, categorise each by REQ-10, and show how many were added and how many were skipped as duplicates.
 
 ```gherkin
 @AC-1.1
@@ -215,7 +215,8 @@ Scenario Outline: One bad row imports nothing
 
 @AC-3.2
 Scenario: A file with another header
-  Given a file whose first row is "Datum;Bedrag"
+  Given an account with the bank Knab
+  And a file whose first row is "Datum;Bedrag"
   When the user imports the file
   Then it is rejected with error code "TRANSACTION_IMPORT_FORMAT"
   And the project holds no new transaction
@@ -693,7 +694,7 @@ Scenario: A re-apply message is a notification
 ### 4.4 Project file and neighbouring capabilities
 
 **REQ-17: The project file** *(ubiquitous)*
-The project file shall hold the required sections `transactions`, `transaction_categories` and `transaction_rules` in addition to the sections of CSD-002 REQ-16, with `format_version` 3 (4 since CSD-034 REQ-7, which adds the section `transaction_accounts` and the `account_id` of every transaction, and 5 since CSD-037 REQ-12, which adds the section `budgets`), and the strict schema of CSD-002 REQ-17 shall apply to them. The script of CSD-002 REQ-20 shall upgrade a version 2 file by adding the three sections (the default categories and rules, and no transactions) and setting the version to 3, after writing its `.bak`.
+The project file shall hold the required sections `transactions`, `transaction_categories` and `transaction_rules` in addition to the sections of CSD-002 REQ-16, with `format_version` 3 (4 since CSD-034 REQ-7, which adds the section `transaction_accounts` and the `account_id` of every transaction, 5 since CSD-037 REQ-12, which adds the section `budgets`, and 6 since CSD-034 REQ-10, which adds the `bank` of every account), and the strict schema of CSD-002 REQ-17 shall apply to them. The script of CSD-002 REQ-20 shall upgrade a version 2 file by adding the three sections (the default categories and rules, and no transactions) and setting the version to 3, after writing its `.bak`.
 
 ```gherkin
 @AC-17.1
@@ -1313,7 +1314,7 @@ Scenario: One answer for the four
   And the page is drawn from that one answer after every change
 
 **REQ-34: Import an ABN AMRO TAB file** *(ubiquitous)*
-The app shall read a file whose first line holds a tab and no semicolon as an ABN AMRO "TXT" export (the `.TAB` file); every other file is read as a Knab CSV (REQ-2). The file has no header. Every non-empty line has eight tab-separated fields: the own account, the currency, the booking day (`yyyymmdd`), the balance before, the balance after, the value day, the signed amount (digits, an optional minus, one decimal comma and at most two decimals, for example `-23,97`) and the description. The app shall take from a line the date (the booking day), the amount, the currency and the own account, and from the description the counterparty name, the counterparty IBAN, the payment method and the description, as the bank writes it in one of four ways:
+The app shall read the file of an account whose bank is ABN AMRO as an ABN AMRO "TXT" export (the `.TAB` file), and the file of an account whose bank is Knab as a Knab CSV (REQ-2); the format is the bank of the account (CSD-034 REQ-10, REQ-11) and is never taken from the file. A file whose first line holds no tab, or holds a semicolon, is not an ABN AMRO file: it is rejected with `TRANSACTION_IMPORT_FORMAT` and nothing is added, as a file that is not a Knab CSV is (REQ-3). The ABN AMRO file has no header. Every non-empty line has eight tab-separated fields: the own account, the currency, the booking day (`yyyymmdd`), the balance before, the balance after, the value day, the signed amount (digits, an optional minus, one decimal comma and at most two decimals, for example `-23,97`) and the description. The app shall take from a line the date (the booking day), the amount, the currency and the own account, and from the description the counterparty name, the counterparty IBAN, the payment method and the description, as the bank writes it in one of four ways:
 - `/TRTP/<method>/IBAN/<iban>/BIC/<bic>/NAME/<name>/REMI/<text>/EREF/<reference>`, where the method is the payment method, the name and the IBAN are the counterparty, and the remittance text is the description. The creditor id (`CSID`), the mandate (`MARF`), the end-to-end reference (`EREF`) and the other tags are not stored (REQ-7).
 - `<method>  IBAN: <iban>  BIC: <bic>  Naam: <name>  Omschrijving: <text>  Kenmerk: <reference>`, with the same meaning; the `Kenmerk` and the `BIC` are not stored.
 - A card payment `BEA …` or a cash withdrawal `GEA …`: the payment method is "Betaalautomaat" or "Geldautomaat", the counterparty name is the text between the day and time and `,PAS`, and the description is the line with its runs of spaces made into one.
@@ -1359,11 +1360,13 @@ Scenario: Overlapping exports and a repeated booking
   And a file with a payment, its refund and the same payment again, all on one day with the same balance after the first and the third, adds 3, and the same file again adds 0
 
 @AC-34.5
-Scenario: The format follows the file
-  Given a project that holds a Knab transaction
-  When the user imports an ABN AMRO file
-  Then the project holds both
-  And a file with neither semicolons nor tabs is rejected with "TRANSACTION_IMPORT_FORMAT"
+Scenario: The format follows the bank of the account
+  Given the accounts "Example Bank" (Knab) and "Example Savings" (ABN AMRO), the first holding a Knab transaction
+  When the user imports an ABN AMRO file into "Example Savings"
+  Then the project holds both transactions
+  And a Knab CSV imported into "Example Savings" is rejected with "TRANSACTION_IMPORT_FORMAT"
+  And an ABN AMRO file imported into "Example Bank" is rejected with "TRANSACTION_IMPORT_FORMAT"
+  And a file with neither semicolons nor tabs is rejected with "TRANSACTION_IMPORT_FORMAT" by both
 
 @AC-34.6
 Scenario: The rules apply
@@ -1520,6 +1523,7 @@ Error codes: `TRANSACTION_IMPORT_UNREADABLE` (the file cannot be read as UTF-8 t
 - OQ-6: Resolved (22/11/2026): CSD-035 REQ-2 gets one sentence for the second panel of the Categories tab (CSD-035 v0.3).
 
 ## 9. Changelog
+- 0.50 (06/12/2026): The import procedure follows the bank chosen for the account (CSD-034 v0.4 REQ-10, REQ-11) instead of the first line of the file: REQ-1, REQ-34 and AC-3.2, AC-34.5 reworded, the scope and NG-1 mention the bank "Other", which has no import (`TRANSACTION_IMPORT_BANK_UNSUPPORTED`), and the project file has `format_version` 6 (REQ-17). A file of another format is rejected with the existing `TRANSACTION_IMPORT_FORMAT`. GitHub issue 106, owner decisions of 06/12/2026. Back to `draft` until re-approved.
 - 0.49 (22/11/2026): Budgets are no longer a non-goal (NG-6): CSD-037 adds the tab "Budgets" to this page; deleting a category also deletes its budgets (REQ-13); the project file has `format_version` 5 with the section `budgets` (REQ-17). GitHub issue 82, owner request. Back to `draft` until re-approved.
 - 0.48 (22/11/2026): The year and month dropdowns of the donut charts become read-only fields with the date picker of CSD-036, where only the years and months with spending can be chosen and the others are grey (REQ-35, AC-35.3, AC-35.4, AC-35.9, AC-35.12; CSD-036 REQ-12). Owner request. Back to `draft` until re-approved.
 - 0.47 (22/11/2026): Two donut charts of the spending per category, yearly and monthly, each with a dropdown, in a panel above the Categories panel (new REQ-35, AC-35.1 to AC-35.12; NG-2; commands `transaction_spending_periods` and `transaction_spending_shares` in section 5). GitHub issue 78 and the grill-me interview. Owner answers: debits only; category-list order with Uncategorized last; percentages in the tooltip and the total in the centre; no "Other" group; Discrete mode hides the amounts but not the percentages; the month label is "November 2026" and CSD-035 gets a line for the second panel. Back to `draft` until re-approved.
