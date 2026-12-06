@@ -3,8 +3,8 @@ id: CSD-023
 title: In-app updates
 status: approved
 owner: Thijs Bardoel
-version: 0.4
-last_updated: 26/11/2026
+version: 0.5
+last_updated: 06/12/2026
 related: [CSD-000, CSD-002, CSD-008, CSD-021, CSD-022, CSD-024, CSD-038]
 ---
 
@@ -18,6 +18,7 @@ A new version of Varde reaches people only if they notice it and download the `.
 - An Updates section on the Settings page: the current version, a "Check for updates" button, and the result of the check.
 - Installing a newer version from that section: download, signature check, replace, restart, with progress.
 - The confirmation before installing when the project has unsaved changes.
+- On macOS, the restart after an install keeps the app's Dock item: no second Varde icon, and a pinned icon stays in use (REQ-15, GitHub issue 105).
 - The Rust commands, the one endpoint and the update signature check.
 - English and Dutch texts (CSD-022).
 - The README sentence about network access, which says the one call this feature makes.
@@ -33,6 +34,7 @@ The release side (the signed update files and `latest.json`) is in CSD-021. The 
 - NG-6: Downgrades, release channels and pre-releases.
 - NG-7: Apple code signing and notarization (CSD-021 NG-2).
 - NG-8: Any other network call, and any data sent to the endpoint beyond the request itself.
+- NG-9: Detecting, removing or warning about a second copy of `Varde.app` on disk (for example one left in Downloads). If a second copy is what causes a second Dock icon, the user removes it by hand.
 
 ## 3. Definitions
 | Term | Meaning |
@@ -394,12 +396,45 @@ Scenario: Nothing unsaved at the end
   Then the app restarts
 ```
 
+**REQ-15: The restart keeps the Dock item on macOS** *(event-driven)*
+When the app restarts after an install on macOS, the restarted app shall be the same Dock item as the app that was running: no second Varde icon appears, a Varde icon pinned in the Dock stays in use, and clicking that pinned icon opens the installed app and no further icon. After the restart exactly one Varde process is running. Where the app does not run from an application bundle (`cargo tauri dev`, the test harness) and on Windows, the restart is as REQ-5 says.
+
+```gherkin
+@AC-15.1
+Scenario: The pinned icon is reused
+  Given Varde is installed in "/Applications" and pinned in the Dock
+  And the app is updated from "0.1.1" to "0.1.2" with "Install"
+  When the app has restarted
+  Then the Dock shows one Varde icon, the pinned one, as running
+  And no second, unpinned Varde icon appears
+
+@AC-15.2
+Scenario: Clicking the pinned icon opens no second icon
+  Given the app has restarted after an update and the pinned icon shows it running
+  When the user clicks the pinned Varde icon
+  Then the running app comes to the front
+  And no new Varde icon appears
+
+@AC-15.3
+Scenario: One process after the restart
+  When the app has restarted after an install on macOS
+  Then exactly one Varde process is running
+
+@AC-15.4
+Scenario: Outside a bundle the restart is as before
+  Given the app does not run from an application bundle, or runs on Windows
+  When the update is installed and the app restarts
+  Then it restarts as REQ-5 says
+```
+
 ## 5. Interfaces and contracts
 Commands (Rust, `src-tauri/src/commands/updates.rs`):
 
 - `app_version()` returns the current version as text, so the section can show it before any check (REQ-1). It makes no network call.
 - `check_for_update()` returns `{ status: "up_to_date", current }` or `{ status: "available", current, version }`. An error returns `{ code }` with one update code.
 - `install_update(unsaved_confirmed)` checks again, downloads, verifies, installs and restarts. `unsaved_confirmed` is true when the frontend asked the question of REQ-7 and the user agreed. It returns only on an error (`{ code }`), when the endpoint says there is nothing newer (`{ status: "up_to_date", current }`), or when the update is installed but REQ-14 holds the restart back (`{ status: "installed", version }`).
+
+Restart on macOS (REQ-15, indicative): when the running binary lies inside an `.app` bundle, `install_update` does not call `app.restart()`. It starts a small detached helper that waits until the running process has exited and then runs `open` on that bundle, which goes through macOS (LaunchServices), and the app exits. Which path to open is a pure function of the path of the running binary (the `.app` folder that contains it), so it is unit-tested; everywhere else the restart stays `app.restart()`. The helper uses `std::process` only: no new crate, plugin or permission.
 
 Event `update-progress` with `{ downloaded, total }` (bytes; `total` is `null` when unknown), sent by Rust while downloading. The frontend only listens (`core:event:allow-listen` is already granted) and computes no figures except the display percentage of a number it was given.
 
@@ -414,6 +449,7 @@ Rust requests are not subject to the webview CSP, so the CSP stays as it is.
 - CON-2: The only endpoint is the one in section 3, over HTTPS. Rationale: `CLAUDE.md` allows no network calls beyond what is documented; the endpoint is a static URL, so nothing about the user is sent.
 - CON-3: The update signing key is separate from any Apple signing. The public key lives in `tauri.conf.json`; the private key and its password only in GitHub Actions secrets (CSD-021). Rationale: builds stay unsigned for Apple (CSD-021 NG-2), while the app still refuses an update that this repository did not produce.
 - CON-4: The one new crate (`tauri-plugin-updater`) and the changes to `tauri.conf.json` and `release.yml` are approved by the owner for this issue. Anything beyond them needs a new approval. Rationale: `CLAUDE.md` Ask first.
+- CON-6: The macOS restart of REQ-15 adds no crate, no Tauri plugin and no capability permission, starts nothing but the system `open` on the bundle of the running app, and makes no network call. Rationale: `CLAUDE.md` Ask first and least privilege.
 - CON-5: No amount, file name or project data appears in a message, a log line or an update code. Rationale: `CLAUDE.md` Privacy.
 
 ## 7. Verification
@@ -425,7 +461,8 @@ Tests are named `test_csd023_ac_<n>_<m>_<description>` (CSD-000 REQ-6).
 | AC-3.1 to AC-3.5, AC-4.1, AC-4.2, AC-5.2, AC-5.3, AC-8.1, AC-8.2, AC-12.2 | `cargo test test_csd023_`: the decision (newer or not, error to code) is a pure function; the plugin is behind a small trait so tests feed canned answers. No test calls the network. |
 | AC-1.1, AC-1.2, AC-3.x display, AC-6.1, AC-6.2, AC-7.1 to AC-7.4, AC-9.1 to AC-9.3, AC-10.1, AC-13.1 | `npm test`, DOM tests in `ui/tests/` with a fake Tauri bridge. |
 | AC-2.1 to AC-2.3, AC-10.2, AC-11.1 | `cargo test test_csd023_` on the configuration and on the startup path (no call without a command), plus a read of `tauri.conf.json` and the capabilities. |
-| AC-5.1, AC-8.3, AC-8.4, AC-11.2, AC-12.1 | The manual end-to-end checklist below. |
+| AC-15.4, and the choice of the path to open in AC-15.1 | `cargo test test_csd023_ac_15_`: the path of the bundle from the path of the running binary is a pure function (a binary inside an `.app` gives the bundle, a binary outside gives none). |
+| AC-5.1, AC-8.3, AC-8.4, AC-11.2, AC-12.1, AC-15.1 to AC-15.3 | The manual end-to-end checklist below. |
 
 **Manual end-to-end checklist (a hard gate).** It must pass once on Apple Silicon before the first release tag is pushed. It uses a scratch GitHub repository and a throwaway key pair; the `tauri.conf.json` pubkey and endpoint are changed locally for the test builds and never committed.
 
@@ -437,7 +474,9 @@ Tests are named `test_csd023_ac_<n>_<m>_<description>` (CSD-000 REQ-6).
 6. Check that macOS shows no Gatekeeper prompt for the replaced app (OQ-1).
 7. Repeat once with a wrong signature (AC-12.1) and once with the Mac offline (AC-8.4).
 
-After the first real update (from the first release to the second), repeat steps 3 to 6 once with the real key and endpoint.
+8. (REQ-15) Before step 5, pin the installed app in the Dock (right-click, Options, Keep in Dock). After the restart of step 5, check that the Dock shows one Varde icon, the pinned one, as running; that no second icon appeared; that clicking the pinned icon opens no new icon; and in Activity Monitor that one Varde process is running.
+
+After the first real update (from the first release to the second), repeat steps 3 to 6 and 8 once with the real key and endpoint.
 
 Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm test` pass, and the checklist has passed.
 
@@ -446,6 +485,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-2: The checklist runs on Apple Silicon. The Intel Mac gap stays an accepted risk, since one universal build serves both. Is an Intel Mac available for one run? Owner: Thijs. Blocks: nothing.
 
 ## 9. Changelog
+- 0.5 (06/12/2026): On macOS the restart after an install keeps the Dock item: new REQ-15 (AC-15.1 to AC-15.4), NG-9 (second copies are not handled), CON-6, the restart note in section 5 and checklist step 8 (GitHub issue 105: a new, unpinned Varde icon appeared after an update and clicking the pinned icon made another). Owner decisions from the grill-me interview of 06/12/2026: the requirement states the outcome, the mechanism is a relaunch through `open` after the old process has exited, outside a bundle and on Windows `app.restart()` stays, and the Dock behaviour is proven by the manual checklist. The cause is not yet confirmed on the owner's Mac. Back to `draft` until re-approved.
 - 0.4 (26/11/2026): the update also works on Windows (CSD-038, GitHub issue 86): section 2.1 says so, `related` adds CSD-038. No change to the requirements. Back to `draft` until re-approved.
 - 0.3 (18/11/2026): new REQ-14 (a restart never discards changes the user was not asked about) after the pre-release audit: `install_update` takes `unsaved_confirmed` and may answer `installed`; new AC-3.5 (a rejection without a code). Back to `draft` until re-approved.
 - 0.2 (18/11/2026): section 5 lists the third command `app_version()` that the implementation needs for REQ-1. Interface clarification only, no behaviour change.
