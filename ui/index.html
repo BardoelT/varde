@@ -1426,8 +1426,18 @@
         <input type="text" name="name" maxlength="50" autocomplete="off" required>
       </label>
       <p class="field-hint">An account name can be up to 50 characters and must differ from the other accounts.</p>
+      <label class="field">Bank
+        <select name="bank" required aria-describedby="transaction-account-bank-warning">
+          <option value="" disabled selected>Choose a bank</option>
+          <option value="knab">Knab</option>
+          <option value="abn_amro">ABN AMRO</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+      <p class="field-hint" id="transaction-account-bank-warning" hidden>Changing the bank does not change the transactions already imported. Duplicates are only recognised between files of the same bank.</p>
       <div id="transaction-account-transactions" hidden>
         <p class="dialog-note" id="transaction-account-count"></p>
+        <p class="dialog-note" id="transaction-account-import-note" hidden>Importing is not available for this bank yet.</p>
         <div class="dialog-row-actions">
           <button type="button" class="btn" id="transaction-account-import">Import transactions</button>
           <button type="button" class="btn danger" id="transaction-account-delete-transactions">Delete transactions</button>

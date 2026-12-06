@@ -15,8 +15,8 @@ export const BANK = 'acc-bank';
 export const SAVINGS = 'acc-savings';
 
 export const ACCOUNTS = [
-  { id: BANK, name: 'Example Bank', transaction_count: 3 },
-  { id: SAVINGS, name: 'Example Savings', transaction_count: 1 },
+  { id: BANK, name: 'Example Bank', bank: 'knab', transaction_count: 3 },
+  { id: SAVINGS, name: 'Example Savings', bank: 'abn_amro', transaction_count: 1 },
 ];
 
 export const CATEGORIES = [
