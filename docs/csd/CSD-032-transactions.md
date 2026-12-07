@@ -1,10 +1,10 @@
 ---
 id: CSD-032
 title: Transactions
-status: approved
+status: draft
 owner: Thijs Bardoel
-version: 0.50
-last_updated: 06/12/2026
+version: 0.51
+last_updated: 07/12/2026
 related: [CSD-000, CSD-025, CSD-036, CSD-034, CSD-002, CSD-003, CSD-009, CSD-013, CSD-022, CSD-024, CSD-027, CSD-028, CSD-030, CSD-033, CSD-035, CSD-037]
 ---
 
@@ -37,6 +37,7 @@ The app tracks what the user owns, owes and has spent on notable purchases, but 
 - NG-9: Hiding counterparty names, descriptions and IBANs in Discrete mode (CSD-030 NG-1 stays).
 - NG-10: Export of transactions, bulk delete, and sorting by anything but date (newest first).
 - NG-11: Remembering the filters or the loaded pages between sessions (CSD-028 REQ-13).
+- NG-12: On the Rules tab: a filter on the period or on the number of transactions, sorting by a column, and a tester that shows which rule matches a given transaction (REQ-36). The order of the rules is the one order (REQ-9).
 
 ## 3. Definitions
 | Term | Meaning |
@@ -92,6 +93,7 @@ The app tracks what the user owns, owes and has spent on notable purchases, but 
 - REQ-33: The page loads from one state
 - REQ-34: Import an ABN AMRO TAB file
 - REQ-35: Spending per category as donut charts
+- REQ-36: The rules table and its filters
 
 ### 4.0 Overview flow
 ```mermaid
@@ -1461,6 +1463,99 @@ Scenario: The page follows changes
   Then the donuts and the fields, with the periods they allow, show the new state
 ```
 
+**REQ-36: The rules table and its filters** *(ubiquitous)*
+The rules on the Rules tab shall be shown as a table with six columns, in the order of the list (REQ-9): a drag handle (header without text), "Text", "Category", "Period", "Transactions" and an actions column (header without text) with the buttons to edit and to delete. "Text" shows the rule text, or "Any transaction" for a rule without text (REQ-32); "Category" the name of the category; "Period" the period as REQ-32 shows it, empty for a rule without a period; "Transactions" the count of REQ-27. There is no column with a position number and no sorting by a column: the order of the list, which decides the first match (REQ-10), is the only order. The headers "Text" and "Category" each have the filter button of CSD-028 REQ-2 (an icon-only button, filled while its filter is active, with "Reset filter" in its panel, CSD-028 REQ-6, REQ-7): "Text" a field "Text contains" that keeps the rules whose text contains the typed text, ignoring case and the spaces around it, where `*` is an ordinary character here, not a wildcard; "Category" a multi-select of all categories that keeps the rules of the ticked categories (Uncategorized is not offered, as no rule has it, REQ-9). The two filters combine with "and". A filter is only a view: it changes no rule, no order and no count of REQ-27. While a filter is active, the table shall show "n of m rules" above it (n the rules shown, m all rules; "1 of 1 rule" is not shown as nothing can be hidden then, and while no filter is active nothing extra is shown), and shall disable the drag handles and the arrow keys that move a rule, each with the explanation "Reset the filter to reorder the rules", because the order of the rules decides which one wins. While a project has no rules, the empty note of REQ-9 is shown and the table has no filter buttons; while an active filter leaves no rule, the header row stays with its filter buttons and the note "No rules match the filters" is shown below it, as CSD-028 REQ-8 does for its tables. The filters live in memory like those of CSD-028 REQ-13: they stay while the user switches tabs or pages and after a rule is added, edited or deleted, are reset when a project is started or opened, and are never written to disk. When a rule is edited or added so that it no longer or does now match the active filters, the table follows at once. Rust still delivers the rules in order with their counts (REQ-27, REQ-33); the frontend only hides the rows that do not match (CSD-000 CON-1; a filter on text and category is display state and no financial figure).
+
+```gherkin
+@AC-36.1
+Scenario: The rules are a table
+  Given the rule "Example Market*" → Groceries without a period and the rule "Holiday" → Leisure from 01/07/2026 to 15/07/2026
+  Then the Rules tab shows a table with the headers "Text", "Category", "Period" and "Transactions" and a drag handle and the buttons to edit and to delete in each row
+  And the first row shows "Example Market*", "Groceries", an empty period and its count
+  And the second row shows "Holiday", "Leisure", "01/07/2026 – 15/07/2026" and its count
+  And no column shows a position number and no header sorts the table
+
+@AC-36.2
+Scenario: A rule without text
+  Given a rule without text with the period from 01/07/2026
+  Then its row shows "Any transaction" in the column "Text" and "from 01/07/2026" in the column "Period"
+
+@AC-36.3
+Scenario: The text filter
+  Given the rules "Example Market*", "Example Cafe" and "Other Shop"
+  When the user opens the filter in the header "Text" and types " EXAMPLE "
+  Then the rows "Example Market*" and "Example Cafe" are shown and "Other Shop" is not
+  And the icon of the filter is filled
+  When the user types "t*"
+  Then "Example Market*" is shown and the other two are not, as the star is an ordinary character
+
+@AC-36.4
+Scenario: The category filter
+  Given the rules "Example Market*" → Groceries, "Example Cafe" → Leisure and "Example Gym" → Leisure
+  When the user opens the filter in the header "Category"
+  Then every category is offered and "Uncategorized" is not
+  When the user ticks "Leisure"
+  Then "Example Cafe" and "Example Gym" are shown and "Example Market*" is not
+
+@AC-36.5
+Scenario: The filters combine
+  Given the same three rules
+  When the user ticks "Leisure" and types "gym" in the text filter
+  Then only "Example Gym" is shown
+
+@AC-36.6
+Scenario: The count of rules
+  Given 48 rules of which 12 match the active filters
+  Then "12 of 48 rules" is shown above the table
+  When the user chooses "Reset filter" in every panel that is active
+  Then the line is gone and 48 rules are shown
+
+@AC-36.7
+Scenario: Reordering is off while a filter is active
+  Given a filter is active
+  Then the drag handles are disabled with the explanation "Reset the filter to reorder the rules"
+  And the arrow keys on a handle move no rule
+  When the user resets the filters
+  Then the drag handles and the arrow keys move a rule as in AC-9.2
+
+@AC-36.8
+Scenario: No rule matches
+  Given rules and a filter that matches none of them
+  Then the header row and its filter buttons stay
+  And the note "No rules match the filters" is shown below it and the empty note of REQ-9 is not
+
+@AC-36.9
+Scenario: No rules at all
+  Given a project without rules
+  Then the empty note of REQ-9 is shown
+  And the table has no filter buttons and no "No rules match the filters" note
+
+@AC-36.10
+Scenario: A filter changes nothing but the view
+  Given an active filter
+  Then the counts of REQ-27 on the rows that are shown are those of the full list
+  And "Apply rules", an import and the order of the rules work on all rules
+
+@AC-36.11
+Scenario: The filters live in memory
+  Given an active filter
+  When the user switches to another tab and back, or adds, edits or deletes a rule
+  Then the filter is still active
+  When the user starts a new project or opens a project file
+  Then the filters are reset
+  And nothing about them is written to the project file or to the application preferences
+
+@AC-36.12
+Scenario: The table follows an edit
+  Given the text filter "Example" and the rule "Other Shop" is edited to "Example Shop"
+  Then the rule is shown at once
+
+@AC-36.13
+Scenario: Dutch
+  Given the language is Dutch
+  Then the headers, the filter fields, the explanation, the note and the line "n of m rules" are shown in Dutch
+```
+
 ## 5. Interfaces and contracts
 ```mermaid
 erDiagram
@@ -1523,6 +1618,7 @@ Error codes: `TRANSACTION_IMPORT_UNREADABLE` (the file cannot be read as UTF-8 t
 - OQ-6: Resolved (22/11/2026): CSD-035 REQ-2 gets one sentence for the second panel of the Categories tab (CSD-035 v0.3).
 
 ## 9. Changelog
+- 0.51 (07/12/2026): The rules on the Rules tab become a table with the columns Text, Category, Period and Transactions, with a filter on the text (contains) and on the category in the column headers as in CSD-028, a line "n of m rules", reordering switched off while a filter is active, and filters in memory only (new REQ-36, AC-36.1 to AC-36.13; NG-12). Sorting by a column, a period filter and a rule tester are non-goals. GitHub issue 109 and the grill-me interview of 07/12/2026; the text filter is a plain "contains" like the text filters of the list in v0.25, not the exact match of AC-15.9. Back to `draft` until re-approved.
 - 0.50 (06/12/2026): The import procedure follows the bank chosen for the account (CSD-034 v0.4 REQ-10, REQ-11) instead of the first line of the file: REQ-1, REQ-34 and AC-3.2, AC-34.5 reworded, the scope and NG-1 mention the bank "Other", which has no import (`TRANSACTION_IMPORT_BANK_UNSUPPORTED`), and the project file has `format_version` 6 (REQ-17). A file of another format is rejected with the existing `TRANSACTION_IMPORT_FORMAT`. GitHub issue 106, owner decisions of 06/12/2026. Back to `draft` until re-approved.
 - 0.49 (22/11/2026): Budgets are no longer a non-goal (NG-6): CSD-037 adds the tab "Budgets" to this page; deleting a category also deletes its budgets (REQ-13); the project file has `format_version` 5 with the section `budgets` (REQ-17). GitHub issue 82, owner request. Back to `draft` until re-approved.
 - 0.48 (22/11/2026): The year and month dropdowns of the donut charts become read-only fields with the date picker of CSD-036, where only the years and months with spending can be chosen and the others are grey (REQ-35, AC-35.3, AC-35.4, AC-35.9, AC-35.12; CSD-036 REQ-12). Owner request. Back to `draft` until re-approved.

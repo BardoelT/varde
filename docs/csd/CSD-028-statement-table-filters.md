@@ -1,10 +1,10 @@
 ---
 id: CSD-028
 title: Filters in the statement tables
-status: approved
+status: draft
 owner: Thijs Bardoel
-version: 0.9
-last_updated: 16/11/2026
+version: 0.10
+last_updated: 07/12/2026
 related: [CSD-001, CSD-005, CSD-009, CSD-011, CSD-013, CSD-015, CSD-022, CSD-024, CSD-027]
 ---
 
@@ -24,6 +24,7 @@ Every area keeps a growing table of records: paychecks, investment statements, b
 
 ### 2.2 Non-goals
 - NG-0: The period of the Transactions list is not a month range: it goes down to the day, "From date" and "To date" (CSD-032 REQ-15, AC-15.7). Everything else of this CSD applies to it, and REQ-3 stays as it is for the other tables.
+- NG-0b: The Rules table of the Transactions page (CSD-032 REQ-36) is not a statement table. It reuses the filter button, the panel, the "Reset filter" button and the "no matches" state (REQ-2, REQ-6 to REQ-8), but its filters are on text and category only, are applied in the frontend and have their own requirement.
 - NG-1: Filtering or searching the yearly totals tables, the ratios table, the charts and the insights tabs.
 - NG-2: Filtering on note or free text, and sorting by column. The Transactions list is the one table that filters on the amount and on the text of the counterparty and the description too (CSD-032 REQ-15, AC-15.8, AC-15.9).
 - NG-3: Saving filters in the project file or in the application preferences, or remembering them after the app closes.
@@ -464,6 +465,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-3 (resolved in v0.1): Live or explicit apply? Answer: live, with no Apply button (REQ-2).
 
 ## 9. Changelog
+- 0.10 (07/12/2026): the Rules table of CSD-032 REQ-36 reuses the filter button, panel and "no matches" state without being a statement table (NG-0b); nothing else changes. GitHub issue 109. Back to `draft` until re-approved.
 - 0.9 (17/11/2026): Typed filter fields are applied after a short pause in the typing and only when the request changed (REQ-2); nothing else changes. Back to `draft` until re-approved.
 - 0.8 (16/11/2026): the Transactions list also filters on the text of the counterparty and the description (NG-2, CSD-032 REQ-15). Owner request. Back to `draft` until re-approved.
 - 0.7 (16/11/2026): the Transactions list also filters on the amount (NG-2, CSD-032 REQ-15). Owner request. Back to `draft` until re-approved.
