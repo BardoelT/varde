@@ -1,4 +1,4 @@
-// Drag-and-drop ordering of the rows of a list. The user grabs a row by its handle (pointer events, so it
+// Drag-and-drop ordering of the rows of a list or table. The user grabs a row by its handle (pointer events, so it
 // needs no HTML5 drag-and-drop and works the same in the Tauri webview) and the row follows the pointer
 // through the list. The handle also takes the arrow keys, so ordering never needs a pointer. The list
 // itself is not the order: the caller sends the move to Rust and draws the list again.
@@ -7,9 +7,11 @@
  * Makes the rows (`li`) of `list` sortable by the elements that match `handle`.
  * `onMove(from, to)` is called with the old and the new position, counted from 0, when a row has been
  * dropped somewhere else or moved by a key. `onCancel()` is called when a drag ends where it started or is
- * cancelled, so the caller can draw the list as it was.
+ * cancelled, so the caller can draw the list as it was. `enabled()` says whether ordering is on at the moment
+ * (the Rules table switches it off while a filter hides rules, CSD-032 REQ-36).
+ * The rows are `li` elements or table rows (`tr`).
  */
-export function makeSortable(list, { handle, onMove, onCancel = () => {} }) {
+export function makeSortable(list, { handle, onMove, onCancel = () => {}, enabled = () => true }) {
   const rows = () => [...list.children];
 
   /** Where the dragged row belongs for a pointer at height `y`: after every other row that lies above it. */
@@ -32,8 +34,8 @@ export function makeSortable(list, { handle, onMove, onCancel = () => {} }) {
 
   list.addEventListener('pointerdown', (event) => {
     const grip = event.target.closest?.(handle);
-    if (!grip || !list.contains(grip) || (event.button !== undefined && event.button !== 0)) return;
-    const dragged = grip.closest('li');
+    if (!grip || !list.contains(grip) || (event.button !== undefined && event.button !== 0) || !enabled()) return;
+    const dragged = grip.closest('li, tr');
     if (!dragged) return;
     event.preventDefault();
     const from = rows().indexOf(dragged);
@@ -74,8 +76,8 @@ export function makeSortable(list, { handle, onMove, onCancel = () => {} }) {
 
   list.addEventListener('keydown', (event) => {
     const grip = event.target.closest?.(handle);
-    if (!grip || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
-    const row = grip.closest('li');
+    if (!grip || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') || !enabled()) return;
+    const row = grip.closest('li, tr');
     const all = rows();
     const from = all.indexOf(row);
     const to = from + (event.key === 'ArrowUp' ? -1 : 1);

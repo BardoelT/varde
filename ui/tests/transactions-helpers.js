@@ -64,7 +64,7 @@ export const tableRows = (app) => [...app.$('transactions-rows').querySelectorAl
 
 /** Lays the rule rows out as 40-pixel rows from the top, since jsdom has no layout. */
 export function layOutRules(app) {
-  [...app.$('transaction-rules').querySelectorAll('li')].forEach((row, index) => {
+  [...app.$('transaction-rules').querySelectorAll('tr')].forEach((row, index) => {
     row.getBoundingClientRect = () => ({ top: index * 40, height: 40, bottom: index * 40 + 40, left: 0, right: 100, width: 100 });
   });
 }

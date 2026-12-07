@@ -181,6 +181,10 @@ export default {
   'From date (optional)': 'Vanaf datum (optioneel)',
   'To date (optional)': 'Tot en met datum (optioneel)',
   'Reorder {name}': '{name} van volgorde veranderen',
+  'Reorder': 'Volgorde wijzigen',
+  'Reset the filter to reorder the rules': 'Reset het filter om de regels van volgorde te veranderen',
+  'No rules match the filters.': 'Geen regels voldoen aan de filters.',
+  '{shown} of {total} rules': '{shown} van {total} regels',
   'No rules yet. A rule gives a transaction a category when its counterparty or description is exactly the rule text. A * in the text stands for any characters, so Example* matches a text that starts with Example, *Example one that ends with it and *Example* one that contains it.':
     'Nog geen regels. Een regel geeft een transactie een categorie als de tegenpartij of de omschrijving precies de regeltekst is. Een * in de tekst staat voor willekeurige tekens: Voorbeeld* past op een tekst die met Voorbeeld begint, *Voorbeeld op een tekst die ermee eindigt en *Voorbeeld* op een tekst die het bevat.',
   'A transaction gets the category of the first rule, from the top, whose text is exactly its counterparty or description. Capitals do not matter. A * stands for any characters, so "Albert Heijn*" finds "Albert Heijn 1157". With a from date, a to date or both, the rule only applies to transactions in that period, both days included. Leave the text empty to categorise every transaction in the period, for example a holiday. Drag the rule above the others to let it win.':
