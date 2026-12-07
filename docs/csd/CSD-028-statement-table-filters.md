@@ -1,7 +1,7 @@
 ---
 id: CSD-028
 title: Filters in the statement tables
-status: draft
+status: approved
 owner: Thijs Bardoel
 version: 0.10
 last_updated: 07/12/2026
