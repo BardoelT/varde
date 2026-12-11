@@ -57,7 +57,7 @@ impl RecentProjects {
         }
         read_limited(&self.file)
             .and_then(|text| serde_json::from_str::<Stored>(&text).ok())
-            .map(|stored| {
+            .map_or_default(|stored| {
                 let mut paths: Vec<PathBuf> = Vec::new();
                 for path in stored.paths.into_iter().map(PathBuf::from) {
                     if path.is_absolute() && !paths.contains(&path) {
@@ -67,7 +67,6 @@ impl RecentProjects {
                 paths.truncate(MAX_RECENT);
                 paths
             })
-            .unwrap_or_default()
     }
 
     /// The newest path, the one reopened at start (CSD-002 REQ-8).

@@ -76,8 +76,7 @@ impl Group {
                     _ => Some((spelling, *count)),
                 },
             )
-            .map(|(spelling, _)| spelling.clone())
-            .unwrap_or_default();
+            .map_or_default(|(spelling, _)| spelling.clone());
         if self.dropped {
             format!("{best}*")
         } else {
