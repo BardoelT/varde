@@ -32,6 +32,11 @@ export default {
   'Total gross': 'Totaal bruto',
   'Growth': 'Groei',
   'Income per year': 'Inkomen per jaar',
+  'By pay component': 'Per onderdeel',
+  'By job': 'Per baan',
+  'Chart view': 'Weergave van de grafiek',
+  '{year}: {jobs}, total gross {total}, {growth}': '{year}: {jobs}, totaal bruto {total}, {growth}',
+  'no entries': 'geen gegevens',
   // Expenses overview
   'No expenses yet. Add your first expense.': 'Nog geen uitgaven. Voeg je eerste uitgave toe.',
   'Edit expense': 'Uitgave bewerken',

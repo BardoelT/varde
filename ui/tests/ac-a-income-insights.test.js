@@ -297,3 +297,173 @@ test('test_csd006_ac_18_1_the_rows_read_like_the_bar', async () => {
   assert.deepEqual(rows(app, chart).map(([label]) => label), ['Bonus', 'Holiday pay', 'Gross salary', 'Total gross', 'Growth']);
   app.close();
 });
+
+// ---- REQ-19 to REQ-24 (v1.5): the view By job ----
+// The golden answer holds the jobs "Example Consultancy" (colour slot 1, key job-id-8) and
+// "Example Employer" (colour slot 0, key job-id-9); 2023 has only the first, 2026 only the second.
+
+const toggle = (app, which) => app.$(`income-insights-view-${which}`);
+async function selectJobs(app) {
+  await app.click(toggle(app, 'job'));
+}
+const pressed = (app, which) => toggle(app, which).getAttribute('aria-pressed');
+const legendNames = (app, legend) => [...legend.querySelectorAll('li')].map((item) => app.text(item));
+const jobKeys = (group) => pieces(group).map((piece) => piece.dataset.legend);
+
+test('test_csd006_ac_19_1_the_chart_opens_on_the_pay_components', async () => {
+  const { app, legend } = await openInsights();
+  assert.equal(app.isShown(app.$('income-insights-view')), true);
+  assert.equal(pressed(app, 'component'), 'true');
+  assert.equal(pressed(app, 'job'), 'false');
+  assert.deepEqual(legendNames(app, legend), ['Gross salary', 'Holiday pay', 'Bonus']);
+  app.close();
+});
+
+test('test_csd006_ac_19_2_switching_to_jobs_stacks_the_bars_per_job_and_names_the_jobs', async () => {
+  const { app, chart, legend } = await openInsights();
+  const calls = app.callsOf('get_income_insights').length;
+  await selectJobs(app);
+  assert.equal(pressed(app, 'job'), 'true');
+  assert.equal(pressed(app, 'component'), 'false');
+  assert.deepEqual(jobKeys(groups(chart)[2]), ['job-id-8', 'job-id-9']);
+  assert.deepEqual(legendNames(app, legend), ['Example Consultancy', 'Example Employer']);
+  assert.equal(app.callsOf('get_income_insights').length, calls, 'Rust is not asked again');
+  app.close();
+});
+
+test('test_csd006_ac_19_3_the_view_resets_when_the_tab_is_opened_again', async () => {
+  const { app, legend } = await openInsights();
+  await selectJobs(app);
+  await app.click(app.$('income-tab-jobs'));
+  await app.click(app.$('income-tab-insights'));
+  assert.equal(pressed(app, 'component'), 'true');
+  assert.deepEqual(legendNames(app, legend), ['Gross salary', 'Holiday pay', 'Bonus']);
+  app.close();
+});
+
+test('test_csd006_ac_19_4_no_toggle_without_entries', async () => {
+  const { app } = await openInsights({ axis, job_series: [], years: [] });
+  assert.equal(app.isShown(app.$('income-insights-empty')), true);
+  assert.equal(app.isShown(app.$('income-insights-view')), false);
+  app.close();
+});
+
+test('test_csd006_ac_21_1_pieces_per_job_with_the_legend_swatches', async () => {
+  const { app, chart, legend } = await openInsights();
+  await selectJobs(app);
+  const bar = groups(chart)[2];
+  assert.deepEqual(jobKeys(bar), ['job-id-8', 'job-id-9'], 'in the order received, bottom to top');
+  assert.deepEqual(
+    [...legend.querySelectorAll('li .swatch')].map((swatch) => swatch.className),
+    ['swatch slot-1', 'swatch slot-0'],
+  );
+  app.close();
+});
+
+test('test_csd006_ac_21_2_a_job_without_an_entry_in_a_year_has_no_piece', async () => {
+  const { app, chart } = await openInsights();
+  await selectJobs(app);
+  assert.deepEqual(jobKeys(groups(chart)[0]), ['job-id-8'], '2023: only the consultancy');
+  assert.deepEqual(jobKeys(groups(chart)[3]), ['job-id-9'], '2026: only the employer');
+  app.close();
+});
+
+test('test_csd006_ac_21_3_the_axis_does_not_move_between_the_views', async () => {
+  const { app, chart } = await openInsights();
+  const axisLabels = () => [...chart.querySelectorAll('.chart-axis-label')].map((node) => node.textContent);
+  const before = axisLabels();
+  await selectJobs(app);
+  assert.deepEqual(axisLabels(), before);
+  app.close();
+});
+
+test('test_csd006_ac_21_4_a_job_name_is_plain_text', async () => {
+  const data = golden();
+  const payload = { ...data, job_series: data.job_series.map((job, index) => (index === 0 ? { ...job, name: '<b>Example</b>' } : job)) };
+  const { app, chart, legend } = await openInsights(payload);
+  await selectJobs(app);
+  assert.equal(legend.querySelector('b'), null, 'no markup in the legend');
+  assert.equal(app.text(legend.querySelector('li')), '<b>Example</b>');
+  await hover(app, y2025(chart));
+  assert.equal(tooltip(chart).querySelector('b'), null, 'no markup in the tooltip');
+  assert.ok(rows(app, chart).some(([label]) => label === '<b>Example</b>'));
+  app.close();
+});
+
+test('test_csd006_ac_22_1_the_growth_label_is_the_same_in_both_views', async () => {
+  const { app, chart } = await openInsights();
+  const labels = () => [...chart.querySelectorAll('.chart-growth')].map((node) => node.textContent);
+  const before = labels();
+  assert.deepEqual(before, ['–', '+13.16%', '+11.86%', '–']);
+  await selectJobs(app);
+  assert.deepEqual(labels(), before);
+  app.close();
+});
+
+test('test_csd006_ac_23_1_the_tooltip_lists_the_jobs_like_the_bar', async () => {
+  const { app, chart } = await openInsights();
+  await selectJobs(app);
+  await hover(app, y2025(chart));
+  assert.deepEqual(rows(app, chart), [
+    ['Example Employer', '6,100.00'],
+    ['Example Consultancy', '42,000.00'],
+    ['Total gross', '48,100.00'],
+    ['Growth', '+11.86%'],
+  ]);
+  const swatches = [...tooltip(chart).querySelectorAll('dt .swatch')].map((swatch) => swatch.className);
+  assert.deepEqual(swatches, ['swatch slot-0', 'swatch slot-1'], 'the job rows have the swatch of their legend item; the others have none');
+  app.close();
+});
+
+test('test_csd006_ac_23_2_a_gap_year_shows_the_note_in_the_view_by_job', async () => {
+  const data = golden();
+  const gap = { ...data.years[1], year: 2024, entry_count: 0, pieces: [], job_pieces: [], job_totals: [], total_gross: '0.00', gross_salary: '0.00', holiday_pay: '0.00', bonus: '0.00' };
+  const { app, chart } = await openInsights({ ...data, years: [data.years[0], gap, data.years[2]] });
+  await selectJobs(app);
+  await hover(app, groups(chart)[1]);
+  assert.deepEqual([...tooltip(chart).querySelectorAll('.tip-note')].map((note) => app.text(note)), ['No entries']);
+  app.close();
+});
+
+test('test_csd006_ac_23_3_the_accessible_label_names_the_jobs_and_their_amounts', async () => {
+  const { app, chart } = await openInsights();
+  await selectJobs(app);
+  const label = y2025(chart).getAttribute('aria-label');
+  assert.ok(label.includes('Example Consultancy 42,000.00'), label);
+  assert.ok(label.includes('Example Employer 6,100.00'), label);
+  assert.ok(label.includes('total gross 48,100.00'), label);
+  assert.ok(label.includes('growth +11.86%'), label);
+  app.close();
+});
+
+test('test_csd006_ac_24_1_a_job_has_its_stored_colour_everywhere', async () => {
+  const { app, chart, legend } = await openInsights();
+  await selectJobs(app);
+  const classOf = (node) => node.getAttribute('class');
+  for (const [key, slot] of [['job-id-8', 1], ['job-id-9', 0]]) {
+    assert.equal(legend.querySelector(`[data-legend="${key}"] .swatch`).className, `swatch slot-${slot}`);
+    for (const group of groups(chart)) {
+      for (const piece of pieces(group).filter((candidate) => candidate.dataset.legend === key)) {
+        assert.ok(classOf(piece).includes(`bar-slot-${slot}`), `${key}: the colour of slot ${slot}`);
+      }
+    }
+  }
+  app.close();
+});
+
+test('test_csd006_ac_24_2_a_job_with_slot_0_has_the_first_colour', async () => {
+  const { app, chart } = await openInsights();
+  await selectJobs(app);
+  const employer = pieces(groups(chart)[3])[0];
+  assert.ok(employer.getAttribute('class').includes('bar-slot-0'));
+  app.close();
+});
+
+test('test_csd006_ac_24_3_the_colour_does_not_follow_the_position', async () => {
+  const data = golden();
+  const payload = { ...data, job_series: [data.job_series[1]], years: data.years.map((row) => ({ ...row, job_pieces: row.job_pieces.filter((p) => p.series === 'job-id-9'), job_totals: row.job_totals.filter((p) => p.series === 'job-id-9') })) };
+  const { app, legend } = await openInsights(payload);
+  await selectJobs(app);
+  assert.deepEqual([...legend.querySelectorAll('li .swatch')].map((swatch) => swatch.className), ['swatch slot-0']);
+  app.close();
+});

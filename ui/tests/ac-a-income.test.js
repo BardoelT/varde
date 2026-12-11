@@ -56,22 +56,22 @@ test('test_csd001_ac_5_6_the_add_form_chooses_the_newest_job_first', async () =>
   const options = [...select.options].map((option) => app.text(option));
   assert.deepEqual(options, ['Example Employer · from 01/01/2024', 'Example Consultancy · from 01/01/2023']);
   assert.equal(select.value, 'id-9', 'the job with the newest start date is shown');
-  await app.choose(select, 'id-10');
-  assert.equal(select.value, 'id-10', 'the older job can be chosen instead');
+  await app.choose(select, 'id-8');
+  assert.equal(select.value, 'id-8', 'the older job can be chosen instead');
   app.close();
 });
 
 test('test_csd001_ac_9_3_the_copy_follows_the_chosen_job', async () => {
   const prefills = {
     'id-9': { gross_salary: '3000.00', holiday_pay: '0.00', bonus: '0.00' },
-    'id-10': { gross_salary: '1000.00', holiday_pay: '0.00', bonus: '0.00' },
+    'id-8': { gross_salary: '1000.00', holiday_pay: '0.00', bonus: '0.00' },
   };
   const app = await incomePage({ handlers: { copy_previous_entry: ({ jobId }) => prefills[jobId] } });
   await app.click(app.$('paycheck-add'));
   const form = app.$('paycheck-form');
-  await app.choose(form.elements.job_id, 'id-10');
+  await app.choose(form.elements.job_id, 'id-8');
   await app.click(app.$('paycheck-copy'));
-  assert.deepEqual(app.callsOf('copy_previous_entry').map((call) => call.args.jobId), ['id-10']);
+  assert.deepEqual(app.callsOf('copy_previous_entry').map((call) => call.args.jobId), ['id-8']);
   assert.equal(form.elements.gross_salary.value, '1000.00');
   app.close();
 });
@@ -150,7 +150,7 @@ test('test_csd001_ac_28_2_a_yearly_job_asks_for_a_year', async () => {
   const app = await incomePage();
   await app.click(app.$('paycheck-add'));
   const form = app.$('paycheck-form');
-  await app.choose(form.elements.job_id, 'id-10');
+  await app.choose(form.elements.job_id, 'id-8');
   assert.equal(app.textOf('paycheck-dialog-title'), 'Add annual statement');
   assert.equal(app.textOf('paycheck-period-label'), 'Year');
   assert.match(form.elements.period.placeholder, /^\d{4}$/, 'a year such as 2025');
@@ -163,7 +163,7 @@ test('test_csd001_ac_28_3_switching_job_switches_the_form', async () => {
   const app = await incomePage();
   await app.click(app.$('paycheck-add'));
   const form = app.$('paycheck-form');
-  await app.choose(form.elements.job_id, 'id-10');
+  await app.choose(form.elements.job_id, 'id-8');
   assert.equal(app.textOf('paycheck-period-label'), 'Year');
   await app.choose(form.elements.job_id, 'id-9');
   assert.equal(app.textOf('paycheck-period-label'), 'Month');
@@ -184,7 +184,7 @@ test('test_csd001_ac_29_6_the_edit_form_offers_the_month_or_year', async () => {
   await app.click(byLabel(app, 'Edit Example Consultancy 2025'));
   assert.equal(app.textOf('paycheck-period-label'), 'Year');
   assert.equal(form.elements.period.value, '2025');
-  assert.equal(form.elements.job_id.value, 'id-10');
+  assert.equal(form.elements.job_id.value, 'id-8');
   assert.equal(form.elements.job_id.disabled, true);
   app.close();
 });

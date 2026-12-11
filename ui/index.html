@@ -244,8 +244,12 @@
 
           <div id="income-insights" role="tabpanel" aria-labelledby="income-tab-insights" hidden>
             <div class="panel">
-              <div class="panel-header">
+              <div class="panel-header insights-header">
                 <span class="panel-title">Income per year</span>
+                <div class="segmented" id="income-insights-view" role="group" aria-label="Chart view" hidden>
+                  <button type="button" class="segment" id="income-insights-view-component" aria-pressed="true">By pay component</button>
+                  <button type="button" class="segment" id="income-insights-view-job" aria-pressed="false">By job</button>
+                </div>
                 <ul class="legend" id="income-insights-legend" aria-label="Legend"></ul>
               </div>
               <p class="empty-note" id="income-insights-empty" hidden>No income yet. The chart appears once there is a paycheck or an annual statement.</p>
