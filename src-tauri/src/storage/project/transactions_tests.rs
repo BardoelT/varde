@@ -231,7 +231,7 @@ fn test_csd034_ac_7_1_accounts_and_the_account_of_every_transaction_are_saved() 
         .add_account("Example Savings", Bank::AbnAmro)
         .unwrap();
     let (path, value) = saved_value(&mut project, &dir);
-    assert_eq!(value["format_version"], 6);
+    assert_eq!(value["format_version"], 7);
     let accounts = value["transaction_accounts"].as_array().unwrap();
     assert_eq!(accounts.len(), 2);
     assert_eq!(accounts[0]["name"], "Example Bank");
@@ -361,7 +361,7 @@ fn test_csd002_ac_37_2_the_first_save_writes_version_6_and_keeps_the_original() 
     );
     let saved: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(saved["format_version"], 6);
+    assert_eq!(saved["format_version"], 7);
     assert_eq!(saved["transaction_accounts"][0]["bank"], "other");
 }
 

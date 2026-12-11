@@ -6,13 +6,14 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use super::StorageError;
+use crate::domain::common::ColourSlot;
 use crate::domain::transactions::{Account, Budget, Category, Rule, Transaction};
 use crate::domain::{
     BankAccounts, Debts, Expenses, Houses, Income, Investments, ProjectData, Settings, Transactions,
 };
 
 /// Version of the project file format this app writes and understands.
-pub const FORMAT_VERSION: u32 = 6;
+pub const FORMAT_VERSION: u32 = 7;
 
 /// The oldest version the app opens: it adds the sections the newer versions
 /// hold, empty, while reading (CSD-002 REQ-30).
@@ -81,10 +82,11 @@ pub(super) fn to_json(data: &ProjectData) -> Result<String, StorageError> {
     .map_err(|error| StorageError::SaveFailed(io::Error::other(error)))
 }
 
-/// Upgrades a version 4 or 5 file as it opens: a version 4 file gets an empty
-/// `budgets` section (CSD-002 REQ-30) and a file below version 6 gives every
-/// transaction account the bank `other` (CSD-002 REQ-37). A file that already
-/// has what the upgrade adds is invalid.
+/// Upgrades a version 4, 5 or 6 file as it opens: a version 4 file gets an empty
+/// `budgets` section (CSD-002 REQ-30), a file below version 6 gives every
+/// transaction account the bank `other` (CSD-002 REQ-37) and a file below
+/// version 7 gives every job a colour slot (CSD-002 REQ-38). A file that
+/// already has what the upgrade adds is invalid.
 fn upgrade_in_memory(value: &mut serde_json::Value, version: u64) -> Result<(), StorageError> {
     let object = value.as_object_mut().ok_or(StorageError::InvalidFile)?;
     if version < 5 {
@@ -93,6 +95,19 @@ fn upgrade_in_memory(value: &mut serde_json::Value, version: u64) -> Result<(), 
         }
         object.insert("budgets".to_owned(), serde_json::Value::Array(Vec::new()));
     }
+    if version < 6 {
+        add_bank_other(object)?;
+    }
+    if version < 7 {
+        add_job_colour_slots(object)?;
+    }
+    Ok(())
+}
+
+/// Gives every transaction account the bank `other` (CSD-002 REQ-37).
+fn add_bank_other(
+    object: &mut serde_json::Map<String, serde_json::Value>,
+) -> Result<(), StorageError> {
     if let Some(accounts) = object
         .get_mut("transaction_accounts")
         .and_then(serde_json::Value::as_array_mut)
@@ -108,12 +123,58 @@ fn upgrade_in_memory(value: &mut serde_json::Value, version: u64) -> Result<(), 
     Ok(())
 }
 
+/// Gives every job a colour slot in the order of the start dates, oldest first,
+/// then employer name ignoring case, then id: the slot a new job would have got
+/// (CSD-002 REQ-38, CSD-001 REQ-33).
+fn add_job_colour_slots(
+    object: &mut serde_json::Map<String, serde_json::Value>,
+) -> Result<(), StorageError> {
+    let Some(jobs) = object
+        .get_mut("income")
+        .and_then(|income| income.get_mut("jobs"))
+        .and_then(serde_json::Value::as_array_mut)
+    else {
+        return Ok(());
+    };
+    let text = |job: &serde_json::Value, key: &str| {
+        job.get(key)
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or_default()
+            .to_owned()
+    };
+    let mut order: Vec<(String, String, String, usize)> = Vec::new();
+    for (index, job) in jobs.iter().enumerate() {
+        let job = job.as_object().ok_or(StorageError::InvalidFile)?;
+        if job.contains_key("colour_slot") {
+            return Err(StorageError::InvalidFile);
+        }
+        let value = serde_json::Value::Object(job.clone());
+        order.push((
+            text(&value, "start_date"),
+            text(&value, "employer").to_lowercase(),
+            text(&value, "id"),
+            index,
+        ));
+    }
+    order.sort();
+    for (position, (.., index)) in order.into_iter().enumerate() {
+        let slot = position % usize::from(ColourSlot::COUNT);
+        if let Some(job) = jobs
+            .get_mut(index)
+            .and_then(serde_json::Value::as_object_mut)
+        {
+            job.insert("colour_slot".to_owned(), serde_json::Value::from(slot));
+        }
+    }
+    Ok(())
+}
+
 /// Parses and validates project file contents.
 ///
 /// Files with a missing, zero, older or newer `format_version` are rejected. An
 /// older one has its own error, and is upgraded outside the app first (CSD-002
-/// REQ-20, REQ-29), except a version 4 or 5 file, which is upgraded as it opens
-/// (CSD-002 REQ-30, REQ-37).
+/// REQ-20, REQ-29), except a version 4, 5 or 6 file, which is upgraded as it opens
+/// (CSD-002 REQ-30, REQ-37, REQ-38).
 pub(super) fn from_json(text: &str) -> Result<ProjectData, StorageError> {
     let mut value: serde_json::Value =
         serde_json::from_str(text).map_err(|_| StorageError::InvalidFile)?;

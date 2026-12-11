@@ -30,7 +30,7 @@ fn test_csd002_ac_16_1_a_saved_empty_project_has_every_section() {
     let value: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
     let object = value.as_object().unwrap();
-    assert_eq!(object["format_version"], 6);
+    assert_eq!(object["format_version"], 7);
     for section in [
         "income",
         "investments",

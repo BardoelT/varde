@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use time::macros::format_description;
 use time::Date;
 
-use crate::domain::common::{Id, IdKind, PayPeriod};
+use crate::domain::common::{ColourSlot, Id, IdKind, PayPeriod};
 use crate::domain::error::DomainError;
 
 const MAX_TEXT_CHARS: usize = 200;
@@ -45,6 +45,9 @@ pub struct Job {
     pub end_date: Option<Date>,
     /// A job without a pay period (an older file) is monthly.
     pub period: PayPeriod,
+    /// The colour of the job in the income insights, 0 to 7; given at creation
+    /// and kept for the life of the job (CSD-001 REQ-33).
+    pub colour_slot: ColourSlot,
 }
 
 /// Job fields as typed by the user, before validation.

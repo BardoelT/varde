@@ -1023,14 +1023,14 @@ fn test_csd006_income_insights_over_ipc() {
     // An empty project has an empty series (AC-10.1).
     assert_eq!(
         app.ok("get_income_insights", json!({})),
-        json!({ "axis": empty_axis(), "years": [] })
+        json!({ "axis": empty_axis(), "job_series": [], "years": [] })
     );
 
     let job = app.ok("create_job", json!({ "input": job_input() }));
     let job_id = job["id"].as_str().unwrap().to_owned();
     assert_eq!(
         app.ok("get_income_insights", json!({})),
-        json!({ "axis": empty_axis(), "years": [] }),
+        json!({ "axis": empty_axis(), "job_series": [], "years": [] }),
         "a job without entries has no years"
     );
 
@@ -1052,6 +1052,20 @@ fn test_csd006_income_insights_over_ipc() {
     // CSD-025 section 5: the axis, the pieces and the labels come with the series.
     assert_eq!(years[0]["growth_label"], "–");
     assert_eq!(years[0]["marker"], Value::Null);
+    // CSD-006 REQ-20 to REQ-23: the job series come with the years.
+    let series = insights["job_series"].as_array().unwrap();
+    assert_eq!(series.len(), 1);
+    let key = series[0]["key"].as_str().unwrap();
+    assert_eq!(series[0]["name"], "Example Employer");
+    assert_eq!(series[0]["colour_slot"], 0);
+    assert_eq!(
+        years[0]["job_totals"],
+        json!([{ "series": key, "total_gross": "4000.00" }])
+    );
+    assert_eq!(
+        years[0]["job_pieces"],
+        json!([{ "series": key, "low": "0.00", "high": "4000.00", "hangs": false, "rounding": "top" }])
+    );
     assert_eq!(
         years[0]["pieces"],
         json!([

@@ -11,8 +11,8 @@ use super::{typed_amount, AppState};
 use crate::domain::charts::Axis;
 use crate::domain::{apply_filter, StatementFilter};
 use crate::domain::{
-    Amounts, Entry, Income, IncomeInsightsYear, IncomeYearlyTotal, Job, JobId, JobInput,
-    NumberFormat, PaycheckPrefill, Year, YearMonth,
+    Amounts, Entry, Income, IncomeInsightsYear, IncomeJobSeries, IncomeYearlyTotal, Job, JobId,
+    JobInput, NumberFormat, PaycheckPrefill, Year, YearMonth,
 };
 use crate::error::AppError;
 use crate::storage::{Preferences, Record, StepLabel};
@@ -276,8 +276,10 @@ pub fn get_income_insights(state: State<'_, AppState>) -> Result<IncomeInsights,
     let today = state.today();
     let project = state.project()?;
     let years = project.income().insights(today);
+    let job_series = project.income().job_series(&years);
     Ok(IncomeInsights {
         axis: Axis::of_years(&years),
+        job_series,
         years,
     })
 }
@@ -287,5 +289,7 @@ pub fn get_income_insights(state: State<'_, AppState>) -> Result<IncomeInsights,
 pub struct IncomeInsights {
     /// The axis of the chart (CSD-025 REQ-3).
     axis: Axis,
+    /// The jobs of the view By job, in order (CSD-006 REQ-20).
+    job_series: Vec<IncomeJobSeries>,
     years: Vec<IncomeInsightsYear>,
 }

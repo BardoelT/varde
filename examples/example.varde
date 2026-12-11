@@ -1,5 +1,5 @@
 {
-  "format_version": 6,
+  "format_version": 7,
   "income": {
     "jobs": [
       {
@@ -8,7 +8,8 @@
         "title": "Engineer",
         "start_date": "2024-01-01",
         "end_date": null,
-        "period": "Monthly"
+        "period": "Monthly",
+        "colour_slot": 0
       },
       {
         "id": "00000000-0000-4000-8000-000000000002",
@@ -16,7 +17,8 @@
         "title": "Advisor",
         "start_date": "2023-01-01",
         "end_date": null,
-        "period": "Yearly"
+        "period": "Yearly",
+        "colour_slot": 1
       },
       {
         "id": "00000000-0000-4000-8000-000000000003",
@@ -24,7 +26,8 @@
         "title": null,
         "start_date": "2025-06-01",
         "end_date": "2025-12-31",
-        "period": "Monthly"
+        "period": "Monthly",
+        "colour_slot": 2
       }
     ],
     "paychecks": [
