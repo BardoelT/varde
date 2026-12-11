@@ -1,7 +1,7 @@
 ---
 id: CSD-034
 title: Transaction accounts
-status: draft
+status: approved
 owner: Thijs Bardoel
 version: 0.5
 last_updated: 11/12/2026

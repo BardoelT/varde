@@ -1,7 +1,7 @@
 ---
 id: CSD-032
 title: Transactions
-status: draft
+status: approved
 owner: Thijs Bardoel
 version: 0.53
 last_updated: 11/12/2026
