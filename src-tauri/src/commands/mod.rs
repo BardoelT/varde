@@ -289,10 +289,7 @@ impl AppState {
     /// The title last set on the window.
     #[cfg(test)]
     pub fn last_title(&self) -> String {
-        self.last_title
-            .lock()
-            .map(|t| t.clone())
-            .unwrap_or_default()
+        self.last_title.lock().map_or_default(|t| t.clone())
     }
 
     /// The current calendar month in local time (CSD-001 REQ-5).

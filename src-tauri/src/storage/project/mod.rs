@@ -355,10 +355,7 @@ impl Project {
     /// The recent list, newest first (REQ-31). Empty without a config folder.
     #[must_use]
     pub fn recent_paths(&self) -> Vec<PathBuf> {
-        self.memory
-            .as_ref()
-            .map(RecentProjects::load)
-            .unwrap_or_default()
+        self.memory.as_ref().map_or_default(RecentProjects::load)
     }
 
     /// The project's path, for the tests.
