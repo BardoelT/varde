@@ -1,10 +1,10 @@
 ---
 id: CSD-034
 title: Transaction accounts
-status: approved
+status: draft
 owner: Thijs Bardoel
-version: 0.4
-last_updated: 06/12/2026
+version: 0.5
+last_updated: 11/12/2026
 related: [CSD-000, CSD-002, CSD-022, CSD-027, CSD-028, CSD-032, CSD-035]
 ---
 
@@ -276,7 +276,7 @@ Scenario: No warning without transactions
 ```
 
 **REQ-11: The bank selects the import procedure** *(ubiquitous)*
-An import into an account shall read the file with the procedure of the bank of the account, and with no other: the Knab CSV of CSD-032 REQ-2 for "Knab" and the ABN AMRO TAB file of CSD-032 REQ-34 for "ABN AMRO". The format is never taken from the file. A file that is not of that format is rejected by the existing error `TRANSACTION_IMPORT_FORMAT` (CSD-032 REQ-3, REQ-34) and nothing is added. For an account with the bank "Other" there is no import: the buttons "Import transactions" (on the row and in the dialog) are shown disabled with the explanation "Importing is not available for this bank yet", and an import into such an account is refused by Rust with `TRANSACTION_IMPORT_BANK_UNSUPPORTED` before the file dialog opens, so the rule does not live only in the screen.
+An import into an account shall read the file with the procedure of the bank of the account, and with no other: the Knab CSV of CSD-032 REQ-2 for "Knab" and the ABN AMRO TAB file of CSD-032 REQ-34 for "ABN AMRO". The format is never taken from the file. A file that is not of that format is rejected by the existing error `TRANSACTION_IMPORT_FORMAT` (CSD-032 REQ-3, REQ-34) and nothing is added. An account of any bank, "Other" included, can hold transactions typed by hand (CSD-032 REQ-37), which is how a cash purse is kept. For an account with the bank "Other" there is no import: the buttons "Import transactions" (on the row and in the dialog) are shown disabled with the explanation "Importing is not available for this bank yet", and an import into such an account is refused by Rust with `TRANSACTION_IMPORT_BANK_UNSUPPORTED` before the file dialog opens, so the rule does not live only in the screen.
 
 ```gherkin
 @AC-11.1
@@ -330,6 +330,7 @@ Commands (names and payloads are indicative): `list_transaction_accounts()` → 
 - None.
 
 ## 9. Changelog
+- 0.5 (11/12/2026): One sentence in REQ-11: an account of the bank "Other" has no import but can hold transactions added by hand, which is how a cash purse is kept (CSD-032 REQ-37, GitHub issue 112). Nothing else changes. Back to `draft` until re-approved.
 - 0.4 (06/12/2026): An account has a bank, chosen from a dropdown: "Knab", "ABN AMRO" or "Other" (new REQ-10, REQ-11, AC-10.1 to AC-11.4; NG-5 narrowed, new NG-8, NG-9; REQ-1, REQ-2, REQ-3, REQ-7, REQ-8, section 5). The bank selects the import procedure and the format is no longer guessed from the file (amends CSD-032 REQ-1, REQ-34). "Other" has no import. The project file has `format_version` 6 (CSD-002 REQ-37). GitHub issue 106, owner decisions from the grill-me interview of 06/12/2026: the bank is required (placeholder), may be changed with a warning, the import button of "Other" is shown disabled and Rust refuses it. Back to `draft` until re-approved.
 - 0.3 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 0.2 (17/11/2026): The accounts are a tab of the Transactions page, not a page of the left pane (REQ-1, REQ-6, REQ-9). Owner request.
