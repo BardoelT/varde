@@ -18,6 +18,7 @@ import { initTransactionAccounts, renderAccounts } from './transactions-accounts
 import { initTransactionCategories, renderCategories } from './transactions-categories.js';
 import { initTransactionsSpending, reloadTransactionsSpending } from './transactions-spending.js';
 import { initTransactionRules, renderRules, openRuleFromTransaction } from './transactions-rules.js';
+import { initTransactionEntry, openTransactionDialog, renderAddTransaction } from './transactions-entry.js';
 
 /** How many rows one step of "Load more" adds, and the rows shown first (CSD-032 REQ-15). */
 const PAGE_ROWS = 200;
@@ -175,6 +176,7 @@ function renderList(list, hasData) {
           'td',
           { class: 'row-actions' },
           iconButton('add-rule', t('Add a rule from {name}', { name: transactionLabel(transaction) }), () => openRuleFromTransaction(transaction)),
+          iconButton('edit', t('Edit {name}', { name: transactionLabel(transaction) }), () => openTransactionDialog(transaction)),
           iconButton('delete', t('Delete {name}', { name: transactionLabel(transaction) }), () => deleteTransaction(transaction)),
         ),
       ),
@@ -215,6 +217,7 @@ export async function reloadTransactionsOverview() {
   state.categories = overview.categories;
   state.rules = overview.rules;
   renderAccounts();
+  renderAddTransaction();
   renderCategories();
   renderBulkCategories();
   renderRules();
@@ -232,6 +235,7 @@ export function initTransactionsOverview({ onChanged }) {
   initTransactionsSpending();
   initTransactionCategories();
   initTransactionRules();
+  initTransactionEntry();
   $('transaction-manual-only').addEventListener('click', () => {
     setManualOnly(!manualOnly());
     limit = PAGE_ROWS;

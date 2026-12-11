@@ -3,9 +3,9 @@ id: CSD-001
 title: Employment income tracking
 status: approved
 owner: Thijs Bardoel
-version: 2.2
-last_updated: 18/11/2026
-related: [CSD-000, CSD-002, CSD-003, CSD-006, CSD-035]
+version: 2.3
+last_updated: 11/12/2026
+related: [CSD-000, CSD-002, CSD-003, CSD-006, CSD-025, CSD-035]
 ---
 
 # CSD-001: Employment income tracking
@@ -851,6 +851,42 @@ Scenario: The confirmation names the entry
   When the user starts deleting the paycheck for 2026-05
   Then the confirmation names "Example Employer" and the period 2026-05
 
+**REQ-33: Colour slot of a job** *(event-driven)*
+When a job is created, the app shall give it the lowest colour slot (0 to 7) that is used by the fewest existing jobs, and shall keep that slot for the life of the job, also when other jobs are deleted, edited or ended. The slot is stored in the project file (CSD-002 REQ-38) and is not shown or edited in the employment view. It colours the job in the income insights (CSD-006 REQ-24).
+
+```gherkin
+@AC-33.1
+Scenario: Slots follow creation order
+  Given no jobs exist
+  When the user adds three jobs
+  Then they have colour slots 0, 1 and 2 in the order they were added
+
+@AC-33.2
+Scenario: Slots cycle after eight jobs
+  Given eight jobs with colour slots 0 to 7
+  When the user adds a ninth job
+  Then it has colour slot 0
+
+@AC-33.3
+Scenario: Deleting a job does not recolour the others
+  Given jobs with colour slots 0, 1 and 2
+  When the user deletes the job with colour slot 0 and confirms
+  Then the other jobs still have colour slots 1 and 2
+
+@AC-33.4
+Scenario: A freed slot is used first
+  Given jobs with colour slots 0, 1 and 2
+  When the user deletes the job with colour slot 1 and confirms
+  And adds a job
+  Then the new job has colour slot 1
+
+@AC-33.5
+Scenario: Editing a job keeps its slot
+  Given a job with colour slot 2
+  When the user edits its employer
+  Then it still has colour slot 2
+```
+
 ## 5. Interfaces and contracts
 
 Dates: the job start and end dates are shown and typed as dd/mm/yyyy (REQ-22). Rust validates the dates as typed. Dates returned by the commands and stored in the project file are ISO 8601 (`YYYY-MM-DD`), and the frontend formats them as dd/mm/yyyy for display. Months are `YYYY-MM` everywhere.
@@ -866,6 +902,7 @@ erDiagram
         date start_date
         date end_date "optional"
         PayPeriod period "Monthly or Yearly; default Monthly"
+        u8 colour_slot "0 to 7; assigned at creation (REQ-33)"
     }
     PAYCHECK {
         JobId job_id
@@ -925,6 +962,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-7: (reversed in v1.1) Deleting a paycheck or an annual statement asks for confirmation, see REQ-31.
 
 ## 9. Changelog
+- 2.3 (11/12/2026): A job gets a stored colour slot at creation (new REQ-33, AC-33.1 to AC-33.5), as bank accounts do (CSD-009 REQ-3), for the per-job income chart of CSD-006 v1.5 (GitHub issue 107); the project file changes with it (CSD-002 v3.7). Back to `draft` until re-approved.
 - 2.2 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 2.1 (04/11/2026): Wording follows the UI; no behaviour change: the add form labels the period field "Month" or "Year" with the placeholder "yyyy-mm" (maximum length 7) or a four-digit year (maximum length 4) (AC-28.1, AC-28.2). Back to `draft` until re-approved.
 - 2.0 (04/11/2026): Typed amounts with more than two decimals are rounded half-up instead of rejected (CSD-000 CON-8 v4.0): new REQ-32 (AC-32.1 to AC-32.5), REQ-7 applies to the rounded amount, the AC-7.1 row for 3000.999 and the code `PAYCHECK_AMOUNT_PRECISION` are removed, CON-1 updated. Owner decision. Back to `draft` until re-approved.

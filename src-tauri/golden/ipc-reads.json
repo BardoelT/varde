@@ -1441,6 +1441,18 @@
         }
       ]
     },
+    "job_series": [
+      {
+        "colour_slot": 1,
+        "key": "job-id-8",
+        "name": "Example Consultancy"
+      },
+      {
+        "colour_slot": 0,
+        "key": "job-id-9",
+        "name": "Example Employer"
+      }
+    ],
     "years": [
       {
         "bonus": "2000.00",
@@ -1450,6 +1462,21 @@
         "growth_percent": null,
         "holiday_pay": "0.00",
         "is_partial": false,
+        "job_pieces": [
+          {
+            "hangs": false,
+            "high": "38000.00",
+            "low": "0.00",
+            "rounding": "top",
+            "series": "job-id-8"
+          }
+        ],
+        "job_totals": [
+          {
+            "series": "job-id-8",
+            "total_gross": "38000.00"
+          }
+        ],
         "marker": null,
         "pieces": [
           {
@@ -1478,6 +1505,32 @@
         "growth_percent": "13.16",
         "holiday_pay": "0.00",
         "is_partial": false,
+        "job_pieces": [
+          {
+            "hangs": false,
+            "high": "40000.00",
+            "low": "0.00",
+            "rounding": "none",
+            "series": "job-id-8"
+          },
+          {
+            "hangs": false,
+            "high": "43000.00",
+            "low": "40000.00",
+            "rounding": "top",
+            "series": "job-id-9"
+          }
+        ],
+        "job_totals": [
+          {
+            "series": "job-id-8",
+            "total_gross": "40000.00"
+          },
+          {
+            "series": "job-id-9",
+            "total_gross": "3000.00"
+          }
+        ],
         "marker": null,
         "pieces": [
           {
@@ -1506,6 +1559,32 @@
         "growth_percent": "11.86",
         "holiday_pay": "2400.00",
         "is_partial": false,
+        "job_pieces": [
+          {
+            "hangs": false,
+            "high": "42000.00",
+            "low": "0.00",
+            "rounding": "none",
+            "series": "job-id-8"
+          },
+          {
+            "hangs": false,
+            "high": "48100.00",
+            "low": "42000.00",
+            "rounding": "top",
+            "series": "job-id-9"
+          }
+        ],
+        "job_totals": [
+          {
+            "series": "job-id-8",
+            "total_gross": "42000.00"
+          },
+          {
+            "series": "job-id-9",
+            "total_gross": "6100.00"
+          }
+        ],
         "marker": null,
         "pieces": [
           {
@@ -1541,6 +1620,21 @@
         "growth_percent": null,
         "holiday_pay": "0.00",
         "is_partial": true,
+        "job_pieces": [
+          {
+            "hangs": false,
+            "high": "7600.00",
+            "low": "0.00",
+            "rounding": "top",
+            "series": "job-id-9"
+          }
+        ],
+        "job_totals": [
+          {
+            "series": "job-id-9",
+            "total_gross": "7600.00"
+          }
+        ],
         "marker": null,
         "pieces": [
           {
@@ -3166,7 +3260,7 @@
       {
         "colour_slot": 2,
         "entry_count": 1,
-        "id": "id-8",
+        "id": "id-10",
         "latest_balance": "100.00",
         "latest_period": "1950",
         "name": "Example Old Bank",
@@ -3221,7 +3315,7 @@
       "period": "2024"
     },
     {
-      "account_id": "id-8",
+      "account_id": "id-10",
       "account_name": "Example Old Bank",
       "balance": "100.00",
       "note": "Very old entry",
@@ -3437,7 +3531,7 @@
       "employer": "Example Consultancy",
       "gross_salary": "40000.00",
       "holiday_pay": "0.00",
-      "job_id": "id-10",
+      "job_id": "id-8",
       "kind": "statement",
       "period": "2025",
       "total_gross": "42000.00"
@@ -3457,7 +3551,7 @@
       "employer": "Example Consultancy",
       "gross_salary": "38000.00",
       "holiday_pay": "0.00",
-      "job_id": "id-10",
+      "job_id": "id-8",
       "kind": "statement",
       "period": "2024",
       "total_gross": "40000.00"
@@ -3477,7 +3571,7 @@
       "employer": "Example Consultancy",
       "gross_salary": "36000.00",
       "holiday_pay": "0.00",
-      "job_id": "id-10",
+      "job_id": "id-8",
       "kind": "statement",
       "period": "2023",
       "total_gross": "38000.00"
@@ -3694,6 +3788,7 @@
   ],
   "list_jobs": [
     {
+      "colour_slot": 0,
       "employer": "Example Employer",
       "end_date": null,
       "entry_count": 4,
@@ -3703,10 +3798,11 @@
       "title": "Engineer"
     },
     {
+      "colour_slot": 1,
       "employer": "Example Consultancy",
       "end_date": "2025-12-31",
       "entry_count": 3,
-      "id": "id-10",
+      "id": "id-8",
       "period": "Yearly",
       "start_date": "2023-01-01",
       "title": null
@@ -3714,6 +3810,7 @@
   ],
   "list_transaction_accounts": [
     {
+      "bank": "knab",
       "id": "id-18",
       "name": "Example Bank",
       "transaction_count": 8

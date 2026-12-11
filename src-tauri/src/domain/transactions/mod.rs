@@ -15,6 +15,7 @@ mod filter;
 mod import;
 mod insights;
 mod list;
+mod manual;
 mod rules;
 mod spending;
 mod suggest;
@@ -33,7 +34,7 @@ use serde::Deserialize;
 use crate::domain::error::DomainError;
 use crate::domain::money::Currency;
 
-pub use accounts::{Account, AccountId};
+pub use accounts::{Account, AccountId, Bank};
 pub use budgets::{
     parse_amount as parse_budget_amount, parse_month as parse_budget_month,
     parse_year as parse_budget_year, Budget, BudgetScope, BudgetYear, BudgetsView,
@@ -44,6 +45,7 @@ pub use category::{Category, CategoryId, Rule, RuleId, RulePeriod, UNCATEGORIZED
 pub use filter::{TransactionFilter, TransactionFilterInput};
 pub use insights::{Granularity, TransactionInsights};
 pub use list::TransactionList;
+pub use manual::{NewCategory, TransactionEntry};
 pub use rules::RuleDraft;
 pub use spending::{SpendingPeriod, SpendingPeriods, SpendingShares};
 pub use suggest::RuleSuggestions;
@@ -229,10 +231,8 @@ impl Transactions {
         text: &str,
         currency: Currency,
     ) -> Result<ImportSummary, DomainError> {
-        if !self.has_account(account) {
-            return Err(DomainError::TransactionAccountNotFound);
-        }
-        let rows = import::parse(text, currency)?;
+        let bank = self.importable_bank(account)?;
+        let rows = import::parse(text, currency, bank)?;
         let mut seen: HashSet<(String, String)> = self
             .list
             .iter()

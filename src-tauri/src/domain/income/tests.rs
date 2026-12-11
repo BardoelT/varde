@@ -1645,3 +1645,290 @@ fn test_csd025_ac_3_2_income_pieces_stack_salary_holiday_and_bonus() {
     assert!(axis.ticks.last().unwrap().value >= year.total_gross);
     assert!(series.iter().all(|y| y.pieces.iter().all(|p| !p.hangs)));
 }
+
+// ---- CSD-001 REQ-33: colour slot of a job ----
+
+fn slot_of(job: &Job) -> u8 {
+    job.colour_slot.get()
+}
+
+#[test]
+fn test_csd001_ac_33_1_slots_follow_creation_order() {
+    let mut income = Income::default();
+    let slots: Vec<u8> = ["A", "B", "C"]
+        .iter()
+        .map(|name| slot_of(&income.create_job(&input(name, "01/01/2024", "")).unwrap()))
+        .collect();
+    assert_eq!(slots, [0, 1, 2]);
+}
+
+#[test]
+fn test_csd001_ac_33_2_slots_cycle_after_eight_jobs() {
+    let mut income = Income::default();
+    for n in 0..8 {
+        income
+            .create_job(&input(&format!("Job {n}"), "01/01/2024", ""))
+            .unwrap();
+    }
+    let ninth = income
+        .create_job(&input("Job 9", "01/01/2024", ""))
+        .unwrap();
+    assert_eq!(slot_of(&ninth), 0);
+}
+
+#[test]
+fn test_csd001_ac_33_3_deleting_a_job_does_not_recolour_the_others() {
+    let mut income = Income::default();
+    let first = income.create_job(&input("A", "01/01/2024", "")).unwrap().id;
+    income.create_job(&input("B", "01/01/2024", "")).unwrap();
+    income.create_job(&input("C", "01/01/2024", "")).unwrap();
+    income.delete_job(first).unwrap();
+    let mut slots: Vec<u8> = income.jobs().iter().map(|job| slot_of(job)).collect();
+    slots.sort_unstable();
+    assert_eq!(slots, [1, 2]);
+}
+
+#[test]
+fn test_csd001_ac_33_4_a_freed_slot_is_used_first() {
+    let mut income = Income::default();
+    income.create_job(&input("A", "01/01/2024", "")).unwrap();
+    let second = income.create_job(&input("B", "01/01/2024", "")).unwrap().id;
+    income.create_job(&input("C", "01/01/2024", "")).unwrap();
+    income.delete_job(second).unwrap();
+    let new = income.create_job(&input("D", "01/01/2024", "")).unwrap();
+    assert_eq!(slot_of(&new), 1);
+}
+
+#[test]
+fn test_csd001_ac_33_5_editing_a_job_keeps_its_slot() {
+    let mut income = Income::default();
+    income.create_job(&input("A", "01/01/2024", "")).unwrap();
+    let second = income.create_job(&input("B", "01/01/2024", "")).unwrap();
+    income.create_job(&input("C", "01/01/2024", "")).unwrap();
+    let edited = income
+        .update_job(second.id, &input("B2", "01/02/2024", ""))
+        .unwrap();
+    assert_eq!(slot_of(&edited), slot_of(&second));
+}
+
+// ---- CSD-006 REQ-20 to REQ-23: job series ----
+
+fn titled(employer: &str, title: Option<&str>, start: &str) -> JobInput {
+    JobInput {
+        title: title.map(str::to_owned),
+        period: Some("Yearly".to_owned()),
+        ..input(employer, start, "")
+    }
+}
+
+fn names(income: &Income) -> Vec<String> {
+    let years = income.insights(today());
+    income
+        .job_series(&years)
+        .into_iter()
+        .map(|series| series.name)
+        .collect()
+}
+
+fn stmt(income: &mut Income, job: JobId, y: &str, salary: &str) {
+    add_statement_of(income, job, y, [salary, "0.00", "0.00"]);
+}
+
+#[test]
+fn test_csd006_ac_20_1_series_per_job_in_start_order() {
+    let mut income = Income::default();
+    let agency = income
+        .create_job(&titled("Example Agency", None, "01/01/2025"))
+        .unwrap()
+        .id;
+    let employer = income
+        .create_job(&titled("Example Employer", None, "01/03/2024"))
+        .unwrap()
+        .id;
+    stmt(&mut income, agency, "2025", "1000.00");
+    stmt(&mut income, employer, "2025", "2000.00");
+    assert_eq!(names(&income), ["Example Employer", "Example Agency"]);
+}
+
+#[test]
+fn test_csd006_ac_20_2_same_employer_different_titles() {
+    let mut income = Income::default();
+    for (title, start) in [("Analyst", "01/01/2023"), ("Senior Analyst", "01/01/2024")] {
+        let id = income
+            .create_job(&titled("Example Employer", Some(title), start))
+            .unwrap()
+            .id;
+        stmt(&mut income, id, "2025", "1000.00");
+    }
+    assert_eq!(
+        names(&income),
+        [
+            "Example Employer (Analyst)",
+            "Example Employer (Senior Analyst)"
+        ]
+    );
+}
+
+#[test]
+fn test_csd006_ac_20_3_same_employer_and_same_title_use_the_start_date() {
+    let mut income = Income::default();
+    for start in ["01/03/2024", "01/06/2025"] {
+        let id = income
+            .create_job(&titled("Example Employer", Some("Analyst"), start))
+            .unwrap()
+            .id;
+        stmt(&mut income, id, "2025", "1000.00");
+    }
+    assert_eq!(
+        names(&income),
+        [
+            "Example Employer (01/03/2024)",
+            "Example Employer (01/06/2025)"
+        ]
+    );
+}
+
+#[test]
+fn test_csd006_ac_20_4_same_employer_one_without_a_title() {
+    let mut income = Income::default();
+    let plain = income
+        .create_job(&titled("Example Employer", None, "01/03/2024"))
+        .unwrap()
+        .id;
+    let analyst = income
+        .create_job(&titled("Example Employer", Some("Analyst"), "01/06/2025"))
+        .unwrap()
+        .id;
+    stmt(&mut income, plain, "2025", "1000.00");
+    stmt(&mut income, analyst, "2025", "1000.00");
+    assert_eq!(
+        names(&income),
+        [
+            "Example Employer (01/03/2024)",
+            "Example Employer (Analyst)"
+        ]
+    );
+}
+
+#[test]
+fn test_csd006_ac_20_5_a_job_without_entries_is_left_out() {
+    let mut income = Income::default();
+    let employer = income
+        .create_job(&titled("Example Employer", None, "01/03/2024"))
+        .unwrap()
+        .id;
+    income
+        .create_job(&titled("Example Agency", None, "01/03/2024"))
+        .unwrap();
+    stmt(&mut income, employer, "2025", "1000.00");
+    assert_eq!(names(&income), ["Example Employer"]);
+}
+
+#[test]
+fn test_csd006_ac_20_5_a_same_employer_job_without_entries_does_not_rename() {
+    let mut income = Income::default();
+    let employer = income
+        .create_job(&titled("Example Employer", Some("Analyst"), "01/03/2024"))
+        .unwrap()
+        .id;
+    income
+        .create_job(&titled("Example Employer", Some("Lead"), "01/03/2025"))
+        .unwrap();
+    stmt(&mut income, employer, "2025", "1000.00");
+    assert_eq!(names(&income), ["Example Employer"]);
+}
+
+#[test]
+fn test_csd006_ac_20_6_series_add_up_to_the_year() {
+    let mut income = Income::default();
+    let employer = income
+        .create_job(&titled("Example Employer", None, "01/03/2024"))
+        .unwrap()
+        .id;
+    let agency = income
+        .create_job(&titled("Example Agency", None, "01/04/2024"))
+        .unwrap()
+        .id;
+    add_statement_of(
+        &mut income,
+        employer,
+        "2025",
+        ["30000.00", "2400.00", "0.00"],
+    );
+    add_statement_of(&mut income, agency, "2025", ["5000.00", "0.00", "1000.00"]);
+    let years = income.insights(today());
+    let year = years.iter().find(|y| y.year == 2025).unwrap();
+    let totals: Vec<String> = year
+        .job_totals
+        .iter()
+        .map(|t| t.total_gross.to_string())
+        .collect();
+    assert_eq!(totals, ["32400.00", "6000.00"]);
+    assert_eq!(year.total_gross.to_string(), "38400.00");
+    let top = year.job_pieces.last().unwrap();
+    assert_eq!(top.high.to_string(), "38400.00");
+    let series = income.job_series(&years);
+    assert_eq!(
+        year.job_pieces
+            .iter()
+            .map(|p| p.series.clone())
+            .collect::<Vec<_>>(),
+        series.iter().map(|s| s.key.clone()).collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn test_csd006_ac_20_7_a_deleted_job_is_gone() {
+    let mut income = Income::default();
+    let first = income
+        .create_job(&titled("Example Employer", None, "01/03/2024"))
+        .unwrap()
+        .id;
+    let second = income
+        .create_job(&titled("Example Agency", None, "01/04/2024"))
+        .unwrap()
+        .id;
+    stmt(&mut income, first, "2025", "1000.00");
+    stmt(&mut income, second, "2025", "2000.00");
+    income.delete_job(first).unwrap();
+    let years = income.insights(today());
+    assert_eq!(names(&income), ["Example Agency"]);
+    let year = years.iter().find(|y| y.year == 2025).unwrap();
+    assert_eq!(year.total_gross.to_string(), "2000.00");
+}
+
+#[test]
+fn test_csd006_ac_20_8_a_gap_year_has_no_job_pieces_or_totals() {
+    let mut income = Income::default();
+    let id = income
+        .create_job(&titled("Example Employer", None, "01/03/2020"))
+        .unwrap()
+        .id;
+    stmt(&mut income, id, "2022", "1000.00");
+    stmt(&mut income, id, "2024", "1000.00");
+    let years = income.insights(today());
+    let gap = years.iter().find(|y| y.year == 2023).unwrap();
+    assert_eq!(gap.job_pieces.len(), 0);
+    assert_eq!(gap.job_totals.len(), 0);
+}
+
+#[test]
+fn test_csd006_ac_24_1_the_series_carries_the_stored_colour_slot() {
+    let mut income = Income::default();
+    income
+        .create_job(&titled("Example Agency", None, "01/01/2024"))
+        .unwrap();
+    let employer = income
+        .create_job(&titled("Example Employer", None, "01/01/2024"))
+        .unwrap()
+        .id;
+    stmt(&mut income, employer, "2025", "1000.00");
+    let years = income.insights(today());
+    let series = income.job_series(&years);
+    assert_eq!(series.len(), 1);
+    assert_eq!(
+        series[0].colour_slot.get(),
+        1,
+        "its own slot, not its position"
+    );
+}

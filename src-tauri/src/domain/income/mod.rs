@@ -14,7 +14,7 @@ mod totals;
 mod tests;
 
 pub use entry::{AnnualStatement, Entry, Paycheck, PaycheckPrefill};
-pub use insights::IncomeInsightsYear;
+pub use insights::{IncomeInsightsYear, IncomeJobSeries};
 pub use job::{Job, JobId, JobInput};
 pub use totals::IncomeYearlyTotal;
 
@@ -23,6 +23,7 @@ use serde::{Deserialize, Serialize};
 use crate::domain::common::{PayPeriod, Year, YearMonth};
 use crate::domain::error::DomainError;
 use crate::domain::money::{Amounts, Money};
+use crate::domain::series::next_colour_slot;
 
 /// All employment income: jobs with their paychecks or annual statements.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -35,7 +36,8 @@ pub struct Income {
 }
 
 impl Income {
-    /// Creates a job, monthly unless the input says Yearly (REQ-1).
+    /// Creates a job, monthly unless the input says Yearly (REQ-1), with the
+    /// colour slot of CSD-001 REQ-33.
     ///
     /// # Errors
     /// Returns the validation error of the first invalid field.
@@ -48,6 +50,7 @@ impl Income {
             start_date: valid.start_date,
             end_date: valid.end_date,
             period: valid.period.unwrap_or_default(),
+            colour_slot: next_colour_slot(self.jobs.iter().map(|job| job.colour_slot)),
         };
         self.jobs.push(job.clone());
         Ok(job)

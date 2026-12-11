@@ -85,17 +85,17 @@ test('test_csd032_ac_13_1_deleting_a_category_asks_first_and_names_the_consequen
 
 test('test_csd032_ac_27_2_every_rule_shows_how_many_transactions_it_categorises', async () => {
   const app = await transactionsPage(readsWith({ rows: [], count: 0 }));
-  const counts = [...app.$('transaction-rules').querySelectorAll('li')].map((row) => app.text(row.querySelector('.rule-count')));
+  const counts = [...app.$('transaction-rules').querySelectorAll('tr')].map((row) => app.text(row.querySelector('.rule-count')));
   assert.deepEqual(counts, ['3 transactions', '1 transaction']);
   app.close();
 });
 
 test('test_csd032_ac_9_1_the_rules_are_listed_in_order_with_their_category_and_a_handle', async () => {
   const app = await transactionsPage(readsWith({ rows: [], count: 0 }), { move_transaction_rule: null });
-  const rows = [...app.$('transaction-rules').querySelectorAll('li')];
-  assert.deepEqual(rows.map((row) => app.text(row.querySelector('.job-name'))), ['Example Market', 'Example']);
-  assert.equal(app.text(rows[0].querySelector('.job-meta')), '→ Groceries');
-  assert.equal(rows[0].firstElementChild.classList.contains('drag-handle'), true, 'the handle is the first thing in the row');
+  const rows = [...app.$('transaction-rules').querySelectorAll('tr')];
+  assert.deepEqual(rows.map((row) => app.text(row.querySelector('.rule-text'))), ['Example Market', 'Example']);
+  assert.equal(app.text(rows[0].querySelector('.rule-category')), 'Groceries');
+  assert.equal(rows[0].firstElementChild.firstElementChild.classList.contains('drag-handle'), true, 'the handle is the first thing in the row');
   assert.equal(rows[0].querySelector('[aria-label^="Move "]'), null, 'no arrows any more');
   app.close();
 });
@@ -106,7 +106,7 @@ test('test_csd032_ac_9_2_a_rule_is_ordered_by_dragging_its_handle', async () => 
   const handle = app.$('transaction-rules').querySelectorAll('.drag-handle')[1];
   pointer(app, handle, 'pointerdown', 60);
   pointer(app, app.document, 'pointermove', 5);
-  const preview = [...app.$('transaction-rules').querySelectorAll('li')].map((row) => app.text(row.querySelector('.job-name')));
+  const preview = [...app.$('transaction-rules').querySelectorAll('tr')].map((row) => app.text(row.querySelector('.rule-text')));
   assert.deepEqual(preview, ['Example', 'Example Market'], 'the row follows the pointer while dragging');
   assert.equal(app.callsOf('move_transaction_rule').length, 0, 'nothing is sent before the drop');
   pointer(app, app.document, 'pointerup', 5);
@@ -130,7 +130,7 @@ test('test_csd032_ac_9_2_dropping_a_rule_where_it_was_or_pressing_escape_changes
   pointer(app, app.document, 'pointerup', 70);
   await app.settle();
   assert.equal(app.callsOf('move_transaction_rule').length, 0, 'Escape cancels the drag');
-  const names = [...app.$('transaction-rules').querySelectorAll('li .job-name')].map((cell) => app.text(cell));
+  const names = [...app.$('transaction-rules').querySelectorAll('tr .rule-text')].map((cell) => app.text(cell));
   assert.deepEqual(names, ['Example Market', 'Example'], 'the list is as it was');
   assert.equal(app.$('transaction-rules').classList.contains('sorting'), false);
   app.close();
@@ -164,14 +164,15 @@ test('test_csd032_ac_9_3_the_rule_form_offers_the_existing_categories_and_sends_
 test('test_csd032_ac_32_9_a_rule_with_a_period_is_listed_with_its_days', async () => {
   const reads = readsWith({ rows: [], count: 0, rules: [...RULES, HOLIDAY_RULE, { ...HOLIDAY_RULE, id: 'rule-4', to: null }, { ...HOLIDAY_RULE, id: 'rule-5', from: null, text: 'Example' }] });
   const app = await transactionsPage(reads);
-  const rows = [...app.$('transaction-rules').querySelectorAll('li')];
-  assert.equal(app.text(rows[2].querySelector('.job-name')), 'Any transaction', 'no text, so every transaction');
-  assert.equal(app.text(rows[2].querySelector('.job-meta')), '01/07/2026 – 15/07/2026 → Shopping');
-  assert.equal(app.text(rows[3].querySelector('.job-meta')), 'from 01/07/2026 → Shopping');
-  assert.equal(app.text(rows[4].querySelector('.job-meta')), 'until 15/07/2026 → Shopping');
-  assert.equal(app.text(rows[4].querySelector('.job-name')), 'Example');
+  const rows = [...app.$('transaction-rules').querySelectorAll('tr')];
+  assert.equal(app.text(rows[2].querySelector('.rule-text')), 'Any transaction', 'no text, so every transaction');
+  assert.equal(app.text(rows[2].querySelector('.rule-period')), '01/07/2026 – 15/07/2026');
+  assert.equal(app.text(rows[2].querySelector('.rule-category')), 'Shopping');
+  assert.equal(app.text(rows[3].querySelector('.rule-period')), 'from 01/07/2026');
+  assert.equal(app.text(rows[4].querySelector('.rule-period')), 'until 15/07/2026');
+  assert.equal(app.text(rows[4].querySelector('.rule-text')), 'Example');
   assert.ok(rows[2].querySelector('[aria-label="Edit Any transaction"]'), 'the buttons name the rule');
-  assert.equal(app.text(rows[0].querySelector('.job-meta')), '→ Groceries', 'a rule without a period shows none');
+  assert.equal(app.text(rows[0].querySelector('.rule-period')), '', 'a rule without a period shows none');
   app.close();
 });
 
@@ -246,7 +247,7 @@ test('test_csd032_ac_23_1_the_dialog_starts_from_the_transaction', async () => {
   const rows = [transaction('t1', '2026-10-30', '-23.97', 'Example Market Town', SHOPPING)];
   const app = await transactionsPage(readsWith({ rows }));
   const buttons = [...app.$('transactions-rows').querySelectorAll('.row-actions button')];
-  assert.deepEqual(buttons.map((button) => button.getAttribute('aria-label')), ['Add a rule from Example Market Town', 'Delete Example Market Town'], 'left of delete');
+  assert.deepEqual(buttons.map((button) => button.getAttribute('aria-label')), ['Add a rule from Example Market Town', 'Edit Example Market Town', 'Delete Example Market Town'], 'left of edit and delete');
   await app.click(buttons[0]);
   const form = app.$('transaction-rule-form');
   assert.equal(app.$('transaction-rule-dialog').open, true);

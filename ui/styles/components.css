@@ -195,6 +195,12 @@
 .job-meta.rule-count { flex: 0 0 auto; margin-left: auto; margin-right: 12px; white-space: nowrap; }
 .job-row .drag-handle { cursor: grab; margin-left: -6px; touch-action: none; }
 .job-list.sorting, .job-list.sorting .drag-handle { cursor: grabbing; user-select: none; }
+.handle-col { width: 1%; }
+.data-table .drag-handle { cursor: grab; touch-action: none; }
+.data-table .drag-handle.disabled { cursor: not-allowed; opacity: 0.4; }
+tbody.sorting, tbody.sorting .drag-handle { cursor: grabbing; user-select: none; }
+tr.dragging { background: var(--bg); box-shadow: var(--card-shadow); position: relative; z-index: 1; }
+.filter-count { margin: 0 auto 0 10px; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .job-row.dragging { background: var(--bg); box-shadow: var(--card-shadow); position: relative; z-index: 1; }
 .job-actions { display: flex; gap: 8px; flex-shrink: 0; }
 .field textarea { resize: vertical; min-height: 72px; }

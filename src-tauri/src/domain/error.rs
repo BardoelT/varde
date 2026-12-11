@@ -514,12 +514,33 @@ pub enum DomainError {
     /// Reported as: "This account does not exist."
     #[error("This account does not exist.")]
     TransactionAccountNotFound,
+    /// Reported as: "Choose a bank for the account."
+    #[error("Choose a bank for the account.")]
+    TransactionAccountBankRequired,
+    /// Reported as: "Importing is not available for this bank yet."
+    #[error("Importing is not available for this bank yet.")]
+    TransactionImportBankUnsupported,
     /// Reported as: "This transaction does not exist."
     #[error("This transaction does not exist.")]
     TransactionNotFound,
     /// Reported as: "The transaction data is not consistent."
     #[error("The transaction data is not consistent.")]
     TransactionDataInvalid,
+    /// Reported as: "Enter a real date, such as 31/12/2026."
+    #[error("Enter a real date, such as 31/12/2026.")]
+    TransactionDateInvalid,
+    /// Reported as: "Enter an amount other than zero."
+    #[error("Enter an amount other than zero.")]
+    TransactionAmountInvalid,
+    /// Reported as: "Enter a counterparty or a description."
+    #[error("Enter a counterparty or a description.")]
+    TransactionTextRequired,
+    /// Reported as: "The counterparty and the description can be at most 1,000 characters each."
+    #[error("The counterparty and the description can be at most 1,000 characters each.")]
+    TransactionTextTooLong,
+    /// Reported as: "This category does not exist."
+    #[error("This category does not exist.")]
+    TransactionCategoryInvalid,
     /// Reported as: "Enter a budget of 0.00 or more."
     #[error("Enter a budget of 0.00 or more.")]
     BudgetAmountInvalid,
@@ -711,7 +732,14 @@ impl DomainError {
             Self::TransactionAccountNameTooLong => "TRANSACTION_ACCOUNT_NAME_TOO_LONG",
             Self::TransactionAccountNameTaken => "TRANSACTION_ACCOUNT_NAME_TAKEN",
             Self::TransactionAccountNotFound => "TRANSACTION_ACCOUNT_NOT_FOUND",
+            Self::TransactionAccountBankRequired => "TRANSACTION_ACCOUNT_BANK_REQUIRED",
+            Self::TransactionImportBankUnsupported => "TRANSACTION_IMPORT_BANK_UNSUPPORTED",
             Self::TransactionNotFound => "TRANSACTION_NOT_FOUND",
+            Self::TransactionDateInvalid => "TRANSACTION_DATE_INVALID",
+            Self::TransactionAmountInvalid => "TRANSACTION_AMOUNT_INVALID",
+            Self::TransactionTextRequired => "TRANSACTION_TEXT_REQUIRED",
+            Self::TransactionTextTooLong => "TRANSACTION_TEXT_TOO_LONG",
+            Self::TransactionCategoryInvalid => "TRANSACTION_CATEGORY_INVALID",
             Self::TransactionDataInvalid => "TRANSACTION_DATA_INVALID",
             Self::BudgetAmountInvalid => "BUDGET_AMOUNT_INVALID",
             Self::BudgetCategoryUnknown => "BUDGET_CATEGORY_UNKNOWN",

@@ -12,6 +12,7 @@ use crate::domain::error::DomainError;
 use crate::domain::money::{Currency, Money};
 
 use super::abn;
+use super::accounts::Bank;
 use super::transaction::{TransactionDate, MAX_FIELD_CHARS};
 
 /// The header row of a Knab export.
@@ -134,18 +135,31 @@ fn parse_row(line: usize, text: &str, currency: Currency) -> Result<Row, DomainE
     })
 }
 
-/// Parses a whole export in the project currency, a Knab CSV or an ABN AMRO
-/// TAB file.
+/// Parses a whole export in the project currency with the procedure of the
+/// bank of the account: the format is never taken from the file (CSD-034
+/// REQ-11).
 ///
 /// # Errors
-/// `TransactionImportFormat` when the file is neither, and the error of the
-/// first offending line otherwise.
-pub(super) fn parse(text: &str, currency: Currency) -> Result<Vec<Row>, DomainError> {
+/// `TransactionImportFormat` when the file is not of the format of the bank,
+/// `TransactionImportBankUnsupported` for the bank `Other`, and the error of
+/// the first offending line otherwise.
+pub(super) fn parse(text: &str, currency: Currency, bank: Bank) -> Result<Vec<Row>, DomainError> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
-    let first = text.split('\n').next().unwrap_or_default();
-    if !first.contains(';') && abn::looks_like(first) {
-        return abn::parse(text, currency);
+    match bank {
+        Bank::AbnAmro => {
+            let first = text.split('\n').next().unwrap_or_default();
+            if first.contains(';') || !abn::looks_like(first) {
+                return Err(DomainError::TransactionImportFormat);
+            }
+            abn::parse(text, currency)
+        }
+        Bank::Knab => parse_knab(text, currency),
+        Bank::Other => Err(DomainError::TransactionImportBankUnsupported),
     }
+}
+
+/// Parses a Knab CSV (CSD-032 REQ-2, REQ-3).
+fn parse_knab(text: &str, currency: Currency) -> Result<Vec<Row>, DomainError> {
     let mut lines = text
         .split('\n')
         .map(|line| line.strip_suffix('\r').unwrap_or(line))

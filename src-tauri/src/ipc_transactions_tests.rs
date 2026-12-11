@@ -21,18 +21,31 @@ fn fixture() -> PathBuf {
 
 /// The id of the first account; "Example Bank" is added when there is none.
 fn first_account(app: &Harness) -> String {
+    first_account_with(app, "knab")
+}
+
+/// [`first_account`], added with the given bank when there is none.
+fn first_account_with(app: &Harness, bank: &str) -> String {
     let accounts = app.ok("list_transaction_accounts", json!({}));
     if let Some(first) = accounts.as_array().and_then(|list| list.first()) {
         return first["id"].as_str().unwrap().to_owned();
     }
-    app.ok("add_transaction_account", json!({ "name": "Example Bank" }))["id"]
+    app.ok(
+        "add_transaction_account",
+        json!({ "name": "Example Bank", "bank": bank }),
+    )["id"]
         .as_str()
         .unwrap()
         .to_owned()
 }
 
 fn import(app: &Harness, path: PathBuf) -> Result<Option<(usize, usize)>, Value> {
-    let account = first_account(app);
+    let bank = if path.extension().is_some_and(|extension| extension == "tab") {
+        "abn_amro"
+    } else {
+        "knab"
+    };
+    let account = first_account_with(app, bank);
     let state = app.window.state::<AppState>();
     import_flow(&state, &account, || Some(path))
         .map(|summary| summary.map(|found| (found.added, found.skipped)))
@@ -823,7 +836,7 @@ fn test_csd034_ac_1_1_the_accounts_come_with_their_counts_over_ipc() {
     let bank = first_account(&app);
     let savings = app.ok(
         "add_transaction_account",
-        json!({ "name": "Example Savings" }),
+        json!({ "name": "Example Savings", "bank": "abn_amro" }),
     );
     assert!(savings["id"].is_string());
     assert_eq!(import(&app, fixture()).unwrap(), Some((8, 0)));
@@ -845,8 +858,8 @@ fn test_csd034_ac_2_over_ipc_accounts_are_added_renamed_and_deleted_with_their_t
         "Add Transaction Account"
     );
     app.ok(
-        "rename_transaction_account",
-        json!({ "accountId": bank, "name": "Example Current" }),
+        "edit_transaction_account",
+        json!({ "accountId": bank, "name": "Example Current", "bank": "knab" }),
     );
     assert_eq!(
         app.ok("project_status", json!({}))["undo_label"],
@@ -856,12 +869,15 @@ fn test_csd034_ac_2_over_ipc_accounts_are_added_renamed_and_deleted_with_their_t
         ("", "TRANSACTION_ACCOUNT_NAME_REQUIRED"),
         ("example current", "TRANSACTION_ACCOUNT_NAME_TAKEN"),
     ] {
-        let error = app.err("add_transaction_account", json!({ "name": name }));
+        let error = app.err(
+            "add_transaction_account",
+            json!({ "name": name, "bank": "knab" }),
+        );
         assert_eq!(error["code"], code);
     }
     let error = app.err(
-        "rename_transaction_account",
-        json!({ "accountId": "not-an-id", "name": "Example" }),
+        "edit_transaction_account",
+        json!({ "accountId": "not-an-id", "name": "Example", "bank": "knab" }),
     );
     assert!(error["code"].is_string());
     import(&app, fixture()).unwrap();
@@ -905,7 +921,7 @@ fn test_csd034_ac_6_over_ipc_the_rows_carry_their_account_and_the_filter_takes_a
     let bank = first_account(&app);
     let savings = app.ok(
         "add_transaction_account",
-        json!({ "name": "Example Savings" }),
+        json!({ "name": "Example Savings", "bank": "abn_amro" }),
     );
     import(&app, fixture()).unwrap();
     let all = rows(&app);
@@ -949,4 +965,291 @@ fn test_csd002_ac_27_2_an_import_that_would_exceed_the_file_limit_adds_nothing()
 
     let ok = import_flow_limited(&state, &account, || Some(fixture()), u64::MAX).unwrap();
     assert!(ok.is_some(), "the same import fits under a high limit");
+}
+
+#[test]
+fn test_csd034_ac_10_2_over_ipc_a_bank_is_required_and_one_of_three() {
+    let app = harness();
+    for bank in [None, Some("ing"), Some("")] {
+        let error = app.err(
+            "add_transaction_account",
+            json!({ "name": "Example Bank", "bank": bank }),
+        );
+        assert_eq!(
+            error["code"], "TRANSACTION_ACCOUNT_BANK_REQUIRED",
+            "{bank:?}"
+        );
+    }
+    assert_eq!(account_rows_of(&app).len(), 0);
+    for bank in ["knab", "abn_amro", "other"] {
+        let account = app.ok(
+            "add_transaction_account",
+            json!({ "name": format!("Example {bank}"), "bank": bank }),
+        );
+        assert_eq!(account["bank"], bank);
+    }
+    let rows = account_rows_of(&app);
+    assert_eq!(rows[1]["bank"], "abn_amro");
+    let error = app.err(
+        "edit_transaction_account",
+        json!({ "accountId": rows[0]["id"], "name": "Example knab" }),
+    );
+    assert_eq!(error["code"], "TRANSACTION_ACCOUNT_BANK_REQUIRED");
+}
+
+#[test]
+fn test_csd034_ac_11_3_over_ipc_an_import_into_the_bank_other_is_refused_before_the_dialog() {
+    let app = harness();
+    let account = app.ok(
+        "add_transaction_account",
+        json!({ "name": "Example Bank", "bank": "other" }),
+    );
+    let id = account["id"].as_str().unwrap().to_owned();
+    let asked = std::cell::Cell::new(false);
+    let state = app.window.state::<AppState>();
+    let error = import_flow(&state, &id, || {
+        asked.set(true);
+        Some(fixture())
+    })
+    .unwrap_err();
+    assert_eq!(
+        serde_json::to_value(&error).unwrap()["code"],
+        "TRANSACTION_IMPORT_BANK_UNSUPPORTED"
+    );
+    assert!(!asked.get(), "no file dialog opens");
+    assert_eq!(rows(&app).len(), 0);
+}
+
+#[test]
+fn test_csd034_ac_11_2_over_ipc_a_file_of_the_other_bank_is_rejected() {
+    let app = harness();
+    let account = first_account_with(&app, "abn_amro");
+    let state = app.window.state::<AppState>();
+    let error = import_flow(&state, &account, || Some(fixture())).unwrap_err();
+    assert_eq!(
+        serde_json::to_value(&error).unwrap()["code"],
+        "TRANSACTION_IMPORT_FORMAT"
+    );
+    assert_eq!(rows(&app).len(), 0);
+}
+
+/// The id of the account "Example Cash" with the bank "Other", added first.
+fn cash_account(app: &Harness) -> String {
+    app.ok(
+        "add_transaction_account",
+        json!({ "name": "Example Cash", "bank": "other" }),
+    )["id"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+
+fn add_by_hand(app: &Harness, account: &str, extra: &Value) -> Value {
+    let mut args = json!({
+        "accountId": account,
+        "date": "05/12/2026",
+        "amount": "-12.50",
+        "counterpartyName": "Example Bakery",
+        "description": "",
+        "category": "automatic",
+    });
+    args.as_object_mut()
+        .unwrap()
+        .extend(extra.as_object().unwrap().clone());
+    app.ok("add_transaction", args)
+}
+
+#[test]
+fn test_csd032_ac_37_2_a_cash_payment_is_added_over_ipc() {
+    let app = harness();
+    let account = cash_account(&app);
+    let added = add_by_hand(&app, &account, &json!({}));
+    assert_eq!(added["amount"], "-12.50");
+    assert_eq!(added["date"], "2026-12-05");
+    assert!(added["reference"].as_str().unwrap().starts_with("manual-"));
+    let listed = rows(&app);
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0]["account_id"], account.as_str());
+    assert_eq!(listed[0]["counterparty_iban"], "");
+}
+
+#[test]
+fn test_csd032_ac_37_4_a_chosen_category_is_manual_over_ipc() {
+    let app = harness();
+    let account = cash_account(&app);
+    let shopping = category_id(&app, "Shopping");
+    add_by_hand(&app, &account, &json!({ "category": shopping }));
+    add_by_hand(&app, &account, &json!({ "category": "uncategorized" }));
+    let listed = rows(&app);
+    assert!(listed.iter().all(|row| row["manual"] == true));
+    assert!(listed.iter().any(|row| row["category_id"] == shopping));
+    assert!(listed.iter().any(|row| row["category_id"].is_null()));
+}
+
+#[test]
+fn test_csd032_ac_37_6_invalid_input_is_rejected_over_ipc_and_records_no_step() {
+    let app = harness();
+    let account = cash_account(&app);
+    let step_before = app.ok("project_status", json!({}))["undo_label"].clone();
+    for (extra, code) in [
+        (json!({ "date": "31/02/2026" }), "TRANSACTION_DATE_INVALID"),
+        (json!({ "date": "2026-12-05" }), "TRANSACTION_DATE_INVALID"),
+        (json!({ "amount": "0" }), "TRANSACTION_AMOUNT_INVALID"),
+        (json!({ "amount": "abc" }), "TRANSACTION_AMOUNT_INVALID"),
+        (
+            json!({ "counterpartyName": " ", "description": "" }),
+            "TRANSACTION_TEXT_REQUIRED",
+        ),
+        (
+            json!({ "counterpartyName": "x".repeat(1001) }),
+            "TRANSACTION_TEXT_TOO_LONG",
+        ),
+        (
+            json!({ "category": "00000000-0000-4000-8000-000000000000" }),
+            "TRANSACTION_CATEGORY_INVALID",
+        ),
+        (
+            json!({ "category": "nonsense" }),
+            "TRANSACTION_CATEGORY_INVALID",
+        ),
+        (
+            json!({ "accountId": "00000000-0000-4000-8000-000000000000" }),
+            "TRANSACTION_ACCOUNT_NOT_FOUND",
+        ),
+    ] {
+        let mut args = json!({
+            "accountId": account,
+            "date": "05/12/2026",
+            "amount": "-12.50",
+            "counterpartyName": "Example Bakery",
+            "description": "",
+            "category": "automatic",
+        });
+        args.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        assert_eq!(app.err("add_transaction", args)["code"], code);
+    }
+    assert_eq!(rows(&app).len(), 0);
+    assert_eq!(
+        app.ok("project_status", json!({}))["undo_label"],
+        step_before
+    );
+}
+
+#[test]
+fn test_csd032_ac_37_9_without_accounts_an_add_is_rejected() {
+    let app = harness();
+    let error = app.err(
+        "add_transaction",
+        json!({
+            "accountId": "00000000-0000-4000-8000-000000000000",
+            "date": "05/12/2026",
+            "amount": "-1",
+            "counterpartyName": "Example",
+            "description": "",
+            "category": "automatic",
+        }),
+    );
+    assert_eq!(error["code"], "TRANSACTION_ACCOUNT_NOT_FOUND");
+}
+
+#[test]
+fn test_csd032_ac_37_10_an_imported_transaction_can_be_edited_over_ipc() {
+    let app = harness();
+    import(&app, fixture()).unwrap();
+    let before = rows(&app);
+    let target = row_of(&before, "Albert Heijn Example").clone();
+    let edited = app.ok(
+        "edit_transaction",
+        json!({
+            "transactionId": target["id"],
+            "date": "01/11/2026",
+            "amount": "-12.00",
+            "counterpartyName": "Albert Heijn Example",
+            "description": "New description",
+            "category": target["category_id"].as_str().unwrap_or("uncategorized"),
+        }),
+    );
+    assert_eq!(edited["amount"], "-12.00");
+    assert_eq!(edited["reference"], target["reference"]);
+    assert_eq!(edited["account_id"], target["account_id"]);
+    assert_eq!(rows(&app).len(), before.len());
+    // The same file again adds nothing: the bank reference is unchanged.
+    assert_eq!(import(&app, fixture()).unwrap(), Some((0, before.len())));
+}
+
+#[test]
+fn test_csd032_ac_37_14_a_deleted_transaction_cannot_be_edited_over_ipc() {
+    let app = harness();
+    let account = cash_account(&app);
+    let id = add_by_hand(&app, &account, &json!({}))["id"].clone();
+    app.ok("delete_transaction", json!({ "transactionId": id }));
+    let error = app.err(
+        "edit_transaction",
+        json!({
+            "transactionId": id,
+            "date": "05/12/2026",
+            "amount": "-1",
+            "counterpartyName": "Example",
+            "description": "",
+            "category": "uncategorized",
+        }),
+    );
+    assert_eq!(error["code"], "TRANSACTION_NOT_FOUND");
+}
+
+#[test]
+fn test_csd032_ac_37_15_add_and_edit_are_undo_steps_and_an_unchanged_edit_is_not() {
+    let app = harness();
+    let account = cash_account(&app);
+    let added = add_by_hand(&app, &account, &json!({}));
+    assert_eq!(
+        app.ok("project_status", json!({}))["undo_label"],
+        "Add Transaction"
+    );
+    let edit = |amount: &str| {
+        app.ok(
+            "edit_transaction",
+            json!({
+                "transactionId": added["id"],
+                "date": "05/12/2026",
+                "amount": amount,
+                "counterpartyName": "Example Bakery",
+                "description": "",
+                "category": added["category_id"].as_str().unwrap_or("uncategorized"),
+            }),
+        )
+    };
+    edit("-12.50");
+    assert_eq!(
+        app.ok("project_status", json!({}))["undo_label"],
+        "Add Transaction",
+        "an edit that changes nothing records no step"
+    );
+    edit("-15.00");
+    assert_eq!(
+        app.ok("project_status", json!({}))["undo_label"],
+        "Edit Transaction"
+    );
+    app.ok("undo", json!({}));
+    assert_eq!(rows(&app)[0]["amount"], "-12.50");
+    app.ok("undo", json!({}));
+    assert_eq!(rows(&app).len(), 0);
+}
+
+#[test]
+fn test_csd032_ac_37_16_a_manual_transaction_counts_in_the_yearly_totals() {
+    let app = harness();
+    let account = cash_account(&app);
+    add_by_hand(&app, &account, &json!({}));
+    let totals = app.ok("yearly_transaction_totals", json!({}));
+    let year = totals
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|year| year["year"] == 2026)
+        .unwrap();
+    assert_eq!(year["spent"], "12.50");
+    assert_eq!(year["transaction_count"], 1);
 }
