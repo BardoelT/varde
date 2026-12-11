@@ -190,6 +190,8 @@ fn configure_with<R: Runtime>(
             transactions::set_budget,
             transactions::remove_budget,
             transactions::set_transaction_category,
+            transactions::add_transaction,
+            transactions::edit_transaction,
             transactions::unset_transaction_manual,
             transactions::delete_transaction,
             transactions::list_transaction_ids,

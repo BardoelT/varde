@@ -12,13 +12,15 @@ use tauri::{AppHandle, Runtime, State};
 use tauri_plugin_dialog::DialogExt;
 
 use super::{typed_amount, AppState};
+use crate::domain::money::Money;
 use crate::domain::transactions::{
     parse_budget_amount, parse_budget_month, parse_budget_year, Account, AccountId, Bank,
     BudgetScope, BudgetYear, BudgetsView, CategorisationSummary, Category, CategoryId, Granularity,
-    ImportSummary, ReapplyScope, Rule, RuleDraft, RuleId, RulePeriod, RuleSuggestions,
-    SpendingPeriod, SpendingPeriods, SpendingShares, TransactionDate, TransactionFilter,
-    TransactionFilterInput, TransactionId, TransactionInsights, TransactionList,
-    TransactionYearlyTotal, Transactions, UNCATEGORIZED_ENTITY,
+    ImportSummary, NewCategory, ReapplyScope, Rule, RuleDraft, RuleId, RulePeriod, RuleSuggestions,
+    SpendingPeriod, SpendingPeriods, SpendingShares, Transaction, TransactionDate,
+    TransactionEntry, TransactionFilter, TransactionFilterInput, TransactionId,
+    TransactionInsights, TransactionList, TransactionYearlyTotal, Transactions,
+    UNCATEGORIZED_ENTITY,
 };
 use crate::domain::DomainError;
 use crate::error::AppError;
@@ -202,6 +204,93 @@ pub fn set_transaction_category(
     let mut project = state.edit(StepLabel::edit(Record::Transaction))?;
     project.transactions_mut().set_category(id, category)?;
     Ok(())
+}
+
+/// The typed fields of the dialog "Add transaction" and "Edit transaction":
+/// the date as `dd/mm/yyyy` and the amount in the number format of the app
+/// (CSD-032 REQ-37). Rust validates them.
+fn typed_entry(
+    preferences: &Preferences,
+    date: &str,
+    amount: &str,
+    counterparty_name: String,
+    description: String,
+) -> Result<TransactionEntry, DomainError> {
+    let date = TransactionDate::parse_typed(date).ok_or(DomainError::TransactionDateInvalid)?;
+    let amount = Money::parse(&typed_amount(preferences.load_number_format(), amount))
+        .map_err(|_| DomainError::TransactionAmountInvalid)?;
+    Ok(TransactionEntry {
+        date,
+        amount,
+        counterparty_name,
+        description,
+    })
+}
+
+/// A category of the dialog: a category id, or `uncategorized` (REQ-37).
+fn chosen_category(text: &str) -> Result<Option<CategoryId>, DomainError> {
+    if text == UNCATEGORIZED_ENTITY {
+        return Ok(None);
+    }
+    CategoryId::parse(text)
+        .map(Some)
+        .map_err(|_| DomainError::TransactionCategoryInvalid)
+}
+
+/// Adds a transaction typed by the user to an account as one undo step. The
+/// `category` is `automatic`, `uncategorized` or a category id (CSD-032 REQ-37).
+#[tauri::command]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "one argument per field of the dialog keeps the payload flat like the other commands"
+)]
+pub fn add_transaction(
+    state: State<'_, AppState>,
+    preferences: State<'_, Preferences>,
+    account_id: String,
+    date: String,
+    amount: String,
+    counterparty_name: String,
+    description: String,
+    category: String,
+) -> Result<Transaction, AppError> {
+    let account = AccountId::parse(&account_id)?;
+    let entry = typed_entry(&preferences, &date, &amount, counterparty_name, description)?;
+    let category = if category == "automatic" {
+        NewCategory::Automatic
+    } else {
+        NewCategory::Chosen(chosen_category(&category)?)
+    };
+    let mut project = state.edit(StepLabel::add(Record::Transaction))?;
+    Ok(project
+        .transactions_mut()
+        .add_transaction(account, entry, category)?)
+}
+
+/// Changes the date, amount, counterparty, description and category of a
+/// transaction as one undo step (CSD-032 REQ-37).
+#[tauri::command]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "one argument per field of the dialog keeps the payload flat like the other commands"
+)]
+pub fn edit_transaction(
+    state: State<'_, AppState>,
+    preferences: State<'_, Preferences>,
+    transaction_id: String,
+    date: String,
+    amount: String,
+    counterparty_name: String,
+    description: String,
+    category: String,
+) -> Result<Transaction, AppError> {
+    let id = TransactionId::parse(&transaction_id)?;
+    let entry = typed_entry(&preferences, &date, &amount, counterparty_name, description)?;
+    let category = chosen_category(&category)?;
+    let mut project = state.edit(StepLabel::edit(Record::Transaction))?;
+    Ok(project
+        .transactions_mut()
+        .edit_transaction(id, entry, category)?)
 }
 
 /// Takes the manual mark off a transaction; its category stays (REQ-11).

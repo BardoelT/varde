@@ -14,6 +14,7 @@ mod data;
 mod import;
 mod insights;
 mod list;
+mod manual;
 mod rules;
 mod spending;
 mod suggest;

@@ -15,6 +15,7 @@ mod filter;
 mod import;
 mod insights;
 mod list;
+mod manual;
 mod rules;
 mod spending;
 mod suggest;
@@ -44,6 +45,7 @@ pub use category::{Category, CategoryId, Rule, RuleId, RulePeriod, UNCATEGORIZED
 pub use filter::{TransactionFilter, TransactionFilterInput};
 pub use insights::{Granularity, TransactionInsights};
 pub use list::TransactionList;
+pub use manual::{NewCategory, TransactionEntry};
 pub use rules::RuleDraft;
 pub use spending::{SpendingPeriod, SpendingPeriods, SpendingShares};
 pub use suggest::RuleSuggestions;
