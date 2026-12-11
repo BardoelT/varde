@@ -29,6 +29,15 @@ export default {
   'Knab': 'Knab',
   'ABN AMRO': 'ABN AMRO',
   'Choose a bank': 'Kies een bank',
+  // Add and edit a transaction (CSD-032 REQ-37)
+  'Add transaction': 'Transactie toevoegen',
+  'Edit transaction': 'Transactie bewerken',
+  'Save transaction': 'Transactie opslaan',
+  'Add an account first': 'Voeg eerst een rekening toe',
+  'Choose an account': 'Kies een rekening',
+  'Automatic': 'Automatisch',
+  'A debit is negative, for example -12.50, and a credit positive. Use {decimal_name} for decimals. Fill in a counterparty or a description. With the category Automatic the rules choose the category; choosing a category yourself makes the transaction manual.':
+    'Een uitgave is negatief, bijvoorbeeld -12.50, en een inkomen positief. Gebruik {decimal_name} voor decimalen. Vul een tegenpartij of een omschrijving in. Bij de categorie Automatisch kiezen de regels de categorie; kies je zelf een categorie, dan wordt de transactie handmatig.',
   'Importing is not available for this bank yet.': 'Importeren is voor deze bank nog niet beschikbaar.',
   'Changing the bank does not change the transactions already imported. Duplicates are only recognised between files of the same bank.': 'Het wijzigen van de bank verandert de al geïmporteerde transacties niet. Dubbele transacties worden alleen herkend tussen bestanden van dezelfde bank.',
   'Counterparty': 'Tegenpartij',
@@ -215,6 +224,11 @@ export default {
   'code:TRANSACTION_PERIOD_INVALID': 'Kies een geldig jaar of een geldige maand.',
   'code:TRANSACTION_INPUT_TOO_LARGE': 'Te veel items in één verzoek.',
   'code:TRANSACTION_NOT_FOUND': 'Deze transactie bestaat niet.',
+  'code:TRANSACTION_DATE_INVALID': 'Vul een bestaande datum in, zoals 31/12/2026.',
+  'code:TRANSACTION_AMOUNT_INVALID': 'Vul een bedrag in dat niet nul is.',
+  'code:TRANSACTION_TEXT_REQUIRED': 'Vul een tegenpartij of een omschrijving in.',
+  'code:TRANSACTION_TEXT_TOO_LONG': 'De tegenpartij en de omschrijving mogen elk maximaal 1.000 tekens bevatten.',
+  'code:TRANSACTION_CATEGORY_INVALID': 'Deze categorie bestaat niet.',
   'code:TRANSACTION_DATA_INVALID': 'De transactiegegevens zijn niet consistent.',
   // Budgets (CSD-037)
   'Budgets': 'Budgetten',

@@ -247,7 +247,7 @@ test('test_csd032_ac_23_1_the_dialog_starts_from_the_transaction', async () => {
   const rows = [transaction('t1', '2026-10-30', '-23.97', 'Example Market Town', SHOPPING)];
   const app = await transactionsPage(readsWith({ rows }));
   const buttons = [...app.$('transactions-rows').querySelectorAll('.row-actions button')];
-  assert.deepEqual(buttons.map((button) => button.getAttribute('aria-label')), ['Add a rule from Example Market Town', 'Delete Example Market Town'], 'left of delete');
+  assert.deepEqual(buttons.map((button) => button.getAttribute('aria-label')), ['Add a rule from Example Market Town', 'Edit Example Market Town', 'Delete Example Market Town'], 'left of edit and delete');
   await app.click(buttons[0]);
   const form = app.$('transaction-rule-form');
   assert.equal(app.$('transaction-rule-dialog').open, true);

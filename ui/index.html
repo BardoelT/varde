@@ -746,6 +746,7 @@
               <div class="panel-header">
                 <span class="panel-title">Transactions</span>
                 <div class="panel-actions">
+                  <button type="button" class="btn primary" id="transaction-add">Add transaction</button>
                   <button type="button" class="btn" id="transaction-bulk-toggle" aria-pressed="false">Bulk select</button>
                   <button type="button" class="btn" id="transaction-manual-only" aria-pressed="false">Manual only</button>
                 </div>
@@ -1463,6 +1464,38 @@
       <div class="dialog-actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
         <button type="submit" class="btn primary">Save account</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="transaction-dialog" aria-labelledby="transaction-dialog-title">
+    <form method="dialog" id="transaction-form" novalidate>
+      <h2 id="transaction-dialog-title">Add transaction</h2>
+      <label class="field">Account
+        <select name="account" required></select>
+      </label>
+      <div class="field-row">
+        <label class="field">Date
+          <input data-mask="date" type="text" name="date" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" required>
+        </label>
+        <label class="field">Amount
+          <input type="text" name="amount" aria-describedby="transaction-hint" inputmode="decimal" placeholder="0.00" autocomplete="off" required>
+        </label>
+      </div>
+      <label class="field">Counterparty
+        <input type="text" name="counterparty" maxlength="1000" autocomplete="off">
+      </label>
+      <label class="field">Description
+        <input type="text" name="description" maxlength="1000" autocomplete="off">
+      </label>
+      <label class="field">Category
+        <select name="category"></select>
+      </label>
+      <p class="field-hint" id="transaction-hint">A debit is negative, for example -12.50, and a credit positive. Use {decimal_name} for decimals. Fill in a counterparty or a description. With the category Automatic the rules choose the category; choosing a category yourself makes the transaction manual.</p>
+      <p class="form-error" id="transaction-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-cancel>Cancel</button>
+        <button type="submit" class="btn primary">Save transaction</button>
       </div>
     </form>
   </dialog>
