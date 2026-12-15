@@ -1,5 +1,6 @@
-# CSD-021 REQ-21, REQ-22: Dependabot pull requests are merged into maintenance, and one pull
-# request from maintenance into main is kept open for the owner. Nothing merges into main here.
+# CSD-021 REQ-21, REQ-22, REQ-23: Dependabot pull requests are merged into maintenance, one pull
+# request from maintenance into main is kept open for the owner, and main is merged into maintenance
+# whenever it moves, so maintenance never lags behind a release. Nothing merges into main here.
 # pull_request_target runs this file from the base branch with a write token, so it must never
 # check out or run code from the pull request: it only calls the gh CLI.
 name: Maintenance flow
@@ -9,7 +10,7 @@ on:
     branches: [maintenance]
     types: [opened, reopened, synchronize]
   push:
-    branches: [maintenance]
+    branches: [maintenance, main]
 
 permissions:
   contents: write
@@ -21,7 +22,9 @@ concurrency:
 
 jobs:
   maintenance:
-    if: github.event_name == 'push' || github.event.pull_request.user.login == 'dependabot[bot]'
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/maintenance') ||
+      (github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]')
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -59,3 +62,26 @@ jobs:
               --title "Dependency updates from maintenance" \
               --body "Dependency updates merged into maintenance by Dependabot (CSD-021 REQ-21, REQ-22). Run the checks locally before merging."
           fi
+
+  sync-main:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Merge main into maintenance
+        run: |
+          set -euo pipefail
+          missing=$(gh api "repos/$GH_REPO/compare/maintenance...main" --jq .ahead_by)
+          echo "main has $missing commit(s) that maintenance lacks."
+          if (( missing == 0 )); then exit 0; fi
+          # A plain merge: a fast-forward when maintenance holds nothing of its own, else a merge commit.
+          # No force, no rebase; a conflict, or a change to a workflow file the token may not write, fails here.
+          if gh api --method POST "repos/$GH_REPO/merges" \
+              -f base=maintenance -f head=main -f commit_message="Merge main into maintenance" > /dev/null; then
+            echo "main is merged into maintenance."
+            exit 0
+          fi
+          echo "::error::main could not be merged into maintenance; merge it by hand (git checkout maintenance && git merge main)."
+          exit 1
