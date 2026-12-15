@@ -246,7 +246,7 @@ fn apply_category_and_link(
 ) -> Result<(), DomainError> {
     let category = match input.category.as_deref().map(str::trim) {
         Some(text) if !text.is_empty() => DebtCategory::parse(text)?,
-        _ => debts.get(id).map(Debt::category).unwrap_or_default(),
+        _ => debts.get(id).map_or_default(Debt::category),
     };
     let wanted = match input.house_id.as_deref().map(str::trim) {
         Some(text) if !text.is_empty() => Some(HouseId::parse(text)?),

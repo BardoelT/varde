@@ -3,9 +3,9 @@ id: CSD-006
 title: Income insights
 status: approved
 owner: Thijs Bardoel
-version: 1.4
-last_updated: 18/11/2026
-related: [CSD-000, CSD-001, CSD-003, CSD-004, CSD-007, CSD-025, CSD-035]
+version: 1.5
+last_updated: 11/12/2026
+related: [CSD-000, CSD-001, CSD-002, CSD-003, CSD-004, CSD-007, CSD-025, CSD-035]
 ---
 
 # CSD-006: Income insights
@@ -13,17 +13,19 @@ related: [CSD-000, CSD-001, CSD-003, CSD-004, CSD-007, CSD-025, CSD-035]
 > Tabs: the tabs of this page are set by CSD-035 (Page tabs). Where this CSD says "Overview tab", lists the Overview sections, or selects the Overview tab in an AC, CSD-035 REQ-1 to REQ-3 govern instead.
 
 ## 1. Intent
-The Income page lists jobs, paychecks and a table of yearly totals, but a table does not show whether income is growing. This capability adds an insights layer to the Income page: a chart of income per year, split into gross salary, holiday pay and bonus, with the year-over-year growth of total gross. It is for the owner looking back over their own employment history. It supersedes CSD-001 NG-6 for this view only.
+The Income page lists jobs, paychecks and a table of yearly totals, but a table does not show whether income is growing. This capability adds an insights layer to the Income page: a chart of income per year, split into gross salary, holiday pay and bonus or, on a toggle, into the jobs it came from, with the year-over-year growth of total gross (GitHub issue 107). It is for the owner looking back over their own employment history. It supersedes CSD-001 NG-6 for this view only.
 
 ## 2. Scope
 ### 2.1 In scope
 - An "Insights" tab on the Income page, next to the existing content ("Overview").
 - A yearly stacked bar chart over all jobs, with growth per year and a tooltip.
+- A toggle on that chart between the split by pay component and the split by job (REQ-19 to REQ-24).
 - Its empty states.
 
 ### 2.2 Non-goals
 - NG-1: A monthly view, or any granularity other than a calendar year.
-- NG-2: A job filter or a breakdown per job.
+- NG-2: A job filter, and growth per job. (The breakdown per job is in scope from v1.5, REQ-19 to REQ-24.)
+- NG-8: A split of a job's segment into salary, holiday pay and bonus in the by-job view, and remembering the chosen view between visits.
 - NG-3: Summary growth figures such as the compound annual growth rate, and forecasts (CSD-001 NG-4).
 - NG-4: Like-for-like comparison of the current year to date with the same months of last year.
 - NG-5: Click-through, zooming, or exporting the chart.
@@ -36,6 +38,8 @@ The Income page lists jobs, paychecks and a table of yearly totals, but a table 
 | **Year** | A calendar year. Entries are summed per year over all jobs, as in the yearly totals (CSD-001 REQ-11). |
 | **Current year** | The calendar year of today, in local time. Its figures run up to and including the current month, and are therefore partial. |
 | **Growth** | The change in total gross of a year against the year before, in percent, with two decimals (CSD-000 CON-8). |
+| **Job series** | The pieces of one job in the by-job view: its total gross per year. Its name is the employer, or "Employer (Title)" when another job with an entry has the same employer, or "Employer (dd/mm/yyyy)" with the start date when the title is the same too (REQ-20). |
+| **View** | What the stacked bars are split into: **By pay component** (gross salary, holiday pay, bonus; the default) or **By job**. |
 | **Entry** | A paycheck of a monthly job or an annual statement of a yearly job (CSD-001). |
 
 ## 4. Requirements
@@ -409,6 +413,183 @@ Scenario: Rows read like the bar
   Then the tooltip rows are, from top to bottom, Bonus, Holiday pay, Gross salary, Total gross and Growth
 ```
 
+**REQ-19: Toggle between the views** *(ubiquitous)*
+The Insights tab shall show above the chart a segmented control (the shared `segmented` control, as on the Transactions insights) with the choices "By pay component" and "By job", the first selected each time the tab is opened, and shall draw the chart in the chosen view without asking Rust again. The choice is not stored. While the project has no entries (REQ-10) the control is not shown.
+
+```gherkin
+@AC-19.1
+Scenario: Opens on pay components
+  Given a project with entries
+  When the user opens the Insights tab
+  Then "By pay component" is pressed and "By job" is not
+  And the legend names Gross salary, Holiday pay and Bonus
+
+@AC-19.2
+Scenario: Switching to jobs
+  Given the Insights tab shows the view By pay component
+  When the user selects "By job"
+  Then "By job" is pressed and its state is announced to screen readers
+  And each bar is stacked from the jobs that have an entry in that year
+  And the legend names the jobs
+
+@AC-19.3
+Scenario: The view resets
+  Given the user selected "By job"
+  When the user opens another tab and then the Insights tab again
+  Then "By pay component" is pressed
+
+@AC-19.4
+Scenario: No toggle without entries
+  Given a project with one job and no entries
+  When the user opens the Insights tab
+  Then the note of AC-10.1 is shown and no toggle is shown
+```
+
+**REQ-20: Job series** *(ubiquitous)*
+The app shall return, next to the year series, one series per job that has at least one entry in a year of the series (REQ-2), ordered by start date, oldest first, ties by employer name (case-insensitive) and then by job id, each with its name as the Definitions give it. A job with no entry in the series is not delivered. An ended job is delivered for the years in which it has entries. The sum of the job series in a year equals the total gross of that year.
+
+```gherkin
+@AC-20.1
+Scenario: Series per job in start order
+  Given "Example Agency" started on 01/01/2025 and "Example Employer" started on 01/03/2024
+  And both have entries in 2025
+  When the insights are requested
+  Then the job series are "Example Employer" and then "Example Agency"
+
+@AC-20.2
+Scenario: Same employer, different titles
+  Given two jobs at "Example Employer" with titles "Analyst" and "Senior Analyst", both with entries
+  When the insights are requested
+  Then the job series are named "Example Employer (Analyst)" and "Example Employer (Senior Analyst)"
+
+@AC-20.3
+Scenario: Same employer and same title
+  Given two jobs at "Example Employer" both with title "Analyst" starting on 01/03/2024 and 01/06/2025, both with entries
+  When the insights are requested
+  Then the job series are named "Example Employer (01/03/2024)" and "Example Employer (01/06/2025)"
+
+@AC-20.4
+Scenario: Same employer, one without a title
+  Given two jobs at "Example Employer", one without a title and one titled "Analyst", both with entries
+  When the insights are requested
+  Then the job without a title is named "Example Employer (dd/mm/yyyy)" with its start date
+  And the other "Example Employer (Analyst)"
+
+@AC-20.5
+Scenario: A job without entries is left out
+  Given "Example Employer" has entries and "Example Agency" has none
+  When the insights are requested
+  Then only "Example Employer" is a job series
+
+@AC-20.6
+Scenario: Series add up to the year
+  Given the two jobs of AC-2.2
+  When the insights are requested
+  Then the job series of 2025 hold 32400.00 and 6000.00
+  And together they equal the total gross 38400.00 of 2025
+
+@AC-20.7
+Scenario: A deleted job is gone
+  Given two jobs with entries in 2025
+  When the user deletes one of them and the insights are requested
+  Then only the other job is a job series
+  And the total gross of 2025 is its own
+
+@AC-20.8
+Scenario: A gap year has no job pieces
+  Given there are entries in 2022 and 2024 but none in 2023
+  When the insights are requested
+  Then the year 2023 has no job pieces and no job totals
+```
+
+**REQ-21: By-job chart** *(ubiquitous)*
+In the view By job the Insights tab shall draw one stacked bar per year, built from one piece per job with an entry in that year (its total gross), bottom to top in the order of REQ-20, with the axis, the zero line, the size, the partial year, the gap years, the motion and the look of the view By pay component, and a legend (CSD-025 REQ-13) naming the jobs with their colour swatches.
+
+```gherkin
+@AC-21.1
+Scenario: Pieces per job
+  Given 2025 has the job series "Example Employer" 32400.00 and "Example Agency" 6000.00
+  When the user selects "By job"
+  Then the 2025 bar has two pieces, "Example Employer" below "Example Agency"
+  And the legend lists both jobs with their swatches
+
+@AC-21.2
+Scenario: A job without an entry in a year has no piece
+  Given "Example Agency" has no entry in 2024
+  When the user selects "By job"
+  Then the 2024 bar has no piece of "Example Agency"
+
+@AC-21.3
+Scenario: The axis does not move
+  Given the largest total gross is 38400.00
+  When the user switches between the views
+  Then the axis is the same in both
+
+@AC-21.4
+Scenario: The name is plain text
+  Given a job with the employer "<b>Example</b>"
+  When the user selects "By job"
+  Then the legend and the tooltip show the characters "<b>Example</b>" and no formatting
+```
+
+**REQ-22: Growth in the by-job view** *(ubiquitous)*
+In the view By job the Insights tab shall show the growth of each year above its bar exactly as REQ-5, REQ-6 and REQ-8 give it for the total gross. There is no growth per job.
+
+```gherkin
+@AC-22.1
+Scenario: Same growth label in both views
+  Given the growth of 2025 is 6.42
+  When the user switches between the views
+  Then the label of 2025 reads "+6.42%" in both
+```
+
+**REQ-23: Tooltip in the by-job view** *(event-driven)*
+When the user hovers over or moves keyboard focus to a year in the view By job, the Insights tab shall show a tooltip with one row per job series that has a piece in that year (its swatch, its name and its total gross), in the order of the bar, top to bottom, followed by Total gross and Growth, with the "No entries" note for a year without entries, placed as REQ-12 places it. The rows show no split into salary, holiday pay and bonus. The accessible label of the year names the jobs and their amounts, the total gross and the growth.
+
+```gherkin
+@AC-23.1
+Scenario: Tooltip rows per job
+  Given 2025 has "Example Employer" 32400.00 and "Example Agency" 6000.00
+  When the user selects "By job" and hovers over the 2025 bar
+  Then the rows are, top to bottom, "Example Agency", "Example Employer", Total gross and Growth
+  And the job rows show the swatch of their legend item
+
+@AC-23.2
+Scenario: Gap year
+  Given 2023 has no entries
+  When the user selects "By job" and hovers over its slot
+  Then the tooltip shows the note "No entries"
+
+@AC-23.3
+Scenario: Accessible label
+  Given 2025 has "Example Employer" 32400.00 and "Example Agency" 6000.00
+  When a screen reader reads the 2025 bar in the view By job
+  Then it announces the year, both jobs with their amounts, the total gross and the growth
+```
+
+**REQ-24: Colour of a job series** *(ubiquitous)*
+A job series shall be drawn in the colour of the colour slot stored on the job (CSD-001 REQ-33, CSD-025 REQ-14), so that it is the same in every year, in the legend and in the tooltip, and does not change when other jobs are added or deleted, and a ninth job shares the colour of the first. The legend highlight of CSD-025 REQ-9 applies to job series.
+
+```gherkin
+@AC-24.1
+Scenario: Colour is the same everywhere
+  Given the job "Example Employer" has colour slot 0
+  When the user selects "By job"
+  Then its pieces in every year, its legend swatch and its tooltip swatch have the colour of slot 0
+
+@AC-24.2
+Scenario: Ninth job
+  Given the ninth job has colour slot 0
+  When the user selects "By job"
+  Then it has the colour of slot 0
+
+@AC-24.3
+Scenario: Deleting a job does not recolour the others
+  Given "Example Agency" has colour slot 1 and "Example Employer" has colour slot 0
+  When the user deletes "Example Employer" and opens the Insights tab in the view By job
+  Then "Example Agency" still has the colour of slot 1
+```
+
 ## 5. Interfaces and contracts
 
 Command: `get_income_insights()` returns the series, oldest year first:
@@ -423,6 +604,22 @@ Command: `get_income_insights()` returns the series, oldest year first:
 }
 ```
 
+The same command also returns `job_series` and, per year, the pieces and amounts per job (REQ-20 to REQ-23); the frontend switches between the views without a second call:
+
+```json
+{
+  "job_series": [
+    { "key": "job-…", "name": "Example Employer", "colour_slot": 0 },
+    { "key": "job-…", "name": "Example Agency", "colour_slot": 1 }
+  ],
+  "years": [
+    { "year": 2025, "job_pieces": [ { "series": "job-…", "low": "0.00", "high": "32400.00", "hangs": false, "rounding": "none" } ], "job_totals": [ { "series": "job-…", "total_gross": "32400.00" } ] }
+  ]
+}
+```
+
+The job series appear in the order of REQ-20, `job_pieces` use the piece format of CSD-025 section 5, and `job_totals` carry the amounts for the tooltip.
+
 `entry_count` stays in the payload (Rust-side use and tests) but the frontend does not display it, not in the tooltip and not elsewhere. `years` is empty when there are no entries. `growth_percent` is a decimal string with two decimals or `null`. Amounts are decimal strings. The text of the short axis labels is built by Rust and delivered with the series, and the frontend only displays it (format: CSD-025). Rust decides "today" (local time), the years, the partial flag and the growth, and the frontend only displays what it receives.
 
 ## 6. Constraints
@@ -430,7 +627,7 @@ Command: `get_income_insights()` returns the series, oldest year first:
 - CON-2: Amounts and growth use `rust_decimal::Decimal` and are rounded as CSD-000 CON-8 states (two decimals, half-up). Rationale: `CLAUDE.md` money rules and one rounding rule project-wide.
 - CON-3: The chart is plain SVG drawn in `ui/`, with no chart library, no new crate and no network access. Rationale: `CLAUDE.md` dependency and Tauri security rules.
 - CON-4: Chart colours come from CSS variables and are legible in light and dark mode. Rationale: the app already supports both.
-- CON-5: The Overview tab behaves as before (CSD-001 is unchanged apart from NG-6). Rationale: this capability adds a view and changes no income behaviour.
+- CON-5: The tabs of the Income page behave as before (CSD-001 is unchanged apart from NG-6). The view By pay component is unchanged by v1.5. Rationale: this capability adds a view and changes no income behaviour.
 - CON-6: Tests and fixtures use synthetic data only. Rationale: the repo is public.
 - CON-7: The highlight of CSD-025 REQ-9 is drawn with CSS classes and carries no meaning by colour alone. Rationale: readers who cannot tell the colours apart, and no new dependency.
 - CON-8: Motion is drawn with CSS transitions only and respects the reduced-motion preference of CSD-025 REQ-10. Rationale: no new dependency, and users who ask for less motion.
@@ -441,16 +638,18 @@ The figures are proven by `cargo test`. Tests are named `test_csd006_ac_<n>_<m>_
 | What | How |
 |---|---|
 | Rust tests (data) | `cargo test test_csd006_` |
-| Display ACs (REQ-7 to REQ-18 and AC-1.1 to AC-1.3) | `npm test`: `ac-a-income-insights.test.js` (AC-1.1 to AC-1.3, AC-7.1 to AC-7.4, AC-8.2, AC-9.1 to AC-9.3, AC-11.1, AC-11.2, AC-12.1, AC-12.5, AC-12.6, AC-17.3, AC-18.1). Manual checklist (jsdom has no layout: AC-12.2 to AC-12.4, the placement and centring of the tooltip; and the look and motion): motion of the tooltip and the dimming, reduced motion, bar shape, gridlines, labels, tooltip look and colours in both modes, tabs, bars and legend, axis, gap and YTD years, growth labels and colours, tooltip by mouse and keyboard, swatches and placement of the tooltip, chart size (plot height scaling with the window, 64 px slots) and legend, tooltip row order and "No entries" note without counts, legend and segment highlight on hover and legend-item focus across all years, no highlight on keyboard focus, empty note, refresh after a change, light and dark mode. The shared chart behaviour has DOM tests under CSD-025 |
+| Rust tests (REQ-20 data) | `cargo test test_csd006_ac_20_` and `test_csd006_ac_24_` |
+| Display ACs (REQ-7 to REQ-18 and AC-1.1 to AC-1.3; for v1.5 also AC-19.x, AC-21.x to AC-23.x, AC-24.x in `ac-a-income-insights.test.js`) | `npm test`: `ac-a-income-insights.test.js` (AC-1.1 to AC-1.3, AC-7.1 to AC-7.4, AC-8.2, AC-9.1 to AC-9.3, AC-11.1, AC-11.2, AC-12.1, AC-12.5, AC-12.6, AC-17.3, AC-18.1). Manual checklist (jsdom has no layout: AC-12.2 to AC-12.4, the placement and centring of the tooltip; and the look and motion): motion of the tooltip and the dimming, reduced motion, bar shape, gridlines, labels, tooltip look and colours in both modes, tabs, bars and legend, axis, gap and YTD years, growth labels and colours, tooltip by mouse and keyboard, swatches and placement of the tooltip, chart size (plot height scaling with the window, 64 px slots) and legend, tooltip row order and "No entries" note without counts, legend and segment highlight on hover and legend-item focus across all years, no highlight on keyboard focus, empty note, refresh after a change, light and dark mode. The shared chart behaviour has DOM tests under CSD-025 |
 
-Not covered by a named test yet (3 of 36 ACs; no test carries the AC id): AC-12.2 to AC-12.4 (placement of the tooltip, needs layout: checked by hand).
+Not covered by a named test yet (3 of 59 ACs; no test carries the AC id): AC-12.2 to AC-12.4 (placement of the tooltip, needs layout: checked by hand).
 
 Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm test` pass.
 
 ## 8. Open questions
-None.
+None. (The colour slot of a job is stored in the project file, owner decision of 11/12/2026: CSD-001 REQ-33, CSD-002 REQ-38.)
 
 ## 9. Changelog
+- 1.5 (11/12/2026): The chart gets a toggle between the split by pay component and the split by job (GitHub issue 107): NG-2 narrowed, NG-8, REQ-19 to REQ-24, the job series in the command payload. A job's colour is a slot stored on the job (CSD-001 v2.3 REQ-33, CSD-002 v3.7 REQ-38, owner decision). Back to `draft` until re-approved.
 - 1.4 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 1.3 (03/11/2026): The copies of the look, size and motion text are gone; this CSD points to CSD-025 (REQ-13 to REQ-15 removed in favour of CSD-025 REQ-9 and REQ-10, REQ-16 and REQ-17 reduced to the pointer and the legend items, AC-16.x and AC-17.1, 17.2 removed). Back to `draft` until re-approved.
 - 1.2 (03/11/2026): Verification (section 7) lists the real test filters and the ACs that no named test covers yet; claims of tests that do not exist are removed. NG-6 names the Net worth page (CSD-017) instead of the Reports page, which no longer exists. Back to `draft` until re-approved.

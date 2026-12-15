@@ -6,8 +6,8 @@ use super::*;
 /// holding the transactions R1 to R3 and the second R4.
 fn two_accounts() -> (Transactions, AccountId, AccountId) {
     let mut data = Transactions::default();
-    let bank = data.add_account("Example Bank").unwrap().id;
-    let savings = data.add_account("Example Savings").unwrap().id;
+    let bank = data.add_account("Example Bank", Bank::Knab).unwrap().id;
+    let savings = data.add_account("Example Savings", Bank::Knab).unwrap().id;
     let rows = |names: &[(&str, &str)]| -> String {
         export(
             &names
@@ -44,15 +44,17 @@ fn count_of(data: &Transactions, account: AccountId) -> usize {
 #[test]
 fn test_csd034_ac_2_1_accounts_are_added_in_order_and_renamed() {
     let mut data = Transactions::default();
-    let bank = data.add_account("  Example Bank ").unwrap();
+    let bank = data.add_account("  Example Bank ", Bank::Knab).unwrap();
     assert_eq!(bank.name, "Example Bank", "trimmed");
-    data.add_account("Example Savings").unwrap();
-    let renamed = data.rename_account(bank.id, "Example Current").unwrap();
+    data.add_account("Example Savings", Bank::Knab).unwrap();
+    let renamed = data
+        .edit_account(bank.id, "Example Current", Bank::Knab)
+        .unwrap();
     assert_eq!(renamed.name, "Example Current");
     let names: Vec<&str> = data.accounts().iter().map(|a| a.name.as_str()).collect();
     assert_eq!(names, ["Example Current", "Example Savings"]);
     assert_eq!(
-        data.rename_account(AccountId::new(), "Example")
+        data.edit_account(AccountId::new(), "Example", Bank::Knab)
             .unwrap_err()
             .code(),
         "TRANSACTION_ACCOUNT_NOT_FOUND"
@@ -62,7 +64,7 @@ fn test_csd034_ac_2_1_accounts_are_added_in_order_and_renamed() {
 #[test]
 fn test_csd034_ac_2_2_invalid_account_names_are_rejected() {
     let mut data = Transactions::default();
-    data.add_account("Example Bank").unwrap();
+    data.add_account("Example Bank", Bank::Knab).unwrap();
     for (name, code) in [
         ("", "TRANSACTION_ACCOUNT_NAME_REQUIRED"),
         ("   ", "TRANSACTION_ACCOUNT_NAME_REQUIRED"),
@@ -70,10 +72,14 @@ fn test_csd034_ac_2_2_invalid_account_names_are_rejected() {
         ("example bank", "TRANSACTION_ACCOUNT_NAME_TAKEN"),
         (" EXAMPLE BANK ", "TRANSACTION_ACCOUNT_NAME_TAKEN"),
     ] {
-        assert_eq!(data.add_account(name).unwrap_err().code(), code, "{name:?}");
+        assert_eq!(
+            data.add_account(name, Bank::Knab).unwrap_err().code(),
+            code,
+            "{name:?}"
+        );
     }
     assert!(
-        data.add_account(&"x".repeat(50)).is_ok(),
+        data.add_account(&"x".repeat(50), Bank::Knab).is_ok(),
         "50 characters are fine"
     );
     assert_eq!(data.accounts().len(), 2);
@@ -82,14 +88,16 @@ fn test_csd034_ac_2_2_invalid_account_names_are_rejected() {
 #[test]
 fn test_csd034_ac_2_3_an_account_may_keep_its_own_name_in_another_case() {
     let mut data = Transactions::default();
-    let bank = data.add_account("Example Bank").unwrap().id;
+    let bank = data.add_account("Example Bank", Bank::Knab).unwrap().id;
     assert_eq!(
-        data.rename_account(bank, "EXAMPLE BANK").unwrap().name,
+        data.edit_account(bank, "EXAMPLE BANK", Bank::Knab)
+            .unwrap()
+            .name,
         "EXAMPLE BANK"
     );
-    data.add_account("Example Savings").unwrap();
+    data.add_account("Example Savings", Bank::Knab).unwrap();
     assert_eq!(
-        data.rename_account(bank, "example savings")
+        data.edit_account(bank, "example savings", Bank::Knab)
             .unwrap_err()
             .code(),
         "TRANSACTION_ACCOUNT_NAME_TAKEN"
@@ -228,7 +236,8 @@ fn test_csd034_ac_7_2_the_file_data_is_checked_for_accounts() {
         Vec::new(),
         vec![Account {
             id: AccountId::new(),
-            name: "Example".to_owned()
+            name: "Example".to_owned(),
+            bank: Bank::Other,
         }]
     )
     .is_ok());
@@ -269,4 +278,67 @@ fn test_csd034_ac_6_2_the_list_filters_on_account() {
             .to_string(),
         "-18.00"
     );
+}
+
+#[test]
+fn test_csd034_ac_10_1_an_account_has_a_bank_that_can_be_changed_with_its_transactions_kept() {
+    let (mut data, bank, _) = two_accounts();
+    let added = data.add_account("Example Abn", Bank::AbnAmro).unwrap();
+    assert_eq!(added.bank, Bank::AbnAmro);
+    let edited = data
+        .edit_account(bank, "Example Bank", Bank::AbnAmro)
+        .unwrap();
+    assert_eq!(edited.bank, Bank::AbnAmro);
+    assert_eq!(count_of(&data, bank), 3, "the transactions stay");
+}
+
+#[test]
+fn test_csd034_ac_10_2_the_bank_text_of_the_frontend_is_one_of_three() {
+    assert_eq!(Bank::parse("knab"), Some(Bank::Knab));
+    assert_eq!(Bank::parse("abn_amro"), Some(Bank::AbnAmro));
+    assert_eq!(Bank::parse("other"), Some(Bank::Other));
+    for text in ["", "ing", "Knab", "ABN AMRO"] {
+        assert_eq!(Bank::parse(text), None, "{text:?}");
+    }
+}
+
+#[test]
+fn test_csd034_ac_11_3_an_account_with_the_bank_other_has_no_import() {
+    let mut data = Transactions::default();
+    let other = data.add_account("Example Bank", Bank::Other).unwrap().id;
+    assert_eq!(
+        data.importable_bank(other).unwrap_err().code(),
+        "TRANSACTION_IMPORT_BANK_UNSUPPORTED"
+    );
+    let text = export(&[simple(
+        "30-10-2026",
+        "Afschrijvingen",
+        "9,00",
+        "Example One",
+        "R1",
+    )]);
+    let error = data.import(other, &text, Currency::Eur).unwrap_err();
+    assert_eq!(error.code(), "TRANSACTION_IMPORT_BANK_UNSUPPORTED");
+    assert_eq!(data.total_count(), 0);
+}
+
+#[test]
+fn test_csd034_ac_11_4_the_same_knab_file_goes_into_a_knab_account_and_not_an_abn_amro_one() {
+    let mut data = Transactions::default();
+    let knab = data.add_account("Example Bank", Bank::Knab).unwrap().id;
+    let abn = data
+        .add_account("Example Savings", Bank::AbnAmro)
+        .unwrap()
+        .id;
+    let text = export(&[simple(
+        "30-10-2026",
+        "Afschrijvingen",
+        "9,00",
+        "Example One",
+        "R1",
+    )]);
+    assert_eq!(data.import(knab, &text, Currency::Eur).unwrap().added, 1);
+    let error = data.import(abn, &text, Currency::Eur).unwrap_err();
+    assert_eq!(error.code(), "TRANSACTION_IMPORT_FORMAT");
+    assert_eq!(count_of(&data, abn), 0);
 }

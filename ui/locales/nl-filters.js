@@ -12,6 +12,7 @@ export default {
   'Filter by amount (active)': 'Filteren op bedrag (actief)',
   'From amount': 'Vanaf bedrag',
   '{entity} (* is any text)': '{entity} (* is willekeurige tekst)',
+  'Text contains': 'Tekst bevat',
   'To amount': 'Tot en met bedrag',
   'To date': 'Tot en met datum',
   'Filtered total': 'Gefilterd totaal',

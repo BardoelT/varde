@@ -3,8 +3,8 @@ id: CSD-032
 title: Transactions
 status: approved
 owner: Thijs Bardoel
-version: 0.49
-last_updated: 22/11/2026
+version: 0.53
+last_updated: 11/12/2026
 related: [CSD-000, CSD-025, CSD-036, CSD-034, CSD-002, CSD-003, CSD-009, CSD-013, CSD-022, CSD-024, CSD-027, CSD-028, CSD-030, CSD-033, CSD-035, CSD-037]
 ---
 
@@ -15,21 +15,21 @@ related: [CSD-000, CSD-025, CSD-036, CSD-034, CSD-002, CSD-003, CSD-009, CSD-013
 > Date picker: every date and month field of this capability has the picker of CSD-036 (Date picker) next to the typed text. It changes what the user can do to fill a field, not what a field accepts: the typed formats and Rust's validation stay as this CSD says.
 
 ## 1. Intent
-The app tracks what the user owns, owes and has spent on notable purchases, but not what the bank account itself shows: the daily stream of payments, incomes and direct debits. Typing those in is not realistic. This capability lets the user import the transactions of a bank export into the project, have each one categorised automatically by simple rules, and browse, filter and correct them on a new Transactions page. It is for a single person keeping a private, local history. It comes from GitHub issue 70, and it deliberately reverses the earlier decision that the app has no transaction model (`CLAUDE.md`, CSD-009 NG-1, CSD-013 NG-9, CSD-024 NG-2). Transactions stand on their own: they feed no balance, no net worth figure and no expense.
+The app tracks what the user owns, owes and has spent on notable purchases, but not what the bank account itself shows: the daily stream of payments, incomes and direct debits. Typing those in is not realistic, so the main way in is an import. Since GitHub issue 112 the user can also add and edit a transaction by hand, which is how cash payments get in. This capability lets the user import the transactions of a bank export into the project, have each one categorised automatically by simple rules, and browse, filter and correct them on a new Transactions page. It is for a single person keeping a private, local history. It comes from GitHub issue 70, and it deliberately reverses the earlier decision that the app has no transaction model (`CLAUDE.md`, CSD-009 NG-1, CSD-013 NG-9, CSD-024 NG-2). Transactions stand on their own: they feed no balance, no net worth figure and no expense.
 
 ## 2. Scope
 ### 2.1 In scope
-- Importing the transactions of a Knab CSV export or an ABN AMRO TAB export (REQ-34) into the open project, with duplicate skipping and all-or-nothing error handling.
+- Importing the transactions of a Knab CSV export or an ABN AMRO TAB export (REQ-34), as the bank of the account says (CSD-034 REQ-10, REQ-11), into the open project, with duplicate skipping and all-or-nothing error handling.
 - A list of user-defined categories (seeded with defaults) and an ordered list of text rules that assign a category on import.
-- Changing the category of a transaction by hand, re-applying the rules, and deleting a transaction.
+- Changing the category of a transaction by hand, adding a transaction by hand and editing one (REQ-37), re-applying the rules, and deleting a transaction.
 - A Transactions page with an Overview tab (yearly totals, the paged list, the table filters of CSD-028 and a filtered total) a tab for the management of categories and rules, and the Insights tab of CSD-033.
 - Storage of transactions, categories and rules as sections of the project file (CSD-002), and the consequences for undo (CSD-027), the currency confirmation (CSD-003), Discrete mode (CSD-030) and the example project.
 
 ### 2.2 Non-goals
-- NG-1: Banks and formats other than the Knab CSV and the ABN AMRO TAB file, and PDF statements and the ABN AMRO Excel (`.xls`) export, which holds the same lines in a binary format that needs a spreadsheet reader. A parser per format is a follow-up.
+- NG-1: Banks and formats other than the Knab CSV and the ABN AMRO TAB file, and PDF statements and the ABN AMRO Excel (`.xls`) export, which holds the same lines in a binary format that needs a spreadsheet reader. A parser per format is a follow-up, and an account whose bank is "Other" (CSD-034) has no import until then.
 - NG-2: Charts and the Insights tab: they are CSD-033, except the two donut charts of REQ-35 on the Categories tab. The yearly totals of REQ-24 are a table, not Insights.
 - NG-3: A link to the bank accounts of CSD-009, to expenses (CSD-013), to net worth or to the dashboard. Importing never changes a balance or creates an expense. Detecting or netting transfers between own accounts.
-- NG-4: Adding a transaction by hand, and editing its date, amount, counterparty, description or any field other than the category.
+- NG-4: Editing or typing the account of an existing transaction, the IBAN, the own account, the bank reference and the payment method of any transaction, and adding several transactions in one dialog or by a paste (REQ-37). Date, amount, counterparty, description and category can be edited (changed in v0.53).
 - NG-5: Regular expressions, amount or date conditions, and any learning in the rules. A rule is a text pattern with `*` as its only wildcard.
 - NG-6: Several categories per transaction, tags, sub-categories and splitting a transaction. (Budgets are no longer excluded: they are the separate capability CSD-037, a tab of this page. Changed in v0.47.)
 - NG-7: A currency per transaction, and conversion. All amounts are in the project currency (CSD-003).
@@ -37,6 +37,7 @@ The app tracks what the user owns, owes and has spent on notable purchases, but 
 - NG-9: Hiding counterparty names, descriptions and IBANs in Discrete mode (CSD-030 NG-1 stays).
 - NG-10: Export of transactions, bulk delete, and sorting by anything but date (newest first).
 - NG-11: Remembering the filters or the loaded pages between sessions (CSD-028 REQ-13).
+- NG-12: On the Rules tab: a filter on the period or on the number of transactions, sorting by a column, and a tester that shows which rule matches a given transaction (REQ-36). The order of the rules is the one order (REQ-9).
 
 ## 3. Definitions
 | Term | Meaning |
@@ -92,6 +93,8 @@ The app tracks what the user owns, owes and has spent on notable purchases, but 
 - REQ-33: The page loads from one state
 - REQ-34: Import an ABN AMRO TAB file
 - REQ-35: Spending per category as donut charts
+- REQ-36: The rules table and its filters
+- REQ-37: Add and edit a transaction
 
 ### 4.0 Overview flow
 ```mermaid
@@ -128,7 +131,7 @@ sequenceDiagram
 ### 4.1 Importing
 
 **REQ-1: Import a bank export** *(event-driven)*
-When the user chooses Import transactions on an account of the Accounts page (CSD-034 REQ-3) and picks a file (a Knab CSV, REQ-2, or an ABN AMRO TAB file, REQ-34), the app shall add every transaction of the file that is not a duplicate to that account, categorise each by REQ-10, and show how many were added and how many were skipped as duplicates.
+When the user chooses Import transactions on an account of the Accounts page (CSD-034 REQ-3) and picks a file (a Knab CSV, REQ-2, for an account of the bank Knab, or an ABN AMRO TAB file, REQ-34, for an account of the bank ABN AMRO; CSD-034 REQ-11), the app shall add every transaction of the file that is not a duplicate to that account, categorise each by REQ-10, and show how many were added and how many were skipped as duplicates.
 
 ```gherkin
 @AC-1.1
@@ -215,7 +218,8 @@ Scenario Outline: One bad row imports nothing
 
 @AC-3.2
 Scenario: A file with another header
-  Given a file whose first row is "Datum;Bedrag"
+  Given an account with the bank Knab
+  And a file whose first row is "Datum;Bedrag"
   When the user imports the file
   Then it is rejected with error code "TRANSACTION_IMPORT_FORMAT"
   And the project holds no new transaction
@@ -297,7 +301,7 @@ Scenario: A rejected import records no step
 ```
 
 **REQ-7: What is stored** *(ubiquitous)*
-The app shall store for each transaction only: an id, the date, the signed amount, the counterparty name, the counterparty IBAN, the description, the own account, the bank reference, the payment method, the category and whether the category was set by hand. It shall not store the other columns of the export.
+The app shall store for each transaction only: an id, the date, the signed amount, the counterparty name, the counterparty IBAN, the description, the own account, the bank reference, the payment method, the category and whether the category was set by hand. It shall not store the other columns of the export. A transaction added by hand (REQ-37) stores the same fields: its IBAN, own account and payment method are empty and its bank reference is a generated `manual-<id>`, so every stored transaction keeps a non-empty reference.
 
 ```gherkin
 @AC-7.1
@@ -693,7 +697,7 @@ Scenario: A re-apply message is a notification
 ### 4.4 Project file and neighbouring capabilities
 
 **REQ-17: The project file** *(ubiquitous)*
-The project file shall hold the required sections `transactions`, `transaction_categories` and `transaction_rules` in addition to the sections of CSD-002 REQ-16, with `format_version` 3 (4 since CSD-034 REQ-7, which adds the section `transaction_accounts` and the `account_id` of every transaction, and 5 since CSD-037 REQ-12, which adds the section `budgets`), and the strict schema of CSD-002 REQ-17 shall apply to them. The script of CSD-002 REQ-20 shall upgrade a version 2 file by adding the three sections (the default categories and rules, and no transactions) and setting the version to 3, after writing its `.bak`.
+The project file shall hold the required sections `transactions`, `transaction_categories` and `transaction_rules` in addition to the sections of CSD-002 REQ-16, with `format_version` 3 (4 since CSD-034 REQ-7, which adds the section `transaction_accounts` and the `account_id` of every transaction, 5 since CSD-037 REQ-12, which adds the section `budgets`, and 6 since CSD-034 REQ-10, which adds the `bank` of every account), and the strict schema of CSD-002 REQ-17 shall apply to them. The script of CSD-002 REQ-20 shall upgrade a version 2 file by adding the three sections (the default categories and rules, and no transactions) and setting the version to 3, after writing its `.bak`.
 
 ```gherkin
 @AC-17.1
@@ -796,7 +800,7 @@ Scenario: Bank exports are git-ignored
 ```
 
 **REQ-23: Add a rule from a transaction** *(event-driven)*
-When the user chooses "Add a rule from this transaction" on a row of the list, which sits left of the delete button, the app shall open the dialog of a new rule with the counterparty name of that transaction (its description when the counterparty is empty) as the text and its category as the category, both editable, and shall store nothing until the user saves the dialog. Saving follows REQ-9.
+When the user chooses "Add a rule from this transaction" on a row of the list, which sits left of the button "Edit transaction" (REQ-37) and the delete button, the app shall open the dialog of a new rule with the counterparty name of that transaction (its description when the counterparty is empty) as the text and its category as the category, both editable, and shall store nothing until the user saves the dialog. Saving follows REQ-9.
 
 ```gherkin
 @AC-23.1
@@ -1313,7 +1317,7 @@ Scenario: One answer for the four
   And the page is drawn from that one answer after every change
 
 **REQ-34: Import an ABN AMRO TAB file** *(ubiquitous)*
-The app shall read a file whose first line holds a tab and no semicolon as an ABN AMRO "TXT" export (the `.TAB` file); every other file is read as a Knab CSV (REQ-2). The file has no header. Every non-empty line has eight tab-separated fields: the own account, the currency, the booking day (`yyyymmdd`), the balance before, the balance after, the value day, the signed amount (digits, an optional minus, one decimal comma and at most two decimals, for example `-23,97`) and the description. The app shall take from a line the date (the booking day), the amount, the currency and the own account, and from the description the counterparty name, the counterparty IBAN, the payment method and the description, as the bank writes it in one of four ways:
+The app shall read the file of an account whose bank is ABN AMRO as an ABN AMRO "TXT" export (the `.TAB` file), and the file of an account whose bank is Knab as a Knab CSV (REQ-2); the format is the bank of the account (CSD-034 REQ-10, REQ-11) and is never taken from the file. A file whose first line holds no tab, or holds a semicolon, is not an ABN AMRO file: it is rejected with `TRANSACTION_IMPORT_FORMAT` and nothing is added, as a file that is not a Knab CSV is (REQ-3). The ABN AMRO file has no header. Every non-empty line has eight tab-separated fields: the own account, the currency, the booking day (`yyyymmdd`), the balance before, the balance after, the value day, the signed amount (digits, an optional minus, one decimal comma and at most two decimals, for example `-23,97`) and the description. The app shall take from a line the date (the booking day), the amount, the currency and the own account, and from the description the counterparty name, the counterparty IBAN, the payment method and the description, as the bank writes it in one of four ways:
 - `/TRTP/<method>/IBAN/<iban>/BIC/<bic>/NAME/<name>/REMI/<text>/EREF/<reference>`, where the method is the payment method, the name and the IBAN are the counterparty, and the remittance text is the description. The creditor id (`CSID`), the mandate (`MARF`), the end-to-end reference (`EREF`) and the other tags are not stored (REQ-7).
 - `<method>  IBAN: <iban>  BIC: <bic>  Naam: <name>  Omschrijving: <text>  Kenmerk: <reference>`, with the same meaning; the `Kenmerk` and the `BIC` are not stored.
 - A card payment `BEA …` or a cash withdrawal `GEA …`: the payment method is "Betaalautomaat" or "Geldautomaat", the counterparty name is the text between the day and time and `,PAS`, and the description is the line with its runs of spaces made into one.
@@ -1359,11 +1363,13 @@ Scenario: Overlapping exports and a repeated booking
   And a file with a payment, its refund and the same payment again, all on one day with the same balance after the first and the third, adds 3, and the same file again adds 0
 
 @AC-34.5
-Scenario: The format follows the file
-  Given a project that holds a Knab transaction
-  When the user imports an ABN AMRO file
-  Then the project holds both
-  And a file with neither semicolons nor tabs is rejected with "TRANSACTION_IMPORT_FORMAT"
+Scenario: The format follows the bank of the account
+  Given the accounts "Example Bank" (Knab) and "Example Savings" (ABN AMRO), the first holding a Knab transaction
+  When the user imports an ABN AMRO file into "Example Savings"
+  Then the project holds both transactions
+  And a Knab CSV imported into "Example Savings" is rejected with "TRANSACTION_IMPORT_FORMAT"
+  And an ABN AMRO file imported into "Example Bank" is rejected with "TRANSACTION_IMPORT_FORMAT"
+  And a file with neither semicolons nor tabs is rejected with "TRANSACTION_IMPORT_FORMAT" by both
 
 @AC-34.6
 Scenario: The rules apply
@@ -1458,6 +1464,220 @@ Scenario: The page follows changes
   Then the donuts and the fields, with the periods they allow, show the new state
 ```
 
+**REQ-36: The rules table and its filters** *(ubiquitous)*
+The rules on the Rules tab shall be shown as a table with six columns, in the order of the list (REQ-9): a drag handle (header without text), "Text", "Category", "Period", "Transactions" and an actions column (header without text) with the buttons to edit and to delete. "Text" shows the rule text, or "Any transaction" for a rule without text (REQ-32); "Category" the name of the category; "Period" the period as REQ-32 shows it, empty for a rule without a period; "Transactions" the count of REQ-27. There is no column with a position number and no sorting by a column: the order of the list, which decides the first match (REQ-10), is the only order. The headers "Text" and "Category" each have the filter button of CSD-028 REQ-2 (an icon-only button, filled while its filter is active, with "Reset filter" in its panel, CSD-028 REQ-6, REQ-7): "Text" a field "Text contains" that keeps the rules whose text contains the typed text, ignoring case and the spaces around it, where `*` is an ordinary character here, not a wildcard; "Category" a multi-select of all categories that keeps the rules of the ticked categories (Uncategorized is not offered, as no rule has it, REQ-9). The two filters combine with "and". A filter is only a view: it changes no rule, no order and no count of REQ-27. While a filter is active, the panel shall show "n of m rules" behind its title "Rules", in the panel header (n the rules shown, m all rules; while no filter is active nothing extra is shown), and shall disable the drag handles and the arrow keys that move a rule, each with the explanation "Reset the filter to reorder the rules", because the order of the rules decides which one wins. While a project has no rules, the empty note of REQ-9 is shown and the table has no filter buttons; while an active filter leaves no rule, the header row stays with its filter buttons and the note "No rules match the filters" is shown below it, as CSD-028 REQ-8 does for its tables. The filters live in memory like those of CSD-028 REQ-13: they stay while the user switches tabs or pages and after a rule is added, edited or deleted, are reset when a project is started or opened, and are never written to disk. When a rule is edited or added so that it no longer or does now match the active filters, the table follows at once. Rust still delivers the rules in order with their counts (REQ-27, REQ-33); the frontend only hides the rows that do not match (CSD-000 CON-1; a filter on text and category is display state and no financial figure).
+
+```gherkin
+@AC-36.1
+Scenario: The rules are a table
+  Given the rule "Example Market*" → Groceries without a period and the rule "Holiday" → Leisure from 01/07/2026 to 15/07/2026
+  Then the Rules tab shows a table with the headers "Text", "Category", "Period" and "Transactions" and a drag handle and the buttons to edit and to delete in each row
+  And the first row shows "Example Market*", "Groceries", an empty period and its count
+  And the second row shows "Holiday", "Leisure", "01/07/2026 – 15/07/2026" and its count
+  And no column shows a position number and no header sorts the table
+
+@AC-36.2
+Scenario: A rule without text
+  Given a rule without text with the period from 01/07/2026
+  Then its row shows "Any transaction" in the column "Text" and "from 01/07/2026" in the column "Period"
+
+@AC-36.3
+Scenario: The text filter
+  Given the rules "Example Market*", "Example Cafe" and "Other Shop"
+  When the user opens the filter in the header "Text" and types " EXAMPLE "
+  Then the rows "Example Market*" and "Example Cafe" are shown and "Other Shop" is not
+  And the icon of the filter is filled
+  When the user types "t*"
+  Then "Example Market*" is shown and the other two are not, as the star is an ordinary character
+
+@AC-36.4
+Scenario: The category filter
+  Given the rules "Example Market*" → Groceries, "Example Cafe" → Leisure and "Example Gym" → Leisure
+  When the user opens the filter in the header "Category"
+  Then every category is offered and "Uncategorized" is not
+  When the user ticks "Leisure"
+  Then "Example Cafe" and "Example Gym" are shown and "Example Market*" is not
+
+@AC-36.5
+Scenario: The filters combine
+  Given the same three rules
+  When the user ticks "Leisure" and types "gym" in the text filter
+  Then only "Example Gym" is shown
+
+@AC-36.6
+Scenario: The count of rules
+  Given 48 rules of which 12 match the active filters
+  Then "12 of 48 rules" is shown behind the title "Rules" of the panel
+  When the user chooses "Reset filter" in every panel that is active
+  Then the line is gone and 48 rules are shown
+
+@AC-36.7
+Scenario: Reordering is off while a filter is active
+  Given a filter is active
+  Then the drag handles are disabled with the explanation "Reset the filter to reorder the rules"
+  And the arrow keys on a handle move no rule
+  When the user resets the filters
+  Then the drag handles and the arrow keys move a rule as in AC-9.2
+
+@AC-36.8
+Scenario: No rule matches
+  Given rules and a filter that matches none of them
+  Then the header row and its filter buttons stay
+  And the note "No rules match the filters" is shown below it and the empty note of REQ-9 is not
+
+@AC-36.9
+Scenario: No rules at all
+  Given a project without rules
+  Then the empty note of REQ-9 is shown
+  And the table has no filter buttons and no "No rules match the filters" note
+
+@AC-36.10
+Scenario: A filter changes nothing but the view
+  Given an active filter
+  Then the counts of REQ-27 on the rows that are shown are those of the full list
+  And "Apply rules", an import and the order of the rules work on all rules
+
+@AC-36.11
+Scenario: The filters live in memory
+  Given an active filter
+  When the user switches to another tab and back, or adds, edits or deletes a rule
+  Then the filter is still active
+  When the user starts a new project or opens a project file
+  Then the filters are reset
+  And nothing about them is written to the project file or to the application preferences
+
+@AC-36.12
+Scenario: The table follows an edit
+  Given the text filter "Example" and the rule "Other Shop" is edited to "Example Shop"
+  Then the rule is shown at once
+
+@AC-36.13
+Scenario: Dutch
+  Given the language is Dutch
+  Then the headers, the filter fields, the explanation, the note and the line "n of m rules" are shown in Dutch
+```
+
+**REQ-37: Add and edit a transaction** *(event-driven)*
+When the user chooses "Add transaction" in the header of the panel of the list on the Overview tab, or the button "Edit transaction" on a row of the list (between "Add a rule from this transaction" and the delete button), the app shall open the dialog "Add transaction" or "Edit transaction" and shall store nothing until the user saves it. The dialog has the fields Account, Date, Amount, Counterparty, Description and Category. Date is typed `dd/mm/yyyy` with the date picker of CSD-036 and starts on today; Amount is one signed field in the number format of the app (CSD-029), a debit negative and a credit positive, rounded to two decimals as every typed amount (CSD-000 CON-8) and never zero; Counterparty and Description are texts of at most 1,000 characters each, trimmed, of which at least one is filled. Account is one of the accounts of CSD-034, whatever its bank: a cash purse is an account with the bank "Other" (CSD-034 REQ-11). In "Add transaction" the account is chosen, preselected only when the project has exactly one account (else the placeholder "Choose an account", and it is required), and the Category starts on "Automatic"; in "Edit transaction" the account is shown but cannot be changed (CSD-034 NG-2) and every field starts on the stored value. "Add transaction" is disabled, with the explanation "Add an account first", while the project has no account; Rust refuses it too (`TRANSACTION_ACCOUNT_NOT_FOUND`). The IBAN, the own account and the payment method have no field: a transaction added here stores them empty and an edited one keeps what it has.
+
+A transaction added here gets a new id and a generated bank reference `manual-<id>` (REQ-7), is not checked for duplicates (REQ-5 is for imports only, so two equal cash payments are both kept), and is categorised as follows: with "Automatic" the rules decide as in REQ-10 and the transaction is not manual, with a chosen category (Uncategorized included) the category is stored and the transaction is manual (REQ-11). An edit stores the typed date, amount, counterparty and description and keeps the id, the account and the bank reference, so a later import of the same bank file still skips an imported transaction that was edited (REQ-5). When the Category field of an edit is left as it was, a transaction that is not manual gets the category of the rules again (REQ-10) when its date, counterparty or description changed (an edit of the amount alone leaves its category as it is), and a manual one keeps its category; when the user chooses another category, it is stored and the transaction is manual.
+
+Rust validates every field and the frontend never decides: a date that is not a real day is rejected with `TRANSACTION_DATE_INVALID` (a future day is accepted), an amount that is not a number or is zero with `TRANSACTION_AMOUNT_INVALID`, a counterparty and a description that are both empty with `TRANSACTION_TEXT_REQUIRED`, one over 1,000 characters with `TRANSACTION_TEXT_TOO_LONG`, an account that does not exist with `TRANSACTION_ACCOUNT_NOT_FOUND`, a category that does not exist with `TRANSACTION_CATEGORY_INVALID`, and an edit of a transaction that is gone with `TRANSACTION_NOT_FOUND`; a rejection changes nothing and shows its message in the dialog, which stays open. An add and an edit are each one undo step, "Add Transaction" and "Edit Transaction", recorded only when something changed (CSD-027). A transaction added or edited here counts like an imported one in the list and its total, the yearly totals, the Insights tab, the budgets, the donuts, the counts per category and per rule and the categorized share, all read from one state (REQ-33), and never in net worth, a balance or an expense (NG-3). While Discrete mode is on, the amount field follows CSD-030 REQ-9. Every text of the dialog and every new error code has a Dutch version (CSD-022). The project file does not change: a transaction added here is an ordinary transaction (REQ-17).
+
+```gherkin
+@AC-37.1
+Scenario: The add dialog starts empty
+  Given the accounts "Example Bank" and "Example Cash"
+  When the user chooses "Add transaction"
+  Then the dialog "Add transaction" opens with the date of today, the placeholder "Choose an account" and the category "Automatic"
+  And with only the account "Example Cash" the account is preselected
+
+@AC-37.2
+Scenario: A cash payment is added
+  Given the account "Example Cash" with the bank "Other"
+  When the user adds the date 05/12/2026, the amount "-12,50", the counterparty "Example Bakery" and no category choice
+  Then the list shows "Example Bakery" on 05/12/2026 for -12.50 in "Example Cash"
+  And the transaction has an empty IBAN, own account and payment method and a reference that starts with "manual-"
+
+@AC-37.3
+Scenario: Automatic lets the rules decide
+  Given the rule "Example Bakery*" → Groceries
+  When the user adds "Example Bakery" with the category "Automatic"
+  Then it has the category "Groceries" and is not manual
+
+@AC-37.4
+Scenario: A chosen category is manual
+  When the user adds "Example Bakery" with the category "Shopping"
+  Then it has the category "Shopping" and the badge "Manual"
+  And the rule of "Example Bakery*" does not change it on "Apply rules"
+
+@AC-37.5
+Scenario: Text is trimmed and the amount is rounded
+  When the user adds the counterparty " Example Bakery " and the amount "-12,505"
+  Then the counterparty is "Example Bakery" and the amount is -12.51
+
+@AC-37.6
+Scenario Outline: Invalid input is rejected
+  When the user saves a transaction with <input>
+  Then it is rejected with error code "<code>" and nothing is added
+  Examples:
+    | input                                     | code                          |
+    | the date 31/02/2026                       | TRANSACTION_DATE_INVALID      |
+    | the amount 0                              | TRANSACTION_AMOUNT_INVALID    |
+    | the amount "abc"                          | TRANSACTION_AMOUNT_INVALID    |
+    | no counterparty and no description        | TRANSACTION_TEXT_REQUIRED     |
+    | a counterparty of 1,001 characters        | TRANSACTION_TEXT_TOO_LONG     |
+    | an account that was deleted meanwhile     | TRANSACTION_ACCOUNT_NOT_FOUND |
+    | a category that was deleted meanwhile     | TRANSACTION_CATEGORY_INVALID  |
+
+@AC-37.7
+Scenario: A future date is accepted
+  When the user adds a transaction dated after today
+  Then it is added
+
+@AC-37.8
+Scenario: Equal payments are both kept
+  When the user adds "Example Bakery" -2.50 on 05/12/2026 twice
+  Then the project holds both transactions
+
+@AC-37.9
+Scenario: No account, no add
+  Given a project without accounts
+  Then "Add transaction" is disabled with the explanation "Add an account first"
+  And adding a transaction through the command is rejected with "TRANSACTION_ACCOUNT_NOT_FOUND"
+
+@AC-37.10
+Scenario: Editing an imported transaction
+  Given an imported transaction "Example Shop" of -10.00 with the bank reference "R-1"
+  When the user edits its amount to "-12,00" and its description
+  Then the list shows -12.00 and the new description
+  And its id, account and reference "R-1" are unchanged and the account cannot be changed in the dialog
+  And importing the file with "R-1" again skips it as a duplicate
+
+@AC-37.11
+Scenario: Editing the texts of a transaction that is not manual runs the rules again
+  Given the rule "Example Cafe*" → Leisure and a transaction "Example Shop" that is not manual
+  When the user edits its counterparty to "Example Cafe" and leaves the category as it was
+  Then it has the category "Leisure" and is still not manual
+
+@AC-37.12
+Scenario: A manual category stays
+  Given a manual transaction in "Shopping" and the rule "Example Cafe*" → Leisure
+  When the user edits its counterparty to "Example Cafe" and leaves the category as it was
+  Then it keeps the category "Shopping"
+
+@AC-37.13
+Scenario: Choosing another category in the edit dialog
+  Given a transaction that is not manual in "Groceries"
+  When the user edits it and chooses the category "Shopping"
+  Then it has the category "Shopping" and is manual
+
+@AC-37.14
+Scenario: A stale screen
+  Given the user opened the dialog "Edit transaction" and the transaction was deleted meanwhile
+  When the user saves it
+  Then it is rejected with error code "TRANSACTION_NOT_FOUND" and shown in the dialog
+
+@AC-37.15
+Scenario: Add and edit are undo steps
+  When the user adds a transaction and then edits it
+  Then the menu item Undo reads "Undo Edit Transaction" and then "Undo Add Transaction"
+  And saving an edit that changes nothing, or a rejected one, adds no step
+
+@AC-37.16
+Scenario: Manual transactions count everywhere
+  When the user adds a debit of 12.50 in "Groceries" in 2026
+  Then the yearly totals, the counts of "Groceries" and of its rule, the categorized share, the donuts, the Insights and the budgets include it
+  And no balance, expense or net worth figure changes
+
+@AC-37.17
+Scenario: Discrete mode and Dutch
+  Given Discrete mode is on
+  Then the amount field of the dialog is hidden as CSD-030 REQ-9 says
+  Given the language is Dutch
+  Then the texts of the dialog, "Add an account first" and the new error codes are in Dutch
+```
+
 ## 5. Interfaces and contracts
 ```mermaid
 erDiagram
@@ -1483,9 +1703,9 @@ erDiagram
 Project file: three sections (REQ-17). `transactions` is an array, `transaction_categories` an array of `{ id, name }` (the built-in "Uncategorized" is not stored), `transaction_rules` an ordered array. Dates are ISO 8601, amounts decimal strings with at most two decimals (CSD-000 CON-8, CSD-002 REQ-19), ids are UUIDs.
 
 Commands (names and payloads are indicative; the final signatures belong to the implementation):
-`import_transactions()` → `{ added, skipped }`; `list_transactions(filters, limit)` → `{ rows, total, count }`; `get_transactions_overview()` → `{ categories, rules, summary, totals }` (the answers of `list_transaction_categories`, `list_transaction_rules`, `get_categorisation_summary` and `yearly_transaction_totals` in one); `yearly_transaction_totals()` → `[{ year, income, spent, net, transaction_count, categories: [{ id, name, months: [amount or null; 12], total }], months: [amount or null; 12], total }]` (`id` is the category id or `uncategorized`; `months` runs Jan to Dec, `null` for a month without a transaction; every amount is the signed net; `total` of the year equals `net`); `set_transaction_category(id, category_id)`; `unset_transaction_manual(id)`; `delete_transaction(id)`; `list_transaction_categories()`; `add_`/`rename_`/`delete_transaction_category`; `list_transaction_rules()` (each rule with `text`, `category_id`, optional `from` and `to`, and its `transaction_count`); `add_`/`edit_`/`move_`/`delete_transaction_rule` (add and edit also take the typed days `from` and `to`); `reapply_transaction_rules(scope)` → `{ changed }`; `transaction_spending_periods()` → `{ years: [year], months: ["YYYY-MM"] }` (only periods with a debit, newest first); `transaction_spending_shares(period)` → `{ total, slices: [{ id, name, colour_slot, amount, percentage }] }` (`period` is a year or a `YYYY-MM`; `id` is the category id or `uncategorized`; slices in the order of REQ-35; spending only).
+`import_transactions()` → `{ added, skipped }`; `list_transactions(filters, limit)` → `{ rows, total, count }`; `get_transactions_overview()` → `{ categories, rules, summary, totals }` (the answers of `list_transaction_categories`, `list_transaction_rules`, `get_categorisation_summary` and `yearly_transaction_totals` in one); `yearly_transaction_totals()` → `[{ year, income, spent, net, transaction_count, categories: [{ id, name, months: [amount or null; 12], total }], months: [amount or null; 12], total }]` (`id` is the category id or `uncategorized`; `months` runs Jan to Dec, `null` for a month without a transaction; every amount is the signed net; `total` of the year equals `net`); `set_transaction_category(id, category_id)`; `unset_transaction_manual(id)`; `delete_transaction(id)`; `add_transaction({ account_id, date, amount, counterparty_name, description, category })` and `edit_transaction({ id, date, amount, counterparty_name, description, category })` (`category` is a category id, `uncategorized`, or on an add also `automatic`, REQ-37; the edit takes the id of the stored category when it is left as it was); `list_transaction_categories()`; `add_`/`rename_`/`delete_transaction_category`; `list_transaction_rules()` (each rule with `text`, `category_id`, optional `from` and `to`, and its `transaction_count`); `add_`/`edit_`/`move_`/`delete_transaction_rule` (add and edit also take the typed days `from` and `to`); `reapply_transaction_rules(scope)` → `{ changed }`; `transaction_spending_periods()` → `{ years: [year], months: ["YYYY-MM"] }` (only periods with a debit, newest first); `transaction_spending_shares(period)` → `{ total, slices: [{ id, name, colour_slot, amount, percentage }] }` (`period` is a year or a `YYYY-MM`; `id` is the category id or `uncategorized`; slices in the order of REQ-35; spending only).
 
-Error codes: `TRANSACTION_IMPORT_UNREADABLE` (the file cannot be read as UTF-8 text, or is larger than 50 MB), `TRANSACTION_IMPORT_FORMAT`, `_COLUMNS`, `_FIELD`, `_DATE`, `_DIRECTION`, `_AMOUNT`, `_REFERENCE`, `_CURRENCY`, `TRANSACTION_CATEGORY_NAME_REQUIRED`, `_NAME_TOO_LONG`, `_NAME_TAKEN`, `TRANSACTION_CATEGORY_PROTECTED`, `TRANSACTION_CATEGORY_NOT_FOUND`, `TRANSACTION_RULE_TEXT_REQUIRED`, `_TEXT_TOO_LONG`, `_TEXT_TAKEN`, `_CATEGORY_INVALID`, `TRANSACTION_RULE_NOT_FOUND`, `TRANSACTION_NOT_FOUND`, `TRANSACTION_DATA_INVALID`, `TRANSACTION_SUGGEST_MIN_COUNT` (the minimal count is 0). The built-in Uncategorized has no id: a transaction without a category holds `null`, and a filter, a rename and a delete name it `uncategorized`. The default categories and rules have fixed ids, so two new projects are equal.
+Error codes: `TRANSACTION_IMPORT_UNREADABLE` (the file cannot be read as UTF-8 text, or is larger than 50 MB), `TRANSACTION_IMPORT_FORMAT`, `_COLUMNS`, `_FIELD`, `_DATE`, `_DIRECTION`, `_AMOUNT`, `_REFERENCE`, `_CURRENCY`, `TRANSACTION_CATEGORY_NAME_REQUIRED`, `_NAME_TOO_LONG`, `_NAME_TAKEN`, `TRANSACTION_CATEGORY_PROTECTED`, `TRANSACTION_CATEGORY_NOT_FOUND`, `TRANSACTION_RULE_TEXT_REQUIRED`, `_TEXT_TOO_LONG`, `_TEXT_TAKEN`, `_CATEGORY_INVALID`, `TRANSACTION_RULE_NOT_FOUND`, `TRANSACTION_NOT_FOUND`, `TRANSACTION_DATE_INVALID`, `TRANSACTION_AMOUNT_INVALID`, `TRANSACTION_TEXT_REQUIRED`, `TRANSACTION_TEXT_TOO_LONG`, `TRANSACTION_ACCOUNT_NOT_FOUND`, `TRANSACTION_CATEGORY_INVALID`, `TRANSACTION_DATA_INVALID`, `TRANSACTION_SUGGEST_MIN_COUNT` (the minimal count is 0). The built-in Uncategorized has no id: a transaction without a category holds `null`, and a filter, a rename and a delete name it `uncategorized`. The default categories and rules have fixed ids, so two new projects are equal.
 
 ## 6. Constraints
 - CON-1: All parsing, deduplication, categorisation, filtering and totals are in Rust (`domain/transactions`); the frontend only displays and sends the user's choices. Rationale: `CLAUDE.md` layout rule.
@@ -1520,6 +1740,10 @@ Error codes: `TRANSACTION_IMPORT_UNREADABLE` (the file cannot be read as UTF-8 t
 - OQ-6: Resolved (22/11/2026): CSD-035 REQ-2 gets one sentence for the second panel of the Categories tab (CSD-035 v0.3).
 
 ## 9. Changelog
+- 0.53 (11/12/2026): A transaction can be added by hand, cash payments included, and edited (new REQ-37, AC-37.1 to AC-37.17; NG-4 narrowed; REQ-7 and REQ-23 mention the generated `manual-<id>` reference and the edit button; commands `add_transaction` and `edit_transaction`, six new error codes in section 5). GitHub issue 112 and the grill-me interview of 11/12/2026. Owner answers: a cash purse is an account with the bank "Other" (no new bank); date, signed amount, counterparty, description and category are typed, the account only when adding; imported transactions are editable too and keep their bank reference; "Automatic" lets the rules decide and a chosen category is manual; no duplicate check for manual adds; no extra badge; one undo step each; no change of the project file. My choices: the rules run again on an edit only when the date, counterparty or description changed;  the "Add transaction" button sits on the Overview tab, as the Import button lives on the Accounts tab, not next to it. Back to `draft` until re-approved.
+- 0.52 (07/12/2026): The line "n of m rules" moves from above the rules table to behind the panel title "Rules" (REQ-36, AC-36.6). GitHub issue 109, owner request.
+- 0.51 (07/12/2026): The rules on the Rules tab become a table with the columns Text, Category, Period and Transactions, with a filter on the text (contains) and on the category in the column headers as in CSD-028, a line "n of m rules", reordering switched off while a filter is active, and filters in memory only (new REQ-36, AC-36.1 to AC-36.13; NG-12). Sorting by a column, a period filter and a rule tester are non-goals. GitHub issue 109 and the grill-me interview of 07/12/2026; the text filter is a plain "contains" like the text filters of the list in v0.25, not the exact match of AC-15.9. Back to `draft` until re-approved.
+- 0.50 (06/12/2026): The import procedure follows the bank chosen for the account (CSD-034 v0.4 REQ-10, REQ-11) instead of the first line of the file: REQ-1, REQ-34 and AC-3.2, AC-34.5 reworded, the scope and NG-1 mention the bank "Other", which has no import (`TRANSACTION_IMPORT_BANK_UNSUPPORTED`), and the project file has `format_version` 6 (REQ-17). A file of another format is rejected with the existing `TRANSACTION_IMPORT_FORMAT`. GitHub issue 106, owner decisions of 06/12/2026. Back to `draft` until re-approved.
 - 0.49 (22/11/2026): Budgets are no longer a non-goal (NG-6): CSD-037 adds the tab "Budgets" to this page; deleting a category also deletes its budgets (REQ-13); the project file has `format_version` 5 with the section `budgets` (REQ-17). GitHub issue 82, owner request. Back to `draft` until re-approved.
 - 0.48 (22/11/2026): The year and month dropdowns of the donut charts become read-only fields with the date picker of CSD-036, where only the years and months with spending can be chosen and the others are grey (REQ-35, AC-35.3, AC-35.4, AC-35.9, AC-35.12; CSD-036 REQ-12). Owner request. Back to `draft` until re-approved.
 - 0.47 (22/11/2026): Two donut charts of the spending per category, yearly and monthly, each with a dropdown, in a panel above the Categories panel (new REQ-35, AC-35.1 to AC-35.12; NG-2; commands `transaction_spending_periods` and `transaction_spending_shares` in section 5). GitHub issue 78 and the grill-me interview. Owner answers: debits only; category-list order with Uncategorized last; percentages in the tooltip and the total in the centre; no "Other" group; Discrete mode hides the amounts but not the percentages; the month label is "November 2026" and CSD-035 gets a line for the second panel. Back to `draft` until re-approved.

@@ -7,9 +7,10 @@ use rust_decimal::Decimal;
 use serde::Serialize;
 
 use crate::domain::charts::{percent_label, stack_from_zero, ChartYear, Marker, Piece};
+use crate::domain::common::ColourSlot;
 use crate::domain::money::percent_of;
 
-use super::{Income, IncomeYearlyTotal};
+use super::{Income, IncomeYearlyTotal, Job};
 use crate::domain::common::{series_years, YearMonth};
 
 /// One year of the insights chart: sums over all jobs, whether the year is
@@ -39,6 +40,37 @@ pub struct IncomeInsightsYear {
     pub pieces: Vec<Piece>,
     /// Income has no marker; always `None`.
     pub marker: Option<Marker>,
+    /// The stacked pieces of the bar in the view By job, one per job with a
+    /// total gross other than 0.00, in the order of the job series (CSD-006 REQ-21).
+    pub job_pieces: Vec<Piece>,
+    /// The total gross of each job that has an entry in the year, in the order
+    /// of the job series, for the tooltip (CSD-006 REQ-23).
+    pub job_totals: Vec<IncomeJobTotal>,
+}
+
+/// The total gross of one job in one year (CSD-006 REQ-23).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct IncomeJobTotal {
+    /// The legend key of the job series.
+    pub series: String,
+    /// Gross salary, holiday pay and bonus of the job's entries in the year.
+    pub total_gross: Money,
+}
+
+/// One job in the view By job: the legend entry (CSD-006 REQ-20).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct IncomeJobSeries {
+    /// The legend key, also the `series` of its pieces.
+    pub key: String,
+    /// The employer, with the title or the start date when that tells two jobs
+    /// of one employer apart.
+    pub name: String,
+    /// The stored colour of the job (CSD-001 REQ-33).
+    pub colour_slot: ColourSlot,
+}
+
+fn job_key(job: &Job) -> String {
+    format!("job-{}", job.id)
 }
 
 impl ChartYear for IncomeInsightsYear {
@@ -65,8 +97,32 @@ impl Income {
             .into_iter()
             .map(|total| (total.year, total))
             .collect();
+        let ordered = self.job_order();
+        let mut by_job: BTreeMap<(i32, String), Money> = BTreeMap::new();
+        for entry in self.entries() {
+            let slot = by_job
+                .entry((entry.year(), entry.job_id().to_string()))
+                .or_insert(Money::ZERO);
+            *slot = slot.saturating_add(entry.amounts().total_gross());
+        }
         let mut series: Vec<IncomeInsightsYear> = Vec::new();
         for year in series_years(totals.keys().copied(), today.year()) {
+            let job_totals: Vec<IncomeJobTotal> = ordered
+                .iter()
+                .filter_map(|job| {
+                    by_job
+                        .get(&(year, job.id.to_string()))
+                        .map(|total| IncomeJobTotal {
+                            series: job_key(job),
+                            total_gross: *total,
+                        })
+                })
+                .collect();
+            let job_pieces = stack_from_zero(
+                job_totals
+                    .iter()
+                    .map(|total| (total.series.clone(), total.total_gross)),
+            );
             let (gross_salary, holiday_pay, bonus, total_gross, entry_count) =
                 totals.get(&year).map_or_else(
                     || (Money::ZERO, Money::ZERO, Money::ZERO, Money::ZERO, 0),
@@ -104,8 +160,75 @@ impl Income {
                 growth_label: percent_label(growth_percent),
                 pieces,
                 marker: None,
+                job_pieces,
+                job_totals,
             });
         }
         series
     }
+
+    /// Jobs in the order of the job series: start date, oldest first, then
+    /// employer name ignoring case, then id (CSD-006 REQ-20).
+    fn job_order(&self) -> Vec<&Job> {
+        let mut jobs: Vec<&Job> = self.jobs.iter().collect();
+        jobs.sort_by(|a, b| {
+            a.start_date
+                .cmp(&b.start_date)
+                .then_with(|| a.employer.to_lowercase().cmp(&b.employer.to_lowercase()))
+                .then_with(|| a.id.to_string().cmp(&b.id.to_string()))
+        });
+        jobs
+    }
+
+    /// The job series of the years given: every job with an entry in one of
+    /// them, in order, each named so that no two series share a name where the
+    /// title or the start date can tell them apart (CSD-006 REQ-20).
+    #[must_use]
+    pub fn job_series(&self, years: &[IncomeInsightsYear]) -> Vec<IncomeJobSeries> {
+        let present: Vec<&Job> = self
+            .job_order()
+            .into_iter()
+            .filter(|job| {
+                let key = job_key(job);
+                years
+                    .iter()
+                    .any(|year| year.job_totals.iter().any(|total| total.series == key))
+            })
+            .collect();
+        present
+            .iter()
+            .map(|job| IncomeJobSeries {
+                key: job_key(job),
+                name: job_name(job, &present),
+                colour_slot: job.colour_slot,
+            })
+            .collect()
+    }
+}
+
+/// "Employer", "Employer (Title)" or "Employer (dd/mm/yyyy)" (CSD-006 REQ-20).
+fn job_name(job: &Job, all: &[&Job]) -> String {
+    let same_employer = |other: &&&Job| {
+        other.id != job.id && other.employer.to_lowercase() == job.employer.to_lowercase()
+    };
+    if !all.iter().any(|other| same_employer(&other)) {
+        return job.employer.clone();
+    }
+    let title_is_unique = job.title.as_ref().is_some_and(|title| {
+        !all.iter().any(|other| {
+            same_employer(&other)
+                && other
+                    .title
+                    .as_ref()
+                    .is_some_and(|t| t.to_lowercase() == title.to_lowercase())
+        })
+    });
+    if let (Some(title), true) = (&job.title, title_is_unique) {
+        return format!("{} ({title})", job.employer);
+    }
+    let date = job
+        .start_date
+        .format(time::macros::format_description!("[day]/[month]/[year]"))
+        .unwrap_or_default();
+    format!("{} ({date})", job.employer)
 }

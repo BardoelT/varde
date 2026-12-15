@@ -7,6 +7,11 @@ import { t, tn } from '../shared/i18n.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { state, changed, run, showResult } from './transactions-shared.js';
 
+/** The text of a bank (CSD-034 REQ-10); "Knab" and "ABN AMRO" are names and stay as they are. */
+const bankLabel = (bank) => (bank === 'knab' ? 'Knab' : bank === 'abn_amro' ? 'ABN AMRO' : t('Other'));
+/** The bank "Other" has no import (CSD-034 REQ-11); Rust refuses it too. */
+const NO_IMPORT = 'Importing is not available for this bank yet.';
+
 export function renderAccounts() {
   const { accounts } = state;
   $('transaction-accounts-empty').hidden = accounts.length > 0;
@@ -16,17 +21,28 @@ export function renderAccounts() {
         'li',
         { class: 'job-row' },
         h('span', { class: 'job-name' }, account.name),
+        h('span', { class: 'job-meta account-bank' }, bankLabel(account.bank)),
         h('span', { class: 'job-meta rule-count' }, tn('{count} transaction', '{count} transactions', account.transaction_count)),
         h(
           'span',
           { class: 'job-actions' },
-          iconButton('import', t('Import transactions into {name}', { name: account.name }), () => importInto(account)),
+          importButton(account),
           iconButton('edit', t('Edit {name}', { name: account.name }), () => openAccountDialog(account)),
           iconButton('delete', t('Delete {name}', { name: account.name }), () => deleteAccount(account)),
         ),
       ),
     ),
   );
+}
+
+/** The import button of a row; for an account without an import it is disabled and says why (CSD-034 REQ-11). */
+function importButton(account) {
+  const button = iconButton('import', t('Import transactions into {name}', { name: account.name }), () => importInto(account));
+  if (account.bank === 'other') {
+    button.disabled = true;
+    button.title = t(NO_IMPORT);
+  }
+  return button;
 }
 
 /** Asks Rust for a file, reads it into the account and shows how many were added (CSD-034 REQ-3). */
@@ -52,6 +68,12 @@ function openAccountDialog(account = null) {
     focus: 'name',
     fill(form) {
       form.elements.name.value = account ? account.name : '';
+      form.elements.bank.value = account ? account.bank : '';
+      // Changing the bank of an account that holds transactions does not touch them (CSD-034 REQ-10).
+      $('transaction-account-bank-warning').hidden = !(account && account.transaction_count > 0);
+      const noImport = account !== null && account.bank === 'other';
+      $('transaction-account-import').disabled = noImport;
+      $('transaction-account-import-note').hidden = !noImport;
       // The import and the deletion of the transactions belong to an account that exists.
       $('transaction-account-transactions').hidden = account === null;
       if (account) {
@@ -63,15 +85,15 @@ function openAccountDialog(account = null) {
 }
 
 function submitAccount() {
-  const name = $('transaction-account-form').elements.name.value;
+  const { name, bank } = $('transaction-account-form').elements;
   return saveDialog({
     dialog: 'transaction-account-dialog',
     error: 'transaction-account-error',
     changed,
     save: () =>
       editingAccount
-        ? invoke('rename_transaction_account', { accountId: editingAccount.id, name })
-        : invoke('add_transaction_account', { name }),
+        ? invoke('edit_transaction_account', { accountId: editingAccount.id, name: name.value, bank: bank.value || null })
+        : invoke('add_transaction_account', { name: name.value, bank: bank.value || null }),
   });
 }
 

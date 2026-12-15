@@ -80,14 +80,13 @@ fn from_slash_tags(text: &str) -> Parts {
             .iter()
             .enumerate()
             .find(|(_, (_, tag))| *tag == wanted)
-            .map(|(position, (index, tag))| {
+            .map_or_default(|(position, (index, tag))| {
                 let start = index + tag.len() + 2;
                 let end = markers
                     .get(position + 1)
                     .map_or(text.len(), |(next, _)| *next);
                 collapse(text.get(start..end).unwrap_or_default())
             })
-            .unwrap_or_default()
     };
     Parts {
         counterparty_name: value_of("NAME"),
@@ -125,14 +124,13 @@ fn from_labels(text: &str) -> Parts {
             .iter()
             .enumerate()
             .find(|(_, (_, label))| *label == wanted)
-            .map(|(position, (index, label))| {
+            .map_or_default(|(position, (index, label))| {
                 let start = index + label.len();
                 let end = markers
                     .get(position + 1)
                     .map_or(text.len(), |(next, _)| *next);
                 collapse(text.get(start..end).unwrap_or_default())
             })
-            .unwrap_or_default()
     };
     Parts {
         counterparty_name: value_of("Naam:"),
@@ -163,8 +161,7 @@ fn card_name(text: &str) -> String {
     words
         .iter()
         .position(|word| is_stamp(word))
-        .map(|at| words.get(at + 1..).unwrap_or_default().join(" "))
-        .unwrap_or_default()
+        .map_or_default(|at| words.get(at + 1..).unwrap_or_default().join(" "))
 }
 
 /// Everything else: the bank's own lines such as the costs of the account, and

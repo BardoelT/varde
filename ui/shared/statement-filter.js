@@ -53,11 +53,15 @@ export function resetAllFilters() {
  * `choices` adds more columns with a choice of their own, like the entity column: `[{ host, key, title, choices }]`, where
  * `key` is the payload field for the chosen ids and `choices()` gives the `{ id, label }` choices (the Account column of
  * the Transactions list, CSD-034 REQ-6).
+ * `texts` adds text columns that are filtered in the frontend by a plain "contains" (the Rules table, CSD-032 REQ-36):
+ * `[{ host, key, title, label }]`, where `key` is the payload field, `title` the English column title and `label` the English
+ * label of the panel field. With `periodHost` and `entityHost` both `null` the filter has no period and no entity column;
+ * the page then reads `payload()` itself and hides the rows (no Rust list command is involved).
  * `onChange()` reloads the table. It is called at once for a click and, for typed text, after a short pause in
  * the typing (`TYPING_DELAY_MS`); a change that leaves what Rust is asked the same, such as half a date, calls
  * nothing (REQ-2).
  */
-export function createStatementFilter({ periodHost, entityHost, amountHost = null, textHosts = null, choices = [], entityTitle, entities, onChange, period = 'month' }) {
+export function createStatementFilter({ periodHost, entityHost, amountHost = null, textHosts = null, texts = [], choices = [], entityTitle, entities, onChange, period = 'month' }) {
   const days = period === 'day';
   /** The value Rust gets for a typed bound, or null while the text is not a valid month (or day). */
   const bound = (text) => (days ? isoDay(text) : MONTH.test(text) ? text : null);
@@ -160,7 +164,7 @@ export function createStatementFilter({ periodHost, entityHost, amountHost = nul
   }
 
   /** The text filter of a text column: `key` is its field in the payload, `title` the English column title. */
-  function textPart(key, host, title) {
+  function textPart(key, host, title, label = null) {
     let text = '';
     const name = () => t(title).toLocaleLowerCase();
     const trimmed = () => text.trim();
@@ -174,15 +178,16 @@ export function createStatementFilter({ periodHost, entityHost, amountHost = nul
       panel: () =>
         panelOf(
           t('Filter by {entity}', { entity: name() }),
-          typedField(t('{entity} (* is any text)', { entity: t(title) }), { maxlength: '100' }, text, (value) => { text = value; }),
+          typedField(label === null ? t('{entity} (* is any text)', { entity: t(title) }) : t(label), { maxlength: '100' }, text, (value) => { text = value; }),
         ),
     };
   }
 
   const parts = [
-    periodPart(),
-    choicePart({ host: entityHost, key: 'ids', title: entityTitle, choices: entities }),
+    ...(periodHost === null ? [] : [periodPart()]),
+    ...(entityHost === null ? [] : [choicePart({ host: entityHost, key: 'ids', title: entityTitle, choices: entities })]),
     ...choices.map(choicePart),
+    ...texts.map(({ key, host, title, label }) => textPart(key, host, title, label)),
     ...(amountHost === null ? [] : [amountPart()]),
     ...(textHosts === null ? [] : [textPart('counterparty', textHosts.counterparty, 'Counterparty'), textPart('description', textHosts.description, 'Description')]),
   ];
@@ -334,7 +339,7 @@ export function createStatementFilter({ periodHost, entityHost, amountHost = nul
       asked = JSON.stringify(null);
       for (const part of parts) part.clear();
       for (const each of columns) each.closePanel();
-      if ($(periodHost)?.querySelector('.filter-controls')) for (const each of columns) each.render();
+      if ($(parts[0].host)?.querySelector('.filter-controls')) for (const each of columns) each.render();
     },
 
     /**

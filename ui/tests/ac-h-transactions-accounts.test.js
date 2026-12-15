@@ -56,13 +56,14 @@ test('test_csd034_ac_2_1_adding_sends_the_name_and_a_rejection_shows_in_the_dial
   const app = await accountsPage({
     add_transaction_account: ({ name }) => {
       if (name === 'example bank') throw { code: 'TRANSACTION_ACCOUNT_NAME_TAKEN', message: 'An account with this name already exists.' };
-      return { id: 'acc-new', name };
+      return { id: 'acc-new', name, bank: 'knab' };
     },
   });
   await app.click(app.$('transaction-account-add'));
   const form = app.$('transaction-account-form');
   assert.equal(app.isShown(app.$('transaction-account-transactions')), false, 'a new account has nothing to import or delete yet');
   form.elements.name.value = 'example bank';
+  form.elements.bank.value = 'knab';
   form.requestSubmit();
   await app.settle();
   assert.match(app.textOf('transaction-account-error'), /already exists/);
@@ -70,7 +71,7 @@ test('test_csd034_ac_2_1_adding_sends_the_name_and_a_rejection_shows_in_the_dial
   form.elements.name.value = 'Example New';
   form.requestSubmit();
   await app.settle();
-  assert.deepEqual(app.callsOf('add_transaction_account').at(-1).args, { name: 'Example New' });
+  assert.deepEqual(app.callsOf('add_transaction_account').at(-1).args, { name: 'Example New', bank: 'knab' });
   assert.equal(app.$('transaction-account-dialog').open, false);
   app.close();
   const reads = readsWith({ rows: [], count: 0 });
@@ -90,14 +91,14 @@ test('test_csd034_ac_2_1_adding_sends_the_name_and_a_rejection_shows_in_the_dial
 });
 
 test('test_csd034_ac_2_1_editing_renames_the_account', async () => {
-  const app = await accountsPage({ rename_transaction_account: ({ name }) => ({ id: BANK, name }) });
+  const app = await accountsPage({ edit_transaction_account: ({ name, bank }) => ({ id: BANK, name, bank }) });
   await app.click(button(accountRows(app)[0], 'Edit'));
   const form = app.$('transaction-account-form');
   assert.equal(form.elements.name.value, 'Example Bank');
   form.elements.name.value = 'Example Current';
   form.requestSubmit();
   await app.settle();
-  assert.deepEqual(app.callsOf('rename_transaction_account').at(-1).args, { accountId: BANK, name: 'Example Current' });
+  assert.deepEqual(app.callsOf('edit_transaction_account').at(-1).args, { accountId: BANK, name: 'Example Current', bank: 'knab' });
   app.close();
 });
 
@@ -176,4 +177,74 @@ test('test_csd034_ac_9_1_a_change_reloads_the_accounts_with_the_overview', async
   await app.click(app.$('confirm-ok'));
   assert.ok(app.callsOf('get_transactions_overview').length > before, 'the accounts come with the overview');
   app.close();
+});
+
+test('test_csd034_ac_1_1_each_row_shows_the_bank_of_its_account', async () => {
+  const app = await accountsPage();
+  assert.deepEqual(accountRows(app).map((row) => app.text(row.querySelector('.account-bank'))), ['Knab', 'ABN AMRO']);
+  app.close();
+});
+
+test('test_csd034_ac_10_2_the_add_dialog_offers_the_three_banks_after_a_placeholder_and_sends_none_unchosen', async () => {
+  const app = await accountsPage({
+    add_transaction_account: () => {
+      throw { code: 'TRANSACTION_ACCOUNT_BANK_REQUIRED', message: 'Choose a bank for the account.' };
+    },
+  });
+  await app.click(app.$('transaction-account-add'));
+  const select = app.$('transaction-account-form').elements.bank;
+  assert.deepEqual([...select.options].map((option) => app.text(option)), ['Choose a bank', 'Knab', 'ABN AMRO', 'Other']);
+  assert.equal(select.value, '', 'the placeholder is selected');
+  app.$('transaction-account-form').elements.name.value = 'Example Bank';
+  app.$('transaction-account-form').requestSubmit();
+  await app.settle();
+  assert.deepEqual(app.callsOf('add_transaction_account').at(-1).args, { name: 'Example Bank', bank: null });
+  assert.match(app.textOf('transaction-account-error'), /Choose a bank/);
+  assert.ok(app.$('transaction-account-dialog').open, 'the dialog stays open');
+  app.close();
+});
+
+test('test_csd034_ac_10_3_editing_an_account_with_transactions_warns_about_the_bank_and_without_does_not', async () => {
+  const app = await accountsPage({}, { rows: [], count: 0, accounts: [{ id: BANK, name: 'Example Bank', bank: 'knab', transaction_count: 3 }, { id: SAVINGS, name: 'Example Savings', bank: 'abn_amro', transaction_count: 0 }] });
+  await app.click(button(accountRows(app)[0], 'Edit'));
+  assert.equal(app.$('transaction-account-form').elements.bank.value, 'knab');
+  assert.ok(app.isShown(app.$('transaction-account-bank-warning')));
+  assert.match(app.textOf('transaction-account-bank-warning'), /Duplicates are only recognised between files of the same bank/);
+  app.$('transaction-account-dialog').close();
+  await app.click(button(accountRows(app)[1], 'Edit'));
+  assert.equal(app.isShown(app.$('transaction-account-bank-warning')), false, 'no warning without transactions');
+  app.close();
+});
+
+test('test_csd034_ac_11_3_an_account_with_the_bank_other_has_its_import_buttons_disabled_with_the_reason', async () => {
+  const app = await accountsPage({}, { rows: [], count: 0, accounts: [{ id: BANK, name: 'Example Bank', bank: 'other', transaction_count: 0 }, { id: SAVINGS, name: 'Example Savings', bank: 'knab', transaction_count: 0 }] });
+  const [other, knab] = accountRows(app);
+  assert.equal(app.text(other.querySelector('.account-bank')), 'Other');
+  assert.equal(button(other, 'Import transactions into').disabled, true);
+  assert.equal(button(other, 'Import transactions into').title, 'Importing is not available for this bank yet.');
+  assert.equal(button(knab, 'Import transactions into').disabled, false);
+  await app.click(button(other, 'Edit'));
+  assert.equal(app.$('transaction-account-import').disabled, true);
+  assert.ok(app.isShown(app.$('transaction-account-import-note')));
+  assert.equal(app.textOf('transaction-account-import-note'), 'Importing is not available for this bank yet.');
+  app.close();
+});
+
+test('test_csd034_ac_8_2_the_bank_texts_and_errors_are_in_dutch', async () => {
+  const reads = readsWith({ rows: [], count: 0 });
+  reads.get_preferences = { theme: 'system', language: 'nl', number_format: 'point_comma', discrete_mode: false };
+  const dutch = await transactionsPage(reads, {
+    add_transaction_account: () => {
+      throw { code: 'TRANSACTION_ACCOUNT_BANK_REQUIRED', message: 'Choose a bank for the account.' };
+    },
+  });
+  await dutch.click(dutch.$('transactions-tab-accounts'));
+  assert.deepEqual([...accountRows(dutch)].map((row) => dutch.text(row.querySelector('.account-bank'))), ['Knab', 'ABN AMRO']);
+  await dutch.click(dutch.$('transaction-account-add'));
+  const options = [...dutch.$('transaction-account-form').elements.bank.options].map((option) => dutch.text(option));
+  assert.deepEqual(options, ['Kies een bank', 'Knab', 'ABN AMRO', 'Overig']);
+  dutch.$('transaction-account-form').requestSubmit();
+  await dutch.settle();
+  assert.equal(dutch.textOf('transaction-account-error'), 'Kies een bank voor de rekening.');
+  dutch.close();
 });

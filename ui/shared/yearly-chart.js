@@ -106,7 +106,11 @@ export function levelMarker(marker, { centre, barWidth, yOf }) {
  *   y position of the top of the bar
  * - `fitTooltip(element, maxHeight)` (optional): shortens a tooltip that is taller than the chart
  * - `labelLines(row)`: the lines under the axis, `[{ text, className }]`
+ * - `piecesOf(row)` (optional): which received pieces to draw, `row.pieces` unless the page has more than one view
  * - `onLoaded(data)` (optional): runs with the whole response before drawing, for a legend built from it
+ *
+ * It returns `reload` (ask Rust and draw), `redraw` (draw the last answer again, for a page that
+ * changes its view without asking Rust), `reloadIfOpen` and `init`.
  */
 export function createYearlyChart(strategy) {
   const part = (suffix) => document.getElementById(suffix ? `${strategy.id}-${suffix}` : strategy.id);
@@ -167,7 +171,7 @@ export function createYearlyChart(strategy) {
       group.append(hit);
 
       // Pieces are drawn where Rust says; the box over the bar spans their pixel positions.
-      const yearPieces = row.pieces;
+      const yearPieces = strategy.piecesOf ? strategy.piecesOf(row) : row.pieces;
       for (const piece of yearPieces) {
         const { cssClass, label } = strategy.pieceStyle(row, piece);
         group.append(
@@ -257,5 +261,10 @@ export function createYearlyChart(strategy) {
     }
   }
 
-  return { reload, reloadIfOpen, init };
+  /** Draws the last answer again, for instance in another view, without asking Rust. */
+  function redraw() {
+    if (drawnData) draw(drawnData);
+  }
+
+  return { reload, redraw, reloadIfOpen, init };
 }
