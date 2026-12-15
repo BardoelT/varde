@@ -42,7 +42,12 @@ export function makeSortable(list, { handle, onMove, onCancel = () => {}, enable
     let to = from;
     dragged.classList.add('dragging');
     list.classList.add('sorting');
-    grip.setPointerCapture?.(event.pointerId);
+    // Capture is a nicety: it throws when the pointer is no longer active, and the drag must still start.
+    try {
+      grip.setPointerCapture?.(event.pointerId);
+    } catch {
+      // No active pointer to capture; the document listeners below carry the drag anyway.
+    }
 
     const finish = (apply) => {
       document.removeEventListener('pointermove', move);
