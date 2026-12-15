@@ -76,12 +76,20 @@ jobs:
           missing=$(gh api "repos/$GH_REPO/compare/maintenance...main" --jq .ahead_by)
           echo "main has $missing commit(s) that maintenance lacks."
           if (( missing == 0 )); then exit 0; fi
-          # A plain merge: a fast-forward when maintenance holds nothing of its own, else a merge commit.
-          # No force, no rebase; a conflict, or a change to a workflow file the token may not write, fails here.
-          if gh api --method POST "repos/$GH_REPO/merges" \
+          # A fast-forward when maintenance holds nothing of its own (the merges API would add an empty
+          # merge commit there), else a plain merge commit. No force, no rebase; a conflict, or a change
+          # to a workflow file the token may not write, fails here.
+          own=$(gh api "repos/$GH_REPO/compare/main...maintenance" --jq .ahead_by)
+          if (( own == 0 )); then
+            sha=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+            if gh api --method PATCH "repos/$GH_REPO/git/refs/heads/maintenance" -f sha="$sha" -F force=false > /dev/null; then
+              echo "maintenance is fast-forwarded to main."
+              exit 0
+            fi
+          elif gh api --method POST "repos/$GH_REPO/merges" \
               -f base=maintenance -f head=main -f commit_message="Merge main into maintenance" > /dev/null; then
             echo "main is merged into maintenance."
             exit 0
           fi
-          echo "::error::main could not be merged into maintenance; merge it by hand (git checkout maintenance && git merge main)."
+          echo "::error::main could not be brought into maintenance; merge it by hand (git checkout maintenance && git merge main)."
           exit 1
