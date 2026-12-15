@@ -3,8 +3,8 @@ id: CSD-021
 title: CI and release pipeline
 status: approved
 owner: Thijs Bardoel
-version: 0.13
-last_updated: 02/12/2026
+version: 0.14
+last_updated: 15/12/2026
 related: [CSD-000, CSD-023, CSD-038]
 ---
 
@@ -21,7 +21,7 @@ The pipeline and the toolchain it uses also go out of date: the release run of 2
 - A universal macOS `.dmg` (Apple Silicon and Intel) attached to a draft GitHub Release.
 - The update files that the in-app update (CSD-023) needs: a signed universal `.app.tar.gz` with its `.sig`, and a `latest.json`, attached to the same draft release.
 - The bundle settings in `tauri.conf.json` that the `.dmg` and the update files need.
-- A weekly dependency check that can also be started by hand: Dependabot pull requests for the actions, the Cargo dependencies and the npm dependencies, and a toolchain check that reports when the pinned Rust or Node version is behind (REQ-14 to REQ-22).
+- A weekly dependency check that can also be started by hand: Dependabot pull requests for the actions, the Cargo dependencies and the npm dependencies, and a toolchain check that reports when the pinned Rust or Node version is behind (REQ-14 to REQ-23).
 
 ### 2.2 Non-goals
 - NG-1: Publishing a release automatically. The owner publishes the draft.
@@ -41,7 +41,7 @@ The pipeline and the toolchain it uses also go out of date: the release run of 2
 | **App version** | The `version` in `src-tauri/Cargo.toml` and in `src-tauri/tauri.conf.json`. |
 | **Update files** | `Varde_<version>_universal.app.tar.gz`, its signature `Varde_<version>_universal.app.tar.gz.sig` and `latest.json`. |
 | **Dependency check** | The weekly run of Dependabot (`.github/dependabot.yml`) over three ecosystems: `github-actions`, `cargo` and `npm`. |
-| **Maintenance flow** | The workflow `.github/workflows/maintenance-flow.yml`: it merges Dependabot pull requests into `maintenance` and keeps one pull request from `maintenance` into `main` open. |
+| **Maintenance flow** | The workflow `.github/workflows/maintenance-flow.yml`: it merges Dependabot pull requests into `maintenance`, keeps one pull request from `maintenance` into `main` open, and merges `main` into `maintenance` whenever `main` moves. |
 | **Toolchain check** | The workflow `.github/workflows/toolchain-check.yml`, which compares the pinned Rust version (`rust-toolchain.toml`) and the pinned Node version (`release.yml`) with the latest stable Rust release and the latest Node LTS release. |
 | **Updater key** | The minisign key pair that signs the update archive. The public key is in `tauri.conf.json` (CSD-023 CON-3), the private key and its password are the Actions secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. It is separate from Apple signing. |
 
@@ -73,6 +73,7 @@ flowchart TD
     D --> P[One grouped pull request per ecosystem<br/>against maintenance]
     P --> M[Maintenance flow merges each pull request<br/>into maintenance]
     M --> Q[One pull request maintenance into main]
+    R[Push to main] --> S[Maintenance flow merges main into maintenance]
     Q --> O[Owner runs the checks locally and merges]
     W --> T[Toolchain check: Rust and Node pins]
     T --> B{Pin behind the latest stable?}
@@ -467,10 +468,35 @@ Scenario: Nothing to release
   Then no pull request is opened
 ```
 
+**REQ-23: Maintenance follows main** *(event-driven)*
+When a commit is pushed to `main`, and `main` holds commits that `maintenance` lacks, the maintenance flow shall merge `main` into `maintenance` with a plain merge (a fast-forward when `maintenance` holds nothing of its own), so every dependency update is built and tested on the latest release. The flow shall not force-push, rebase or write to `main`. If the merge cannot be made, for example because of a conflict or a change to a file under `.github/workflows/` that the workflow token may not write, then the run shall fail with a message, leave `maintenance` as it was, and the owner merges `main` into `maintenance` by hand.
+
+```gherkin
+@AC-23.1
+Scenario: A release lands on main
+  Given "main" holds commits that "maintenance" lacks
+  When a commit is pushed to "main"
+  Then "main" is merged into "maintenance"
+  And "main" is unchanged
+
+@AC-23.2
+Scenario: Already level
+  Given "maintenance" holds every commit of "main"
+  When a commit is pushed to "main"
+  Then "maintenance" is not changed
+
+@AC-23.3
+Scenario: The merge cannot be made
+  Given "main" and "maintenance" conflict
+  When a commit is pushed to "main"
+  Then the run fails with a message that names the hand merge
+  And "maintenance" is as it was
+```
+
 ## 5. Interfaces and contracts
 - `.github/workflows/release.yml`: the release workflow. It runs on tags matching `v[0-9]+.[0-9]+.[0-9]+` and holds the check jobs and the release job. There is no workflow for pull requests or pushes.
 - `.github/dependabot.yml`: one weekly entry (Monday) each for `github-actions`, `cargo` (`/`, where `Cargo.lock` lives) and `npm` (`/`). Each entry has one group for all its updates and `target-branch: maintenance`. Dependabot is a GitHub service, not a workflow, so it is not run on a runner.
-- `.github/workflows/maintenance-flow.yml`: runs on `pull_request_target` against `maintenance` (it only acts for the author `dependabot[bot]`) and on `push` to `maintenance`. It merges the Dependabot pull request with `gh pr merge --merge --delete-branch` and then opens the one `maintenance` into `main` pull request if `maintenance` is ahead and none is open. Permissions: `contents: write` and `pull-requests: write`. Opening the pull request needs the repository setting Actions > General > "Allow GitHub Actions to create and approve pull requests" turned on.
+- `.github/workflows/maintenance-flow.yml`: runs on `pull_request_target` against `maintenance` (it only acts for the author `dependabot[bot]`) and on `push` to `maintenance` and to `main`. On a Dependabot pull request it merges it with `gh pr merge --merge --delete-branch`; on a push to `maintenance` it opens the one `maintenance` into `main` pull request if `maintenance` is ahead and none is open; on a push to `main` it merges `main` into `maintenance` through the merges API (`POST /repos/{owner}/{repo}/merges`). Permissions: `contents: write` and `pull-requests: write`. Opening the pull request needs the repository setting Actions > General > "Allow GitHub Actions to create and approve pull requests" turned on.
 - `.github/workflows/toolchain-check.yml`: runs on a weekly `schedule` and on `workflow_dispatch`. It reads the latest stable Rust and Node LTS versions from their public release feeds, with no secret, and opens, updates or closes one issue labelled `toolchain`.
 - `package.json` and `package-lock.json` at the repository root: they hold the dev-only dependencies of the DOM tests and the `npm test` script. The workflow installs them from the lock file (`npm ci`) in the check job.
 - `rust-toolchain.toml` at the repository root: the exact Rust version (with rustfmt, clippy and both macOS targets) used locally and in the release run. The workflow installs the same version explicitly, because the install action cannot read the file.
@@ -505,6 +531,7 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 
 | AC-14.1, AC-14.2, AC-14.3, AC-15.1, AC-17.1 | Merge the config, start "Check for updates" for each ecosystem on GitHub and read the pull requests, their target branch and the `uses:` lines. Wait one Monday for the scheduled run. |
 | AC-16.1, AC-21.1, AC-21.2, AC-21.3, AC-22.1, AC-22.2, AC-22.3 | After the first Dependabot run: read the maintenance flow runs, the merged pull requests on `maintenance` and the one pull request into `main`; merge a second update and check no second pull request opens; leave a workflow-file update open and check the notice. |
+| AC-23.1, AC-23.2, AC-23.3 | After the next push to `main`: read the maintenance flow run and check that `maintenance` holds every commit of `main`; push again with nothing new and check no change; the conflict case is read from the workflow file, not run. |
 | AC-18.1 | Run the release workflow after the action bumps and search its log for "Node.js 20". |
 | AC-19.1, AC-19.2, AC-19.3, AC-19.4 | Start the toolchain check by hand with a deliberately old pin on a scratch branch, with the issue open, and with current pins. Read the issue each time. |
 | AC-20.1 | Read the workflow file. |
@@ -516,6 +543,7 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 - OQ-4: (resolved 02/12/2026) The toolchain check compares the Node pin with the latest LTS release, not the latest Current, so an odd-numbered release never triggers an issue.
 
 ## 9. Changelog
+- 0.14 (15/12/2026): `maintenance` follows `main`: the maintenance flow merges `main` into `maintenance` on every push to `main` (new REQ-23, AC-23.1 to AC-23.3, definition, flow, section 5, section 7). A `maintenance` branch that lagged behind a release built dependency updates, and a project file saved by the newer release could not be opened with it. The flow runs with the token it already has, so a merge that conflicts or changes a workflow file fails visibly and stays for the owner. Requested by the owner, who approved the change.
 - 0.13 (02/12/2026): The maintenance flow deletes a Dependabot pull request's branch when it merges it (REQ-21, AC-21.1, section 5). The repository setting "Automatically delete head branches" stays off, because it would also delete `development` and `maintenance`. Pull requests the owner merges by hand are not cleaned up. Requested by the owner, who approved the change.
 - 0.12 (02/12/2026): Dependabot pull requests are merged into `maintenance` by a workflow, and one pull request from `maintenance` into `main` is kept open for the owner (new REQ-21, REQ-22; REQ-16 narrowed to `main`; NG-8 narrowed; definition, flow, section 5, CON-2, CON-6, section 7). Dependabot itself can only open pull requests, so the merge step is a workflow. Pull requests that change workflow files stay for the owner, because the workflow token may not write them. Requested by the owner, who approved the change.
 - 0.11 (02/12/2026): The dependency pull requests target a `maintenance` branch instead of `development` (REQ-14, AC-14.1, flow, section 5), so update batches stay apart from feature work. The owner merges them into `maintenance` and `maintenance` reaches `main` through a pull request, like `development`. Requested by the owner, who approved the change.
