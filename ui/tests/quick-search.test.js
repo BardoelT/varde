@@ -485,3 +485,46 @@ test('test_csd039_ac_21_2_the_number_of_results_is_announced', async () => {
   assert.equal(app.$('quick-search-live').getAttribute('aria-live'), 'polite');
   app.close();
 });
+
+// ---------------------------------------------------------------- the search field in the corner (REQ-22)
+
+test('test_csd039_ac_22_1_the_field_in_the_corner_opens_the_palette', async () => {
+  const app = await openApp();
+  await app.click(app.item('debts'));
+  const launcher = app.$('search-launcher');
+  assert.equal(launcher.tagName, 'BUTTON');
+  assert.equal(app.text(launcher.querySelector('.search-launcher-text')), 'Search');
+  assert.equal(app.text(launcher.querySelector('.search-launcher-keys')), '⌘K');
+  assert.equal(launcher.closest('.content') !== null, true, 'it is in the content area, next to the page headers');
+  await app.click(launcher);
+  assert.equal(dialog(app).open, true);
+  assert.equal(field(app).value, '');
+  assert.equal(app.document.activeElement, field(app));
+  app.close();
+});
+
+test('test_csd039_ac_22_2_the_field_stays_in_view_and_is_a_button', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { fileURLToPath } = await import('node:url');
+  const css = readFileSync(fileURLToPath(new URL('../styles/components.css', import.meta.url)), 'utf8');
+  assert.match(css, /\.search-launcher\s*\{[^}]*position: sticky;[^}]*top: 0;/, 'it follows the scroll with the header');
+  assert.match(css, /\.search-launcher-button\s*\{[^}]*right: 0;/, 'at the top right');
+  const app = await openApp();
+  assert.equal(app.$('search-launcher').getAttribute('type'), 'button', 'a native button: Enter and Space press it');
+  assert.equal(app.$('search-launcher').getAttribute('aria-haspopup'), 'dialog');
+  app.close();
+});
+
+test('test_csd039_ac_22_3_windows_names_ctrl_k', async () => {
+  const app = await openApp({ platform: 'windows' });
+  assert.equal(app.text(app.$('search-launcher').querySelector('.search-launcher-keys')), 'Ctrl+K');
+  app.close();
+});
+
+test('test_csd039_ac_22_1_the_field_is_in_dutch', async () => {
+  const reads = exampleReads();
+  reads.get_preferences = { ...reads.get_preferences, language: 'nl' };
+  const app = await openApp({ reads });
+  assert.equal(app.text(app.$('search-launcher').querySelector('.search-launcher-text')), 'Zoeken');
+  app.close();
+});

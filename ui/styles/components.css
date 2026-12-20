@@ -491,3 +491,17 @@ button.dp-title:hover { background: var(--bg); }
 .reveal-highlight { outline: 2px solid var(--accent); outline-offset: -2px; animation: reveal-pulse 2s ease-out; }
 @keyframes reveal-pulse { from { background-color: color-mix(in srgb, var(--accent) 28%, transparent); } to { background-color: transparent; } }
 @media (prefers-reduced-motion: reduce) { .reveal-highlight { animation: none; } }
+
+/* The search field in the page header (CSD-039 REQ-22). The wrapper is sticky and has no height, so the button floats at
+   the top right of the content, level with the page title, and follows it while the header compresses. */
+.search-launcher { position: sticky; top: 0; z-index: 6; height: 0; }
+.search-launcher-button {
+  position: absolute; right: 0; top: calc(var(--header-above) - 6px); display: flex; align-items: center; gap: 8px;
+  width: 220px; height: 30px; padding: 0 8px 0 10px; font: inherit; font-size: 13px; color: var(--muted);
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; cursor: text; text-align: left;
+}
+.search-launcher-button:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.search-launcher-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.search-launcher-button svg { width: 14px; height: 14px; flex: none; }
+.search-launcher-text { flex: 1; }
+.search-launcher-keys { font: inherit; font-size: 11.5px; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; }

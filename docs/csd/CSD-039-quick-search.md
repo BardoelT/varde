@@ -3,7 +3,7 @@ id: CSD-039
 title: Quick search and jump (⌘K)
 status: draft
 owner: Thijs Bardoel
-version: 0.2
+version: 0.3
 last_updated: 20/12/2026
 related: [CSD-000, CSD-022, CSD-024, CSD-028, CSD-030, CSD-032, CSD-034, CSD-035, CSD-038]
 ---
@@ -502,6 +502,29 @@ Scenario: Count announced
   Then a polite live region says the number of results
 ```
 
+**REQ-22: A search field in the corner** *(ubiquitous)*
+The app shall show a search field at the top right of every page, in the page header, that opens the palette when it is clicked or reached with the keyboard, and shall name the shortcut in it, so that a person who does not know ⌘K (Ctrl+K on Windows) can find the search.
+
+```gherkin
+@AC-22.1
+Scenario: The field opens the palette
+  Given any page is shown
+  Then a search field with the text "Search" and the shortcut "⌘K" is at the top right of the page header
+  When the user clicks it
+  Then the palette opens with an empty search field that has the focus
+
+@AC-22.2
+Scenario: The field stays in view and is reachable
+  Given the page is scrolled and the header is compressed
+  Then the search field is still shown, at the top right
+  And it is a button that can be focused and pressed with Enter or Space
+
+@AC-22.3
+Scenario: The shortcut is the one of the platform
+  Given the app runs on Windows
+  Then the field names Ctrl+K and not ⌘K
+```
+
 ## 5. Interfaces and contracts
 Command: `search(query: String, limit: u32, kind: Option<Kind>)` returns a list of `{ kind, id, name, detail, status }`, in the order and the counts of REQ-7. It also returns, for each kind, the total number of matches (`more` is computed from it), so the frontend only draws. Without `kind` it answers for all kinds (REQ-7); with `kind` it answers for that kind alone, which is how a group is expanded (REQ-10). The matching, ordering and capping are in `domain/` and have no Tauri or IO code; the command only bounds the input (REQ-19) and maps errors. A result carries no amount.
 
@@ -525,7 +548,7 @@ Tests are named `test_csd039_ac_<n>_<m>_<description>` (CSD-000 REQ-6).
 |---|---|
 | Matching, ordering, caps, counts, finished records, input bounds, no amounts (AC-4.2, AC-5.1, AC-6.1 to AC-6.5, AC-7.1 to AC-7.4, AC-8.1, AC-8.2, AC-9.1, AC-13.1, AC-19.1) | `cargo test test_csd039_`; unit tests in `domain/`, with `proptest` for "every result matches every word" |
 | The results as a whole | `cargo test golden`: a new golden file for `search` over the example project |
-| Display and keyboard (AC-1.1, AC-1.3, AC-2.1, AC-2.2, AC-3.1, AC-10.1 to AC-10.4, AC-12.1, AC-12.2, AC-13.2, AC-14.1, AC-14.2, AC-15.1, AC-17.1, AC-18.1, AC-20.1, AC-21.1, AC-21.2) | `npm test`: `quick-search.test.js` with a fake Tauri bridge fed with the golden file |
+| Display and keyboard (AC-22.1 to AC-22.3, AC-1.1, AC-1.3, AC-2.1, AC-2.2, AC-3.1, AC-10.1 to AC-10.4, AC-12.1, AC-12.2, AC-13.2, AC-14.1, AC-14.2, AC-15.1, AC-17.1, AC-18.1, AC-20.1, AC-21.1, AC-21.2) | `npm test`: `quick-search.test.js` with a fake Tauri bridge fed with the golden file |
 | Reveal (AC-4.1, AC-11.1 to AC-11.5, AC-16.1) | `npm test`: `quick-search-reveal.test.js`, one test per kind in REQ-4, each checking that the target row is in the page, visible and highlighted |
 | Needs the real menu and keys | Manual checklist: AC-1.2 (menu item and ⌘K), AC-1.4 (Ctrl+K on a Windows PC) |
 
@@ -536,5 +559,6 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-2: (resolved 20/12/2026) No account can be closed today, so only "Sold" and "Settled" exist (REQ-8).
 
 ## 9. Changelog
+- 0.3 (20/12/2026): REQ-22, a search field at the top right of the page header that opens the palette, so the search can be found without knowing ⌘K.
 - 0.2 (20/12/2026): built. REQ-4 follows the fields the app really has (an account has only a name, a job has an employer and a title, a transaction account has a bank; no provider, address or lender), REQ-8 has no "Closed" label, CON-3 says the frontend matches the page names, OQ-1 and OQ-2 resolved, and the Budgets row is explained under REQ-4. `search` takes an optional `kind` (section 5).
 - 0.1 (20/12/2026): initial draft, from GitHub issue 67 and the interview. Extends CSD-024 (View menu item, NG-4) and CSD-038 (Windows shortcut), which are amended to refer to it.

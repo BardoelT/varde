@@ -1,5 +1,7 @@
 // Dutch texts of the quick search (CSD-039 REQ-14).
 export default {
+  'Search': 'Zoeken',
+  '⌘K': '⌘K',
   'Quick search': 'Snel zoeken',
   'Search pages and records': 'Zoek pagina’s en gegevens',
   'Results': 'Resultaten',

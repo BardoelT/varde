@@ -4,6 +4,7 @@
 import { invoke, errorText } from '../shared/ipc.js';
 import { $, h } from '../shared/dom.js';
 import { currentLanguage, t, tn } from '../shared/i18n.js';
+import { platformShortcuts } from '../shared/platform.js';
 import { openPage, reveal } from '../shared/reveal.js';
 
 /** Results in all, and per group before it is expanded (CSD-039 REQ-7). */
@@ -261,6 +262,12 @@ export function toggleQuickSearch() {
 }
 
 export function initQuickSearch() {
+  // The search field in the page header (REQ-22) opens the palette like the shortcut, and names the shortcut of the platform.
+  const launcher = document.getElementById('search-launcher');
+  if (launcher) {
+    launcher.addEventListener('click', toggleQuickSearch);
+    launcher.querySelector('.search-launcher-keys').textContent = platformShortcuts('⌘K');
+  }
   input().addEventListener('input', () => {
     clearTimeout(typingTimer);
     pending = true;
