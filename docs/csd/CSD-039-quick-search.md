@@ -3,7 +3,7 @@ id: CSD-039
 title: Quick search and jump (⌘K)
 status: draft
 owner: Thijs Bardoel
-version: 0.1
+version: 0.2
 last_updated: 20/12/2026
 related: [CSD-000, CSD-022, CSD-024, CSD-028, CSD-030, CSD-032, CSD-034, CSD-035, CSD-038]
 ---
@@ -129,22 +129,24 @@ The palette shall find the pages and the records below, matching on the texts in
 | Kind | Found by | Secondary text | Opens |
 |---|---|---|---|
 | Page | the name in the left pane (Dashboard, Income, Expenses, Transactions, Bank accounts, Investments, Houses, Debts, Net worth, Ratios, Settings) | its group, such as "Wealth" | that page |
-| Job | name, employer | pay period (Monthly, Yearly) | Income, tab "Jobs" |
-| Paycheck, annual statement | job name, month (`YYYY-MM`) or year | job | Income, tab "Paychecks and statements" |
-| Investment account | name, provider | none | Investments, tab "Accounts" |
+| Job | employer, title | title, if any | Income, tab "Jobs" |
+| Paycheck, annual statement | employer, month (`YYYY-MM`) or year | employer | Income, tab "Paychecks and statements" |
+| Investment account | name | none | Investments, tab "Accounts" |
 | Investment statement | account name, month | account | Investments, tab "Statements" |
-| Bank account | name, bank | none | Bank accounts, tab "Accounts" |
+| Bank account | name | none | Bank accounts, tab "Accounts" |
 | Bank entry | account name, month | account | Bank accounts, tab "Entries" |
-| House | name, address | none | Houses, tab "Houses" |
-| House valuation | house name, date | house | Houses, tab "Valuations" |
-| Debt | name, lender | linked house, if any | Debts, tab "Debts" |
+| House | name | none | Houses, tab "Houses" |
+| House valuation | house name, month | house | Houses, tab "Valuations" |
+| Debt | name, name of the linked house | linked house, if any | Debts, tab "Debts" |
 | Debt statement | debt name, month | debt | Debts, tab "Statements" |
 | Expense | name, category, date | category | Expenses, tab "Expenses" |
-| Transaction account | name, bank | none | Transactions, tab "Accounts" |
+| Transaction account | name, bank (Knab, ABN AMRO) | none | Transactions, tab "Accounts" |
 | Category | name | none | Transactions, tab "Categories" |
 | Rule | the text it matches, its category | category | Transactions, tab "Rules" |
 | Transaction | counterparty, description, category, date | account | Transactions, tab "Transactions" |
-| Budget | category, month | none | Transactions, tab "Budgets" |
+| Budget | category, the months it has a budget for | none | Transactions, tab "Budgets" |
+
+The row of a budget is the category row of the month or year the Budgets tab shows; when the budget is not in it, the reveal marks the tab itself. A debt statement that is the opening row of a debt is not a result.
 
 ```gherkin
 @AC-4.1
@@ -252,7 +254,7 @@ Scenario: The count is exact
 ```
 
 **REQ-8: Finished records are found, with a label** *(ubiquitous)*
-The palette shall also find finished records, and shall show a muted status label on them: "Sold" for a sold house, "Settled" for a settled debt and "Closed" for a closed account.
+The palette shall also find finished records, and shall show a muted status label on them: "Sold" for a sold house and "Settled" for a settled debt. No other record can be finished today, so there is no other label.
 
 ```gherkin
 @AC-8.1
@@ -510,7 +512,7 @@ Menu: a "Quick Search…" item in the View menu with ⌘K (macOS) and Ctrl+K (Wi
 ## 6. Constraints
 - CON-1: The palette is a native `<dialog>`; vanilla HTML, CSS and JS, no new dependency, plugin, permission or network call. Rationale: `CLAUDE.md` (dependencies, network, Tauri security).
 - CON-2: Its styles and the highlight are in `ui/styles/`, with no `style=` attribute (CSP). Rationale: `CLAUDE.md`.
-- CON-3: Rust matches, ranks and counts; the frontend only draws what it gets (`CLAUDE.md` layout rule). `search` reads one state of the project, so a result list never mixes two states.
+- CON-3: Rust matches, ranks and counts the records; the frontend only draws what it gets (`CLAUDE.md` layout rule). The pages are not project data and their names are in the language of the app, which only the frontend knows, so the frontend matches the page names itself (the same words, case and accents rules). `search` reads one state of the project, so a result list never mixes two states.
 - CON-4: The query is untrusted input and is bounded (REQ-19); it is never logged, as it can hold names and descriptions (`CLAUDE.md`, privacy).
 - CON-5: Matching is done on the stored texts, case and accents folded with Unicode normalisation, with no new crate unless one is approved first. Rationale: ask before adding a crate (`CLAUDE.md`).
 - CON-6: Fixtures are synthetic ("Example Bank", "Example Employer", round amounts). The example project (CSD-002 REQ-21) needs no change, because it already holds a record of each kind. Rationale: `CLAUDE.md`, privacy.
@@ -530,8 +532,9 @@ Tests are named `test_csd039_ac_<n>_<m>_<description>` (CSD-000 REQ-6).
 Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm test` pass.
 
 ## 8. Open questions
-- OQ-1: What is each kind's "Found by" text for a rule? Proposed: the text the rule matches on and the name of its category (REQ-4). Owner: Thijs. Blocks: REQ-4.
-- OQ-2: Does "closed" for an account exist as a status today? Proposed: show the label only for statuses the app already has (sold house, settled debt), and add "Closed" when an account can be closed. Owner: Thijs. Blocks: REQ-8.
+- OQ-1: (resolved 20/12/2026) A rule is found by the text it matches on and the name of its category (REQ-4).
+- OQ-2: (resolved 20/12/2026) No account can be closed today, so only "Sold" and "Settled" exist (REQ-8).
 
 ## 9. Changelog
+- 0.2 (20/12/2026): built. REQ-4 follows the fields the app really has (an account has only a name, a job has an employer and a title, a transaction account has a bank; no provider, address or lender), REQ-8 has no "Closed" label, CON-3 says the frontend matches the page names, OQ-1 and OQ-2 resolved, and the Budgets row is explained under REQ-4. `search` takes an optional `kind` (section 5).
 - 0.1 (20/12/2026): initial draft, from GitHub issue 67 and the interview. Extends CSD-024 (View menu item, NG-4) and CSD-038 (Windows shortcut), which are amended to refer to it.
