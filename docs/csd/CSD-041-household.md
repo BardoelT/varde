@@ -86,19 +86,16 @@ Scenario Outline: Names that are refused
 ```
 
 **REQ-3: The page Household** *(event-driven)*
-When the user chooses "Household" in the left pane, the app shall show the page "Household" with the list of people and a table with one row per person and a row "Household", each with net worth, yearly income of the latest year with income, and debts.
+When the user chooses "Household" in the left pane, the app shall show the page "Household" with the list of people. The figures per person are those the other pages show with the person filter, so the page has no table of its own.
 
 The item "Household" sits in the group Overview, right under "Dashboard" (CSD-024 REQ-1).
 
 ```gherkin
 @AC-3.1
-Scenario: Figures per person
-  Given "Alex" and "Sam" each own 50.00% of a bank account with a latest balance of 10000.00
-  And "Alex" owns a job with a yearly total gross of 40000.00 in 2026
+Scenario: The page has no table of figures
+  Given "Alex" and "Sam" are in the household
   When the user opens "Household"
-  Then the row "Alex" shows net worth 5000.00 and income 40000.00
-  And the row "Sam" shows net worth 5000.00 and income 0.00
-  And the row "Household" shows net worth 10000.00 and income 40000.00
+  Then the page shows the list of people and no table of figures
 
 @AC-3.2
 Scenario: The item is under the Dashboard
@@ -214,7 +211,7 @@ Scenario: Expenses ignore the filter
   Given "Alex" is selected
   When the user opens "Expenses"
   Then the figures are those of the household
-  And the selector is disabled with the note "Expenses are shared by the household."
+  And the selector is disabled, and hovering it shows the tooltip "Expenses are shared by the household."
 ```
 
 **REQ-12: Rounding** *(ubiquitous)*
@@ -278,7 +275,7 @@ Scenario: Find a person
 ```
 
 ## 5. Interfaces and contracts
-- `list_people()`, `add_person(name, role)`, `update_person(id, name, role)`, `delete_person(id)`, and `get_household()` for the table of REQ-3. Person errors: `PERSON_NAME_INVALID`, `PERSON_LIMIT`, `PERSON_NOT_FOUND`, `PERSON_HAS_ITEMS`, `LAST_ADULT`.
+- `list_people()`, `add_person(name, role)`, `update_person(id, name, role)`, `delete_person(id)`, and `get_household()` for the table of REQ-3. Person errors: `PERSON_NAME_REQUIRED`, `PERSON_NAME_TOO_LONG`, `PERSON_NAME_DUPLICATE`, `PERSON_LIMIT`, `PERSON_NOT_FOUND`, `PERSON_ROLE_UNSUPPORTED`, `PERSON_HAS_ITEMS`, `LAST_ADULT`; owner errors: `SHARES_INVALID`, `JOB_OWNER_NOT_ADULT`.
 - Existing record commands take `owners` (list of person id and share) or `owner` for a job, and answer `SHARES_INVALID` when they do not add up.
 - Read commands take an optional `person` (a person id); without it they answer the household figures. The answer for a person carries the share per item.
 - Shares are decimal strings with 2 decimals in IPC and in the file.

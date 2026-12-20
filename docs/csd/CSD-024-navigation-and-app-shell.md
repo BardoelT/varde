@@ -457,7 +457,7 @@ Scenario: Follows the scroll
 ```
 
 **REQ-17: The person selector in the top bar** *(state-driven)*
-While the project has more than one person, the app shall show a selector in the top bar next to the search field with "Household" and each person, and select "Household" whenever a project is opened (CSD-041 REQ-10, REQ-11). While the page Expenses or Transactions is shown, the selector shall be disabled with the note "Expenses are shared by the household."
+While the project has more than one person, the app shall show a selector in the top bar next to the search field with "Household" and each person, and select "Household" whenever a project is opened (CSD-041 REQ-10, REQ-11). While the page Expenses or Transactions is shown, the selector shall be disabled and shall show the tooltip "Expenses are shared by the household." when the pointer is over it.
 
 ```gherkin
 @AC-17.1
