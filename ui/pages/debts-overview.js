@@ -8,6 +8,7 @@ import { createStatementFilter, renderFilteredTable } from '../shared/statement-
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { createRecordForm } from '../shared/record-form.js';
 import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty } from '../shared/list-rows.js';
+import { onReveal, revealKey } from '../shared/reveal.js';
 
 let debts = [];
 let houses = [];
@@ -34,6 +35,7 @@ function renderDebts(overview) {
     ...debts.map((debt) =>
       accountRow({
         name: debt.name,
+        reveal: revealKey('debt', debt.id),
         meta: [`${t(debt.category)} · ${t(debt.period)}${debt.house_name ? ` · ${debt.house_name}` : ''} `, debtBadge(debt)],
         amount: latestAmount(debt.latest_balance, debt.latest_period),
         edit: { label: t('Edit {name}', { name: debt.name }), onClick: () => openDebtDialog(debt) },
@@ -93,7 +95,7 @@ function renderStatements(statements, hasData) {
   renderFilteredTable({ empty: 'debt-statements-empty', nomatch: 'debt-statements-nomatch', table: 'debt-statements-table', body: 'debt-statements-rows' }, { rows: statements, hasData }, (s) =>
     s.opening ? openingRow(s) : h(
       'tr',
-      {},
+      { 'data-reveal': revealKey('debt_statement', `${s.debt_id}|${s.period}`) },
       rowHeader(s.period),
       h('td', { class: 'wrap' }, s.debt_name),
       numCell(formatAmount(s.balance)),
@@ -351,3 +353,6 @@ export function initDebtsOverview({ onChanged: callback }) {
   submitOnce($('debt-statement-form'), submitStatement);
   $('debt-statement-form').elements.debt_id.addEventListener('change', () => statementForm.apply({ resetPeriod: true }));
 }
+
+// A filter that hides the record is cleared when the quick search jumps to it (CSD-039 REQ-11).
+onReveal('debt_statement', () => statementsFilter.reset());

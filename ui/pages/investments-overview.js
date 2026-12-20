@@ -7,6 +7,7 @@ import { createStatementFilter, renderFilteredTable } from '../shared/statement-
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { createRecordForm } from '../shared/record-form.js';
 import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty } from '../shared/list-rows.js';
+import { onReveal, revealKey } from '../shared/reveal.js';
 
 let accounts = [];
 let statementRows = [];
@@ -23,6 +24,7 @@ function renderAccounts(overview) {
     ...accounts.map((account) =>
       accountRow({
         name: account.name,
+        reveal: revealKey('investment_account', account.id),
         meta: account.period,
         amount: latestAmount(account.latest_balance, account.latest_period),
         edit: { label: t('Edit {name}', { name: account.name }), onClick: () => openAccountDialog(account) },
@@ -76,7 +78,7 @@ function renderStatements(statements, hasData) {
   renderFilteredTable({ empty: 'statements-empty', nomatch: 'statements-nomatch', table: 'statements-table', body: 'statements-rows' }, { rows: statements, hasData }, (s) =>
     h(
       'tr',
-      {},
+      { 'data-reveal': revealKey('investment_statement', `${s.account_id}|${s.period}`) },
       rowHeader(s.period),
       h('td', { class: 'wrap' }, s.account_name),
       numCell(formatAmount(s.balance)),
@@ -335,3 +337,6 @@ export function initInvestmentsOverview({ onChanged: callback }) {
   form.elements.growth.addEventListener('input', () => typedIn('growth'));
   form.elements.net_deposits.addEventListener('input', recalculate);
 }
+
+// A filter that hides the record is cleared when the quick search jumps to it (CSD-039 REQ-11).
+onReveal('investment_statement', () => statementsFilter.reset());

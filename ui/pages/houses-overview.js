@@ -9,6 +9,7 @@ import { createStatementFilter, renderFilteredTable } from '../shared/statement-
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { createRecordForm } from '../shared/record-form.js';
 import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty } from '../shared/list-rows.js';
+import { onReveal, revealKey } from '../shared/reveal.js';
 
 let houses = [];
 let onChanged = async () => {};
@@ -33,6 +34,7 @@ function renderHouses(overview) {
     ...houses.map((house) =>
       accountRow({
         name: house.name,
+        reveal: revealKey('house', house.id),
         meta: holdingText(house),
         amount: latestAmount(house.latest_value, house.latest_period),
         edit: { label: t('Edit {name}', { name: house.name }), onClick: () => openHouseDialog(house) },
@@ -78,7 +80,7 @@ function renderValuations(valuations, hasData) {
   renderFilteredTable({ empty: 'house-valuations-empty', nomatch: 'house-valuations-nomatch', table: 'house-valuations-table', body: 'house-valuations-rows' }, { rows: valuations, hasData }, (s) =>
     h(
       'tr',
-      {},
+      { 'data-reveal': revealKey('house_valuation', `${s.house_id}|${s.period}`) },
       rowHeader(s.period),
       h('td', { class: 'wrap' }, s.house_name),
       numCell(formatAmount(s.value)),
@@ -286,3 +288,6 @@ export function initHousesOverview({ onChanged: callback }) {
   submitOnce($('house-valuation-form'), submitValuation);
   $('house-valuation-form').elements.house_id.addEventListener('change', () => valuationForm.apply({ resetPeriod: true }));
 }
+
+// A filter that hides the record is cleared when the quick search jumps to it (CSD-039 REQ-11).
+onReveal('house_valuation', () => valuationsFilter.reset());

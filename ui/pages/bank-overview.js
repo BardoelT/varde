@@ -7,6 +7,7 @@ import { createStatementFilter, renderFilteredTable } from '../shared/statement-
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { createRecordForm } from '../shared/record-form.js';
 import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty } from '../shared/list-rows.js';
+import { onReveal, revealKey } from '../shared/reveal.js';
 
 let accounts = [];
 let onChanged = async () => {};
@@ -21,6 +22,7 @@ function renderAccounts(overview) {
     ...accounts.map((account) =>
       accountRow({
         name: account.name,
+        reveal: revealKey('bank_account', account.id),
         meta: account.period,
         amount: latestAmount(account.latest_balance, account.latest_period),
         edit: { label: t('Edit {name}', { name: account.name }), onClick: () => openAccountDialog(account) },
@@ -60,7 +62,7 @@ function renderEntries(entries, hasData) {
   renderFilteredTable({ empty: 'bank-entries-empty', nomatch: 'bank-entries-nomatch', table: 'bank-entries-table', body: 'bank-entries-rows' }, { rows: entries, hasData }, (e) =>
     h(
       'tr',
-      {},
+      { 'data-reveal': revealKey('bank_entry', `${e.account_id}|${e.period}`) },
       rowHeader(e.period),
       h('td', { class: 'wrap' }, e.account_name),
       numCell(formatAmount(e.balance)),
@@ -215,3 +217,6 @@ export function initBankOverview({ onChanged: callback }) {
   submitOnce($('bank-entry-form'), submitEntry);
   $('bank-entry-form').elements.account_id.addEventListener('change', () => entryForm.apply({ resetPeriod: true }));
 }
+
+// A filter that hides the record is cleared when the quick search jumps to it (CSD-039 REQ-11).
+onReveal('bank_entry', () => entryFilter.reset());

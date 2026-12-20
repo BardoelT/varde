@@ -11,6 +11,7 @@ import './shared/hidden-amounts.js';
 import { initDateMasks } from './shared/date-mask.js';
 import { resetAllFilters } from './shared/statement-filter.js';
 import { initProject, refreshProjectStatus } from './pages/project.js';
+import { closeQuickSearch, initQuickSearch, toggleQuickSearch } from './pages/quick-search.js';
 import { initIncomeOverview, reloadIncomeOverview } from './pages/income-overview.js';
 import { initIncomeInsights, reloadIncomeInsightsIfOpen } from './pages/income-insights.js';
 import { initInvestmentsInsights, reloadInvestmentsInsightsIfOpen } from './pages/investments-insights.js';
@@ -158,7 +159,12 @@ async function start() {
         reloadDashboard,
       ]),
     );
-  await initProject({ onReplaced: reloadEverything, onSwitched: () => {
+  initQuickSearch();
+  await initProject({ onReplaced: () => {
+      // A project that replaces the data closes the palette and keeps no results (CSD-039 REQ-15).
+      closeQuickSearch({ restoreFocus: false });
+      return reloadEverything();
+    }, onSwitched: () => {
       resetAllFilters();
       resetTransactionsManualFilter();
       resetBudgets();
@@ -182,6 +188,8 @@ async function start() {
     }
     // Discrete Mode in the View menu, and ⌘⇧D (CSD-030 REQ-11).
     if (event.payload === 'toggle-discrete-mode') toggleDiscreteMode();
+    // Quick Search… in the View menu, and ⌘K (CSD-039 REQ-1).
+    if (event.payload === 'open-quick-search') toggleQuickSearch();
   });
 
   // Ctrl shortcuts of the menu on Windows, where the webview keeps the key from the native menu (CSD-038 REQ-8).

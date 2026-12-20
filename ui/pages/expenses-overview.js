@@ -6,6 +6,7 @@ import { t } from '../shared/i18n.js';
 import { createStatementFilter, renderFilteredTable } from '../shared/statement-filter.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { numCell, recordActions, renderTable, rowHeader } from '../shared/list-rows.js';
+import { onReveal, revealKey } from '../shared/reveal.js';
 
 let onChanged = async () => {};
 
@@ -60,7 +61,7 @@ function renderExpenses(list, hasData) {
   renderFilteredTable({ empty: 'expenses-empty', nomatch: 'expenses-nomatch', table: 'expenses-table', body: 'expenses-rows' }, { rows: list.expenses, hasData }, (expense) =>
     h(
       'tr',
-      {},
+      { 'data-reveal': revealKey('expense', expense.id) },
       rowHeader(formatDate(expense.date)),
       h('td', { class: 'wrap' }, expense.name),
       h('td', {}, categoryName(expense.category)),
@@ -164,3 +165,6 @@ export function initExpensesOverview({ onChanged: callback }) {
   submitOnce($('expense-form'), submitExpense);
   $('expense-copy').addEventListener('click', copyPrevious);
 }
+
+// A filter that hides the record is cleared when the quick search jumps to it (CSD-039 REQ-11).
+onReveal('expense', () => expensesFilter.reset());

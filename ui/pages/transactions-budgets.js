@@ -11,6 +11,7 @@ import { t } from '../shared/i18n.js';
 import { openDialog, saveDialog } from '../shared/crud.js';
 import { isNegative } from '../shared/yearly-chart.js';
 import { attachDatePicker } from '../shared/date-picker.js';
+import { revealKey } from '../shared/reveal.js';
 
 /** `month` or `year`: the view the tab shows. It opens on the Month view and does not remember the choice (CSD-037 REQ-18). */
 let mode = 'month';
@@ -71,7 +72,7 @@ function actionsCell(row) {
 function rowOf(row) {
   return h(
     'tr',
-    {},
+    { 'data-reveal': revealKey('budget', row.category) },
     h('th', { scope: 'row' }, row.name),
     budgetCell(row),
     amountCell(row.spent),
@@ -147,7 +148,7 @@ function renderYear(data) {
   $('budgets-year').hidden = !hasCategories;
   $('budgets-year-figures').replaceChildren(figure(t('Budget'), data.figures.budget), figure(t('Spent'), data.figures.spent), figure(t('Remaining'), data.figures.remaining));
   const head = h('tr', {}, h('th', { scope: 'col' }, t('Category')), monthNames().map((name) => h('th', { scope: 'col', class: 'num' }, name)), h('th', { scope: 'col', class: 'num' }, t('Total')));
-  const rows = data.rows.map((row) => h('tr', {}, h('th', { scope: 'row' }, row.name), row.months.map((cell, index) => cellOf(row, cell, index, data.year)), totalCell(row.total, 'total-cell')));
+  const rows = data.rows.map((row) => h('tr', { 'data-reveal': revealKey('budget', row.category) }, h('th', { scope: 'row' }, row.name), row.months.map((cell, index) => cellOf(row, cell, index, data.year)), totalCell(row.total, 'total-cell')));
   const totals = h('tr', { class: 'total-row' }, h('th', { scope: 'row' }, t('Total')), data.months.map((amount) => totalCell(amount)), totalCell(data.total, 'total-cell'));
   $('budgets-year-grid').replaceChildren(h('table', { class: 'data-table year-grid' }, h('thead', {}, head), h('tbody', {}, rows, totals)));
 }

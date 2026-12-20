@@ -1617,6 +1617,13 @@
     </form>
   </dialog>
 
+  <dialog id="quick-search-dialog" class="quick-search" aria-label="Quick search">
+    <input id="quick-search-input" class="quick-search-input" type="text" role="combobox" aria-expanded="true" aria-controls="quick-search-results" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search pages and records" aria-label="Search pages and records">
+    <div id="quick-search-results" class="quick-search-results" role="listbox" aria-label="Results"></div>
+    <p id="quick-search-message" class="quick-search-message" hidden></p>
+    <p id="quick-search-live" class="visually-hidden" aria-live="polite"></p>
+  </dialog>
+
   <div class="toast" id="toast" role="alert" hidden></div>
 
   <script type="module" src="navigation.js"></script>

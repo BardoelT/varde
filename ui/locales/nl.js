@@ -10,6 +10,7 @@ import undo from './nl-undo.js';
 import filters from './nl-filters.js';
 import transactions from './nl-transactions.js';
 import updates from './nl-updates.js';
+import quickSearch from './nl-quick-search.js';
 
 export default {
   ...staticTexts,
@@ -21,5 +22,6 @@ export default {
   ...filters,
   ...transactions,
   ...updates,
+  ...quickSearch,
   ...errors,
 };

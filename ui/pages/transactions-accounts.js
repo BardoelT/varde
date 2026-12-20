@@ -6,6 +6,7 @@ import { $, h, iconButton, submitOnce } from '../shared/dom.js';
 import { t, tn } from '../shared/i18n.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { state, changed, run, showResult } from './transactions-shared.js';
+import { revealKey } from '../shared/reveal.js';
 
 /** The text of a bank (CSD-034 REQ-10); "Knab" and "ABN AMRO" are names and stay as they are. */
 const bankLabel = (bank) => (bank === 'knab' ? 'Knab' : bank === 'abn_amro' ? 'ABN AMRO' : t('Other'));
@@ -19,7 +20,7 @@ export function renderAccounts() {
     ...accounts.map((account) =>
       h(
         'li',
-        { class: 'job-row' },
+        { class: 'job-row', 'data-reveal': revealKey('transaction_account', account.id) },
         h('span', { class: 'job-name' }, account.name),
         h('span', { class: 'job-meta account-bank' }, bankLabel(account.bank)),
         h('span', { class: 'job-meta rule-count' }, tn('{count} transaction', '{count} transactions', account.transaction_count)),

@@ -22,6 +22,7 @@ const WINDOWS_SHORTCUTS = {
   'shift+s': 'project-save-as',
   ',': 'open-settings',
   'shift+d': 'toggle-discrete-mode',
+  k: 'open-quick-search',
 };
 
 /** The menu item id for a Ctrl shortcut pressed on Windows, or null. Undo and redo are not here: see pages/project.js. */

@@ -6,6 +6,7 @@ import { t } from '../shared/i18n.js';
 import { createStatementFilter, renderFilteredTable } from '../shared/statement-filter.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { accountRow, numCell, recordActions, renderTable, rowHeader, toggleEmpty } from '../shared/list-rows.js';
+import { onReveal, revealKey } from '../shared/reveal.js';
 
 let jobs = [];
 let onChanged = async () => {};
@@ -35,6 +36,7 @@ function renderJobs() {
     ...jobs.map((job) =>
       accountRow({
         name: job.employer,
+        reveal: revealKey('job', job.id),
         meta: jobMeta(job),
         edit: { label: t('Edit {name}', { name: job.employer }), onClick: () => openJobDialog(job) },
         remove: { label: t('Delete {name}', { name: job.employer }), onClick: () => deleteJob(job) },
@@ -79,7 +81,7 @@ function renderEntries(entries, hasData) {
   renderFilteredTable({ empty: 'paycheck-empty', nomatch: 'paycheck-nomatch', table: 'paycheck-table', body: 'paycheck-rows' }, { rows: entries, hasData }, (e) =>
     h(
       'tr',
-      {},
+      { 'data-reveal': revealKey('paycheck', `${e.job_id}|${e.period}`) },
       rowHeader(e.period),
       h('td', { class: 'wrap' }, e.employer),
       amountCell(e.gross_salary),
@@ -304,3 +306,6 @@ export function initIncomeOverview({ onChanged: callback }) {
   submitOnce($('paycheck-form'), submitEntry);
   $('paycheck-form').elements.job_id.addEventListener('change', () => applyPayPeriod({ resetPeriod: true }));
 }
+
+// A filter that hides the record is cleared when the quick search jumps to it (CSD-039 REQ-11).
+onReveal('paycheck', () => entriesFilter.reset());
