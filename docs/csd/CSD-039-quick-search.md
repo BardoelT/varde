@@ -1,7 +1,7 @@
 ---
 id: CSD-039
 title: Quick search and jump (⌘K)
-status: draft
+status: approved
 owner: Thijs Bardoel
 version: 0.4
 last_updated: 20/12/2026

@@ -1,7 +1,7 @@
 ---
 id: CSD-024
 title: Navigation and app shell
-status: draft
+status: approved
 owner: Thijs Bardoel
 version: 0.14
 last_updated: 20/12/2026
