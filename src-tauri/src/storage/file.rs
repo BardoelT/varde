@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::Path;
@@ -7,13 +8,14 @@ use uuid::Uuid;
 
 use super::StorageError;
 use crate::domain::common::ColourSlot;
+use crate::domain::household::{Household, ItemKey, ItemKind, Owner, Person, PersonId};
 use crate::domain::transactions::{Account, Budget, Category, Rule, Transaction};
 use crate::domain::{
     BankAccounts, Debts, Expenses, Houses, Income, Investments, ProjectData, Settings, Transactions,
 };
 
 /// Version of the project file format this app writes and understands.
-pub const FORMAT_VERSION: u32 = 7;
+pub const FORMAT_VERSION: u32 = 8;
 
 /// The oldest version the app opens: it adds the sections the newer versions
 /// hold, empty, while reading (CSD-002 REQ-30).
@@ -26,12 +28,13 @@ pub const MAX_FILE_BYTES: u64 = 50 * 1024 * 1024;
 #[derive(Serialize)]
 struct FileRef<'a> {
     format_version: u32,
-    income: &'a Income,
-    investments: &'a Investments,
-    bank_accounts: &'a BankAccounts,
-    debts: &'a Debts,
+    income: serde_json::Value,
+    investments: serde_json::Value,
+    bank_accounts: serde_json::Value,
+    debts: serde_json::Value,
     expenses: &'a Expenses,
-    houses: &'a Houses,
+    houses: serde_json::Value,
+    people: &'a [Person],
     settings: &'a Settings,
     transactions: &'a [Transaction],
     transaction_accounts: &'a [Account],
@@ -64,14 +67,31 @@ struct FileOwned {
 
 /// Renders the project file: JSON with a `format_version` and decimal strings.
 pub(super) fn to_json(data: &ProjectData) -> Result<String, StorageError> {
+    let save_failed = |error| StorageError::SaveFailed(io::Error::other(error));
+    let mut income = serde_json::to_value(&data.income).map_err(save_failed)?;
+    let mut investments = serde_json::to_value(&data.investments).map_err(save_failed)?;
+    let mut bank_accounts = serde_json::to_value(&data.bank_accounts).map_err(save_failed)?;
+    let mut debts = serde_json::to_value(&data.debts).map_err(save_failed)?;
+    let mut houses = serde_json::to_value(&data.houses).map_err(save_failed)?;
+    for (area, list, kind) in OWNED_LISTS {
+        let target = match area {
+            "income" => &mut income,
+            "investments" => &mut investments,
+            "bank_accounts" => &mut bank_accounts,
+            "debts" => &mut debts,
+            _ => &mut houses,
+        };
+        write_owners(target, list, kind, &data.household);
+    }
     serde_json::to_string_pretty(&FileRef {
         format_version: FORMAT_VERSION,
-        income: &data.income,
-        investments: &data.investments,
-        bank_accounts: &data.bank_accounts,
-        debts: &data.debts,
+        income,
+        investments,
+        bank_accounts,
+        debts,
         expenses: &data.expenses,
-        houses: &data.houses,
+        houses,
+        people: data.household.people(),
         settings: &data.settings,
         transactions: data.transactions.transactions(),
         transaction_accounts: data.transactions.accounts(),
@@ -80,6 +100,83 @@ pub(super) fn to_json(data: &ProjectData) -> Result<String, StorageError> {
         budgets: data.transactions.budgets(),
     })
     .map_err(|error| StorageError::SaveFailed(io::Error::other(error)))
+}
+
+/// The lists whose items have owners: the section, the list in it and what
+/// the items are (CSD-041 REQ-13).
+const OWNED_LISTS: [(&str, &str, ItemKind); 5] = [
+    ("income", "jobs", ItemKind::Job),
+    ("investments", "accounts", ItemKind::Investment),
+    ("bank_accounts", "accounts", ItemKind::BankAccount),
+    ("debts", "debts", ItemKind::Debt),
+    ("houses", "houses", ItemKind::House),
+];
+
+/// Writes the owners into every item of a list: `owner` (a person id) on a
+/// job and `owners` (person and share) on the others.
+fn write_owners(area: &mut serde_json::Value, list: &str, kind: ItemKind, household: &Household) {
+    let Some(items) = area.get_mut(list).and_then(serde_json::Value::as_array_mut) else {
+        return;
+    };
+    for item in items {
+        let Some(id) = item.get("id").and_then(serde_json::Value::as_str) else {
+            continue;
+        };
+        let owners = household.owners_of(&ItemKey::new(kind, id));
+        let value = if kind == ItemKind::Job {
+            owners
+                .first()
+                .and_then(|owner| serde_json::to_value(owner.person).ok())
+        } else {
+            serde_json::to_value(&owners).ok()
+        };
+        if let (Some(value), Some(object)) = (value, item.as_object_mut()) {
+            let key = if kind == ItemKind::Job {
+                "owner"
+            } else {
+                "owners"
+            };
+            object.insert(key.to_owned(), value);
+        }
+    }
+}
+
+/// Takes the owners out of every item of a version 8 file and returns them by
+/// item. An item without owners makes the file invalid.
+fn read_owners(
+    object: &mut serde_json::Map<String, serde_json::Value>,
+) -> Result<BTreeMap<ItemKey, Vec<Owner>>, StorageError> {
+    let mut owners = BTreeMap::new();
+    for (area, list, kind) in OWNED_LISTS {
+        let Some(items) = object
+            .get_mut(area)
+            .and_then(|area| area.get_mut(list))
+            .and_then(serde_json::Value::as_array_mut)
+        else {
+            continue;
+        };
+        for item in items {
+            let item = item.as_object_mut().ok_or(StorageError::InvalidFile)?;
+            let id = item
+                .get("id")
+                .and_then(serde_json::Value::as_str)
+                .ok_or(StorageError::InvalidFile)?
+                .to_owned();
+            let list = if kind == ItemKind::Job {
+                let person: PersonId =
+                    serde_json::from_value(item.remove("owner").ok_or(StorageError::InvalidFile)?)
+                        .map_err(|_| StorageError::InvalidFile)?;
+                let mut share = rust_decimal::Decimal::ONE_HUNDRED;
+                share.rescale(2);
+                vec![Owner { person, share }]
+            } else {
+                serde_json::from_value(item.remove("owners").ok_or(StorageError::InvalidFile)?)
+                    .map_err(|_| StorageError::InvalidFile)?
+            };
+            owners.insert(ItemKey::new(kind, id), list);
+        }
+    }
+    Ok(owners)
 }
 
 /// Upgrades a version 4, 5 or 6 file as it opens: a version 4 file gets an empty
@@ -194,6 +291,20 @@ pub(super) fn from_json(text: &str) -> Result<ProjectData, StorageError> {
     if version < u64::from(FORMAT_VERSION) {
         upgrade_in_memory(&mut value, version)?;
     }
+    let household = if version < 8 {
+        // An older file has no household: one adult owns everything (CSD-002 REQ-39).
+        if value.get("people").is_some() {
+            return Err(StorageError::InvalidFile);
+        }
+        None
+    } else {
+        let object = value.as_object_mut().ok_or(StorageError::InvalidFile)?;
+        let people: Vec<Person> =
+            serde_json::from_value(object.remove("people").ok_or(StorageError::InvalidFile)?)
+                .map_err(|_| StorageError::InvalidFile)?;
+        let owners = read_owners(object)?;
+        Some(Household::from_parts(people, owners))
+    };
     let file: FileOwned = serde_json::from_value(value).map_err(|_| StorageError::InvalidFile)?;
     file.income
         .validate()
@@ -224,7 +335,7 @@ pub(super) fn from_json(text: &str) -> Result<ProjectData, StorageError> {
     )
     .and_then(|transactions| transactions.with_budgets(file.budgets))
     .map_err(|_| StorageError::InvalidFile)?;
-    Ok(ProjectData {
+    let mut data = ProjectData {
         income: file.income,
         investments: file.investments,
         bank_accounts: file.bank_accounts,
@@ -233,7 +344,15 @@ pub(super) fn from_json(text: &str) -> Result<ProjectData, StorageError> {
         houses: file.houses,
         settings: file.settings,
         transactions,
-    })
+        household: Household::default(),
+    };
+    if let Some(household) = household {
+        household
+            .validate(&data.item_index())
+            .map_err(|_| StorageError::InvalidFile)?;
+        data.household = household;
+    }
+    Ok(data)
 }
 
 /// Reads a project file, refusing anything that is not a regular file or is

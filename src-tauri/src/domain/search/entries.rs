@@ -6,6 +6,7 @@ use serde::Serialize;
 
 use super::{fold, Entry, Kind, SearchResult, Status};
 use crate::domain::common::wire_name;
+use crate::domain::household::Role;
 use crate::domain::income::Entry as IncomeEntry;
 use crate::domain::project_data::ProjectData;
 use crate::domain::transactions::{Bank, Category, CategoryId};
@@ -13,6 +14,7 @@ use crate::domain::transactions::{Bank, Category, CategoryId};
 /// Every record of the project as a search entry.
 pub(super) fn all(data: &ProjectData) -> Vec<Entry> {
     let mut entries = Vec::new();
+    people(data, &mut entries);
     income(data, &mut entries);
     investments(data, &mut entries);
     bank_accounts(data, &mut entries);
@@ -64,6 +66,26 @@ fn date_texts(iso: &str) -> Vec<String> {
 /// The serde text of a date type, which writes `YYYY-MM-DD`.
 fn iso_of<T: Serialize>(date: &T) -> String {
     wire_name(date)
+}
+
+/// The people of the household, found by name; the role is the secondary text
+/// (CSD-039 REQ-4, CSD-041 REQ-16).
+fn people(data: &ProjectData, entries: &mut Vec<Entry>) {
+    for person in data.household.people() {
+        let mut found = entry(
+            Kind::Person,
+            person.id.to_string(),
+            &person.name,
+            Some(match person.role {
+                Role::Adult => "Adult",
+                Role::Child => "Child",
+            }),
+            None,
+            &[&person.name],
+        );
+        found.result.detail_is_label = true;
+        entries.push(found);
+    }
 }
 
 fn income(data: &ProjectData, entries: &mut Vec<Entry>) {

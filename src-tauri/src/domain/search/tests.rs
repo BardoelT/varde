@@ -204,6 +204,23 @@ fn test_csd039_ac_4_2_every_kind_is_found_by_its_text() {
 }
 
 #[test]
+fn test_csd039_ac_4_4_a_person_is_found_by_name_with_the_role() {
+    let mut data = one_of_each();
+    data.household.add_person("Sam", "child").unwrap();
+    let answer = search(&data, "sam", 50, None);
+    let group = answer
+        .groups
+        .iter()
+        .find(|group| group.kind == Kind::Person)
+        .unwrap();
+    assert_eq!(group.results.len(), 1);
+    assert_eq!(group.results[0].name, "Sam");
+    assert_eq!(group.results[0].detail.as_deref(), Some("Child"));
+    assert!(group.results[0].detail_is_label);
+    assert_eq!(answer.groups[0].kind, Kind::Person, "people come first");
+}
+
+#[test]
 fn test_csd039_ac_6_1_all_words_must_match() {
     let data = with_transactions(&[("Example Employer", "Salary October")]);
     assert_eq!(

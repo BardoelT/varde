@@ -10,6 +10,7 @@ pub use history::{Record, StepLabel};
 use history::{Entry, History};
 
 use super::{file, RecentProjects, StorageError};
+use crate::domain::household::Household;
 use crate::domain::{
     BankAccounts, Debts, Expenses, Houses, Income, Investments, ProjectData, Settings, Transactions,
 };
@@ -175,6 +176,17 @@ impl Project {
     /// [`Project::status`] by comparison with the last saved state.
     pub fn transactions_mut(&mut self) -> &mut Transactions {
         &mut self.data.transactions
+    }
+
+    /// The people and the owner shares (CSD-041).
+    #[must_use]
+    pub fn household(&self) -> &Household {
+        &self.data.household
+    }
+
+    /// Mutable household data.
+    pub fn household_mut(&mut self) -> &mut Household {
+        &mut self.data.household
     }
 
     /// The project settings (CSD-003).
@@ -565,6 +577,8 @@ mod expenses_tests;
 #[cfg(test)]
 mod history_tests;
 #[cfg(test)]
+mod household_tests;
+#[cfg(test)]
 mod houses_tests;
 #[cfg(test)]
 mod investments_tests;
@@ -580,3 +594,31 @@ mod safety_tests;
 mod tests;
 #[cfg(test)]
 mod transactions_tests;
+
+/// Takes the household out of a project file value, as a file of version 7 or
+/// below has none (CSD-002 REQ-39). Tests use it to make an older file.
+#[cfg(test)]
+pub(crate) fn without_household(value: &mut serde_json::Value) {
+    let Some(object) = value.as_object_mut() else {
+        return;
+    };
+    object.remove("people");
+    for (area, list) in [
+        ("income", "jobs"),
+        ("investments", "accounts"),
+        ("bank_accounts", "accounts"),
+        ("debts", "debts"),
+        ("houses", "houses"),
+    ] {
+        let items = object
+            .get_mut(area)
+            .and_then(|area| area.get_mut(list))
+            .and_then(serde_json::Value::as_array_mut);
+        for item in items.into_iter().flatten() {
+            if let Some(item) = item.as_object_mut() {
+                item.remove("owner");
+                item.remove("owners");
+            }
+        }
+    }
+}

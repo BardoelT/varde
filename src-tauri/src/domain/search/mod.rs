@@ -30,6 +30,8 @@ pub const GROUP_SIZE: usize = 5;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Kind {
+    /// A person of the household.
+    Person,
     /// A job of the income area.
     Job,
     /// A paycheck or an annual statement of a job.
@@ -66,7 +68,8 @@ pub enum Kind {
 
 impl Kind {
     /// Every kind, in the order of the groups.
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 17] = [
+        Self::Person,
         Self::Job,
         Self::Paycheck,
         Self::InvestmentAccount,

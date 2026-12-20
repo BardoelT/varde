@@ -40,7 +40,7 @@ fn groceries(project: &Project) -> crate::domain::transactions::CategoryId {
 fn test_csd037_ac_12_1_a_saved_new_project_has_an_empty_budgets_section() {
     let dir = TempDir::new().unwrap();
     let (_, value) = saved_value(&mut Project::new(), &dir, "example-a.varde");
-    assert_eq!(value["format_version"], 7);
+    assert_eq!(value["format_version"], 8);
     assert_eq!(value["budgets"], serde_json::json!([]));
 }
 
@@ -121,6 +121,7 @@ fn version_4_file(dir: &TempDir, with_budgets: bool) -> std::path::PathBuf {
     let mut project = Project::new();
     let (_, mut value) = saved_value(&mut project, dir, "current.varde");
     value["format_version"] = serde_json::json!(4);
+    super::without_household(&mut value);
     if !with_budgets {
         value.as_object_mut().unwrap().remove("budgets");
     }
@@ -157,7 +158,7 @@ fn test_csd002_ac_30_2_the_first_save_writes_version_5_and_keeps_the_original() 
     assert_eq!(backup, original);
     let saved: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(saved["format_version"], 7);
+    assert_eq!(saved["format_version"], 8);
     assert_eq!(saved["budgets"], serde_json::json!([]));
 }
 
@@ -176,6 +177,7 @@ fn test_csd002_ac_30_4_a_version_3_file_is_still_refused_as_older() {
     let mut value: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
     value["format_version"] = serde_json::json!(3);
+    super::without_household(&mut value);
     fs::write(&path, value.to_string()).unwrap();
     let error = Project::new().open(&path).unwrap_err();
     assert_eq!(error.code(), "PROJECT_FILE_OLDER");

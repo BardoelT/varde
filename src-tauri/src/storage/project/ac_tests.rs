@@ -30,7 +30,7 @@ fn test_csd002_ac_16_1_a_saved_empty_project_has_every_section() {
     let value: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
     let object = value.as_object().unwrap();
-    assert_eq!(object["format_version"], 7);
+    assert_eq!(object["format_version"], 8);
     for section in [
         "income",
         "investments",
@@ -38,6 +38,7 @@ fn test_csd002_ac_16_1_a_saved_empty_project_has_every_section() {
         "debts",
         "expenses",
         "houses",
+        "people",
         "settings",
         "transactions",
         "transaction_accounts",
@@ -47,8 +48,8 @@ fn test_csd002_ac_16_1_a_saved_empty_project_has_every_section() {
     ] {
         assert!(object.contains_key(section), "section {section} is missing");
     }
-    // Only the version and the twelve sections are in the file.
-    assert_eq!(object.len(), 13);
+    // Only the version and the thirteen sections are in the file.
+    assert_eq!(object.len(), 14);
 }
 
 #[test]

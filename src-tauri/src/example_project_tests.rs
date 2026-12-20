@@ -657,7 +657,8 @@ fn test_csd002_ac_21_3_the_example_is_synthetic_and_inside_its_window() {
     strings(&file, "", &mut found);
     assert_ne!(found.len(), 0);
     for (key, text) in &found {
-        if matches!(key.as_str(), "employer" | "name") {
+        // The one person of a new project is called "Me" (CSD-041 REQ-1).
+        if matches!(key.as_str(), "employer" | "name") && text != "Me" {
             assert!(
                 text.starts_with("Example"),
                 "{key} {text:?} does not start with Example"

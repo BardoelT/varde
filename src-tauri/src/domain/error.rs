@@ -561,6 +561,36 @@ pub enum DomainError {
         "Choose whether the budget applies to this month, from this month on or to all months."
     )]
     BudgetScopeInvalid,
+    /// Reported as: "Enter a name."
+    #[error("Enter a name.")]
+    PersonNameRequired,
+    /// Reported as: "A name can be at most 60 characters."
+    #[error("A name can be at most 60 characters.")]
+    PersonNameTooLong,
+    /// Reported as: "A person with this name already exists."
+    #[error("A person with this name already exists.")]
+    PersonNameDuplicate,
+    /// Reported as: "A household can have at most 10 people."
+    #[error("A household can have at most 10 people.")]
+    PersonLimit,
+    /// Reported as: "This person does not exist."
+    #[error("This person does not exist.")]
+    PersonNotFound,
+    /// Reported as: "Choose Adult or Child."
+    #[error("Choose Adult or Child.")]
+    PersonRoleUnsupported,
+    /// Reported as: "This person still owns accounts, houses, debts or jobs. Move them first."
+    #[error("This person still owns accounts, houses, debts or jobs. Move them first.")]
+    PersonHasItems,
+    /// Reported as: "A household needs at least one adult."
+    #[error("A household needs at least one adult.")]
+    LastAdult,
+    /// Reported as: "The shares must add up to 100.00%."
+    #[error("The shares must add up to 100.00%.")]
+    SharesInvalid,
+    /// Reported as: "A job can only belong to an adult."
+    #[error("A job can only belong to an adult.")]
+    JobOwnerNotAdult,
 }
 
 impl DomainError {
@@ -747,6 +777,16 @@ impl DomainError {
             Self::BudgetMonthInvalid => "BUDGET_MONTH_INVALID",
             Self::BudgetScopeInvalid => "BUDGET_SCOPE_INVALID",
             Self::BudgetYearInvalid => "BUDGET_YEAR_INVALID",
+            Self::PersonNameRequired => "PERSON_NAME_REQUIRED",
+            Self::PersonNameTooLong => "PERSON_NAME_TOO_LONG",
+            Self::PersonNameDuplicate => "PERSON_NAME_DUPLICATE",
+            Self::PersonLimit => "PERSON_LIMIT",
+            Self::PersonNotFound => "PERSON_NOT_FOUND",
+            Self::PersonRoleUnsupported => "PERSON_ROLE_UNSUPPORTED",
+            Self::PersonHasItems => "PERSON_HAS_ITEMS",
+            Self::LastAdult => "LAST_ADULT",
+            Self::SharesInvalid => "SHARES_INVALID",
+            Self::JobOwnerNotAdult => "JOB_OWNER_NOT_ADULT",
         }
     }
 }
