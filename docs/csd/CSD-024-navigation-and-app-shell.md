@@ -1,11 +1,11 @@
 ---
 id: CSD-024
 title: Navigation and app shell
-status: approved
+status: draft
 owner: Thijs Bardoel
-version: 0.12
-last_updated: 26/11/2026
-related: [CSD-002, CSD-003, CSD-004, CSD-022, CSD-025, CSD-027, CSD-031, CSD-038]
+version: 0.13
+last_updated: 20/12/2026
+related: [CSD-002, CSD-003, CSD-004, CSD-022, CSD-025, CSD-027, CSD-031, CSD-038, CSD-039]
 ---
 
 # CSD-024: Navigation and app shell
@@ -25,7 +25,7 @@ The app has one window with a left pane that opens the pages, and a native macOS
 - NG-1: Any page in the Insights group other than the Net worth page of CSD-017 and the Ratios page of CSD-018 (moved from CSD-004 NG-5).
 - NG-2: Pages that have no function yet: Accounts and Budget. (Transactions has a function from CSD-032 and is no longer in this list. Changed in v0.7. Budgeting is a tab "Budgets" on the Transactions page, CSD-037, so there is still no page "Budget" in the left pane. Changed in v0.11.)
 - NG-3: Collapsible groups, and a user-defined order of the items.
-- NG-4: Keyboard shortcuts that open a page, other than ⌘, for Settings (CSD-003 REQ-2). Decided for the first release (OQ-1).
+- NG-4: Keyboard shortcuts that open a page, other than ⌘, for Settings (CSD-003 REQ-2) and ⌘K for the quick search of CSD-039, which finds a page or a record and jumps to it. Decided for the first release (OQ-1); ⌘K added in v0.13.
 - NG-5: The content of a page, its tabs (such as Overview and Insights) and the actions behind the menu items (the owning CSDs). Keeping the title and the tabs in view is shell behaviour and is specified here (REQ-10).
 - NG-6: Remembering the last shown page between sessions (OQ-2).
 - NG-7: A status text in the left pane for the project ("New project", "All changes saved"); the window title replaces it (GitHub issue 20).
@@ -145,7 +145,7 @@ Scenario: No project status in the left pane
 ```
 
 **REQ-5: Native menu** *(ubiquitous)*
-The app shall show the native macOS menu bar with the standard menus (app, File, Edit, View and Window), where the app menu holds "Settings…" (⌘,) below "About" and the File menu holds "New" (⌘N), "Open…" (⌘O), "Save" (⌘S) and "Save As…" (⇧⌘S) above its standard items, and the Edit menu holds "Undo" (⌘Z) and "Redo" (⇧⌘Z) as specified in CSD-027 REQ-10, and the app menu's "About" shows the panel specified in CSD-031, and no other menu item is specified. On Windows the menu differs as specified in CSD-038 REQ-7 and REQ-8 (no app menu; Settings… in File, About in a Help menu, Ctrl instead of ⌘).
+The app shall show the native macOS menu bar with the standard menus (app, File, Edit, View and Window), where the app menu holds "Settings…" (⌘,) below "About" and the File menu holds "New" (⌘N), "Open…" (⌘O), "Save" (⌘S) and "Save As…" (⇧⌘S) above its standard items, and the Edit menu holds "Undo" (⌘Z) and "Redo" (⇧⌘Z) as specified in CSD-027 REQ-10, and the app menu's "About" shows the panel specified in CSD-031, and the View menu holds "Quick Search…" (⌘K) as specified in CSD-039 REQ-1, and no other menu item is specified. On Windows the menu differs as specified in CSD-038 REQ-7 and REQ-8 (no app menu; Settings… in File, About in a Help menu, Ctrl instead of ⌘).
 
 ```gherkin
 @AC-5.1
@@ -492,6 +492,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-3: (resolved 03/11/2026) The native menu is specified only as the standard menus (app, File, Edit, View, Window) plus the items already named; it is not listed item by item (REQ-5).
 
 ## 9. Changelog
+- 0.13 (20/12/2026): NG-4 allows ⌘K for the quick search, and REQ-5 names its View menu item "Quick Search…" (CSD-039, GitHub issue 67); related adds CSD-039. Nothing else changes. Back to `draft` until re-approved.
 - 0.12 (26/11/2026): REQ-5 points to CSD-038 for the Windows menu and shortcuts (GitHub issue 86); related adds CSD-038. The macOS menu is unchanged. Back to `draft` until re-approved.
 - 0.11 (22/11/2026): NG-2 notes that budgeting is a tab of the Transactions page (CSD-037), not a page of the left pane (GitHub issue 82). No behaviour change. Back to `draft` until re-approved.
 - 0.10 (18/11/2026): The header collapse follows the scroll movement continuously over 80 px (REQ-11, REQ-12) instead of switching at 32 px, with intermediate sizes; no transition (REQ-16). Owner request after trying 0.9.
