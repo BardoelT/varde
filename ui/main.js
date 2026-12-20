@@ -1,4 +1,4 @@
-// Entry point: wires the project controls, the income, investments, bank accounts, houses, debts, expenses and transactions views (each with an insights chart), the net worth chart, the ratios table, the settings and the dashboard.
+// Entry point: wires the project controls, the household and its person filter, the income, investments, bank accounts, houses, debts, expenses and transactions views (each with an insights chart), the net worth chart, the ratios table, the settings and the dashboard.
 import { emitLocal, errorText, listen } from './shared/ipc.js';
 import { windowsShortcutId } from './shared/platform.js';
 import { showToast } from './shared/dom.js';
@@ -30,6 +30,8 @@ import { initTransactionsBudgets, reloadBudgetsIfOpen, resetBudgets } from './pa
 import { initSettings, loadPreferences, reloadSettings, toggleDiscreteMode } from './pages/settings.js';
 import { initUpdates } from './pages/settings-updates.js';
 import { reloadDashboard } from './pages/dashboard.js';
+import { initHousehold, reloadHousehold } from './pages/household.js';
+import { initPersonFilter, resetPersonFilter } from './pages/person-filter.js';
 import { initNetWorth, reloadNetWorthIfOpen } from './pages/net-worth.js';
 import { initRatios, reloadRatiosIfOpen } from './pages/ratios.js';
 
@@ -125,6 +127,15 @@ async function start() {
   });
   initNetWorth();
   initRatios();
+  // A change of the people alters every form and every filtered figure, so every page follows (CSD-041).
+  initHousehold({
+    onChanged: async () => {
+      await refreshProjectStatus();
+      await reloadEverything();
+    },
+  });
+  // Choosing another person draws every page again with that person's shares (CSD-041 REQ-10).
+  initPersonFilter({ onChange: () => reloadEverything() });
   initSettings({
     onChanged: async () => {
       await refreshProjectStatus();
@@ -135,36 +146,41 @@ async function start() {
   await listen('autosave-failed', (event) => showToast(errorText(event.payload)));
   await initUpdates();
   // Everything is drawn again after a project replaced the data, and after a language change (CSD-022 REQ-3).
-  const reloadEverything = () =>
-    reportFailures(
-      reloadAll([
-        reloadSettings,
-        reloadIncomeOverview,
-        reloadIncomeInsightsIfOpen,
-        reloadInvestmentsOverview,
-        reloadInvestmentsInsightsIfOpen,
-        reloadBankOverview,
-        reloadBankInsightsIfOpen,
-        reloadDebtsOverview,
-        reloadDebtsInsightsIfOpen,
-        reloadHousesOverview,
-        reloadHousesInsightsIfOpen,
-        reloadExpensesOverview,
-        reloadExpensesInsightsIfOpen,
-        reloadTransactionsOverview,
-        reloadTransactionsInsightsIfOpen,
-        reloadBudgetsIfOpen,
-        reloadNetWorthIfOpen,
-        reloadRatiosIfOpen,
-        reloadDashboard,
-      ]),
-    );
+  // The people come first: the person filter and the Owners blocks need them, and a person who is gone leaves the filter.
+  const reloadEverything = async () => {
+    const people = await reloadAll([reloadHousehold]);
+    return reportFailures([...people, ...(await reloadEverythingElse())]);
+  };
+  const reloadEverythingElse = () =>
+    reloadAll([
+      reloadSettings,
+      reloadIncomeOverview,
+      reloadIncomeInsightsIfOpen,
+      reloadInvestmentsOverview,
+      reloadInvestmentsInsightsIfOpen,
+      reloadBankOverview,
+      reloadBankInsightsIfOpen,
+      reloadDebtsOverview,
+      reloadDebtsInsightsIfOpen,
+      reloadHousesOverview,
+      reloadHousesInsightsIfOpen,
+      reloadExpensesOverview,
+      reloadExpensesInsightsIfOpen,
+      reloadTransactionsOverview,
+      reloadTransactionsInsightsIfOpen,
+      reloadBudgetsIfOpen,
+      reloadNetWorthIfOpen,
+      reloadRatiosIfOpen,
+      reloadDashboard,
+    ]);
   initQuickSearch();
   await initProject({ onReplaced: () => {
       // A project that replaces the data closes the palette and keeps no results (CSD-039 REQ-15).
       closeQuickSearch({ restoreFocus: false });
       return reloadEverything();
     }, onSwitched: () => {
+      // A project that is opened starts on the whole household (CSD-041 REQ-10).
+      resetPersonFilter();
       resetAllFilters();
       resetTransactionsManualFilter();
       resetBudgets();
@@ -205,6 +221,8 @@ async function start() {
     .querySelector('[data-section="dashboard"]')
     .addEventListener('click', () => reloadDashboard().catch((e) => showToast(errorText(e))));
 
+  // The people first: the Owners blocks and the person filter need them (CSD-041).
+  await reportFailures(reloadAll([reloadHousehold]));
   await reportFailures(
     reloadAll([
       reloadSettings,

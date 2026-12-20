@@ -5,7 +5,7 @@ import { openApp } from './harness.js';
 import { emptyReads, exampleReads } from './fixtures.js';
 
 const GROUPS = [
-  ['Overview', ['Dashboard']],
+  ['Overview', ['Dashboard', 'Household']],
   ['Finance', ['Income', 'Expenses', 'Transactions']],
   ['Wealth', ['Bank accounts', 'Investments', 'Houses']],
   ['Liabilities', ['Debts']],
@@ -35,7 +35,7 @@ test('test_csd024_ac_1_2_pages_without_a_function_are_not_offered', async () => 
   const app = await openApp();
   const texts = [...app.document.querySelectorAll('.nav-item')].map((item) => app.text(item));
   for (const name of ['Accounts', 'Budget']) assert.ok(!texts.includes(name), `${name} must not be offered`);
-  assert.equal(app.document.querySelectorAll('.nav-item').length, 11, 'ten pages and Settings');
+  assert.equal(app.document.querySelectorAll('.nav-item').length, 12, 'eleven pages and Settings');
   app.close();
 });
 
@@ -43,9 +43,10 @@ test('test_csd024_ac_1_3_no_example_data_in_a_new_project', async () => {
   const app = await openApp({ reads: emptyReads() });
   // The default categories and rules of a new project (CSD-032 REQ-8, REQ-9) are not example data.
   const defaults = '#transaction-categories, #transaction-rules';
-  const rows = [...app.document.querySelectorAll('.section tbody tr, .job-row')].filter((row) => !row.hidden && !row.closest(defaults));
+  // The person of a new project is not example data either (CSD-041 REQ-1).
+  const rows = [...app.document.querySelectorAll('.section tbody tr, .job-row')].filter((row) => !row.hidden && !row.closest(`${defaults}, #household`));
   assert.deepEqual(rows.map((row) => row.outerHTML.slice(0, 80)), [], 'no rows anywhere');
-  assert.equal(app.document.querySelectorAll('.section ul:not(.legend):not(#transaction-categories) li').length, 0, 'no list items anywhere');
+  assert.equal(app.document.querySelectorAll('.section ul:not(.legend):not(#transaction-categories):not(#person-list) li').length, 0, 'no list items anywhere');
   app.close();
 });
 
@@ -141,7 +142,7 @@ test('test_csd024_ac_6_1_dutch_language_dutch_left_pane', async () => {
   reads.get_preferences = { theme: 'system', language: 'nl' };
   const app = await openApp({ reads });
   assert.deepEqual(readPane(app), [
-    ['Overzicht', ['Dashboard']],
+    ['Overzicht', ['Dashboard', 'Huishouden']],
     ['Financiën', ['Inkomen', 'Uitgaven', 'Transacties']],
     ['Vermogen', ['Bankrekeningen', 'Beleggingen', 'Woningen']],
     ['Verplichtingen', ['Schulden']],

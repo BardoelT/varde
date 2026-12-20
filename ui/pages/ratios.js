@@ -35,6 +35,9 @@ const GROUPS = [
   ]],
 ];
 
+/** The rows that need the expenses of the year; they are not available while one person is chosen (CSD-041 REQ-11). */
+const NEEDS_EXPENSES = new Set(['disposable_income', 'disposable_percent']);
+
 const infoPopover = () => $('ratios-info');
 let infoOwner = null;
 
@@ -72,7 +75,7 @@ function infoButton(label, text) {
   return button;
 }
 
-function renderTable(years) {
+function renderTable(years, { expensesUnavailable = false } = {}) {
   closeInfo();
   $('ratios-head').replaceChildren(
     h('tr', {}, h('th', { scope: 'col' }, ''), ...years.map((row) => h('th', { scope: 'col', class: 'num' }, yearLabel(row)))),
@@ -88,6 +91,7 @@ function renderTable(years) {
         ...years.map((row) => {
           const value = row[field];
           const negative = value !== null && isNegative(value);
+          if (expensesUnavailable && NEEDS_EXPENSES.has(field)) return h('td', { class: 'num unavailable' }, t('Not available for one person'));
           return h('td', { class: `num${negative ? ' negative' : ''}` }, show(value, row, field));
         }),
       ),
@@ -98,10 +102,10 @@ function renderTable(years) {
 
 /** Loads the figures from Rust and shows them, or the note when there is nothing yet. */
 export async function reloadRatios() {
-  const { years } = await invoke('get_ratios');
+  const { years, expenses_unavailable: expensesUnavailable = false } = await invoke('get_ratios');
   $('ratios-empty').hidden = years.length > 0;
   $('ratios-table').hidden = years.length === 0;
-  if (years.length > 0) renderTable(years);
+  if (years.length > 0) renderTable(years, { expensesUnavailable });
 }
 
 /** Reloads the table only while the page is showing. */

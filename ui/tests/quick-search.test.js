@@ -103,7 +103,7 @@ test('test_csd039_ac_3_1_it_does_not_open_over_a_form', async () => {
 test('test_csd039_ac_5_1_an_empty_query_lists_the_pages_in_order', async () => {
   const app = await openApp();
   await open(app);
-  assert.deepEqual(names(app), ['Dashboard', 'Income', 'Expenses', 'Transactions', 'Bank accounts', 'Investments', 'Houses', 'Debts', 'Net worth', 'Ratios', 'Settings']);
+  assert.deepEqual(names(app), ['Dashboard', 'Household', 'Income', 'Expenses', 'Transactions', 'Bank accounts', 'Investments', 'Houses', 'Debts', 'Net worth', 'Ratios', 'Settings']);
   assert.equal(app.callsOf('search').length, 0, 'the pages need no search');
   app.close();
 });
@@ -442,7 +442,7 @@ test('test_csd039_ac_15_1_opening_another_project_closes_the_palette', async () 
   assert.equal(dialog(app).open, false);
   await open(app);
   assert.equal(field(app).value, '');
-  assert.deepEqual(names(app).slice(0, 2), ['Dashboard', 'Income'], 'only the pages, no results kept');
+  assert.deepEqual(names(app).slice(0, 2), ['Dashboard', 'Household'], 'only the pages, no results kept');
   app.close();
 });
 

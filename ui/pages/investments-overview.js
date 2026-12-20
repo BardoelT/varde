@@ -8,8 +8,12 @@ import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { createRecordForm } from '../shared/record-form.js';
 import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty } from '../shared/list-rows.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
+import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
 
 let accounts = [];
+/** The owner shares of the accounts by account id, loaded with the list (CSD-041 REQ-10). */
+let ownersById = {};
+const ownersBlock = createOwnersBlock('account-owners');
 let statementRows = [];
 let onChanged = async () => {};
 
@@ -26,6 +30,7 @@ function renderAccounts(overview) {
         name: account.name,
         reveal: revealKey('investment_account', account.id),
         meta: account.period,
+        tag: shareTag(ownersById[account.id]),
         amount: latestAmount(account.latest_balance, account.latest_period),
         edit: { label: t('Edit {name}', { name: account.name }), onClick: () => openAccountDialog(account) },
         remove: { label: t('Delete {name}', { name: account.name }), onClick: () => deleteAccount(account) },
@@ -95,7 +100,8 @@ function renderStatements(statements, hasData) {
 
 /** Reloads everything from Rust. */
 export async function reloadInvestmentsOverview() {
-  const overview = await invoke('list_investment_accounts');
+  const [overview, owners] = await Promise.all([invoke('list_investment_accounts'), loadOwners('investment')]);
+  ownersById = owners;
   renderAccounts(overview);
   if (overview.accounts.length === 0) {
     statementRows = [];
@@ -138,6 +144,7 @@ function openAccountDialog(account) {
         form.elements.name.value = account.name;
         form.elements.period.value = account.period;
       }
+      ownersBlock.fill(account ? ownersById[account.id] : null);
     },
   });
 }
@@ -154,8 +161,8 @@ function submitAccount() {
     changed,
     save: () =>
       editingAccount
-        ? invoke('update_investment_account', { accountId: editingAccount.id, input })
-        : invoke('create_investment_account', { input }),
+        ? invoke('update_investment_account', { accountId: editingAccount.id, input, owners: ownersBlock.read() })
+        : invoke('create_investment_account', { input, owners: ownersBlock.read() }),
   });
 }
 

@@ -19,6 +19,7 @@ const RECORDS = {
   'Transaction Category': 'Transactiecategorie',
   'Transaction Rule': 'Transactieregel',
   Budget: 'Budget',
+  Person: 'Persoon',
 };
 const ACTIONS = { Add: 'toevoegen', Edit: 'bewerken', Delete: 'verwijderen', Import: 'importeren', 'Re-apply': 'opnieuw toepassen' };
 

@@ -10,8 +10,12 @@ import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { createRecordForm } from '../shared/record-form.js';
 import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty } from '../shared/list-rows.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
+import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
 
 let houses = [];
+/** The owner shares of the houses by house id, loaded with the list (CSD-041 REQ-10). */
+let ownersById = {};
+const ownersBlock = createOwnersBlock('house-owners');
 let onChanged = async () => {};
 
 /** An amount that Rust may leave out (a change of none): a dash then. */
@@ -36,6 +40,7 @@ function renderHouses(overview) {
         name: house.name,
         reveal: revealKey('house', house.id),
         meta: holdingText(house),
+        tag: shareTag(ownersById[house.id]),
         amount: latestAmount(house.latest_value, house.latest_period),
         edit: { label: t('Edit {name}', { name: house.name }), onClick: () => openHouseDialog(house) },
         remove: { label: t('Delete {name}', { name: house.name }), onClick: () => deleteHouse(house) },
@@ -96,7 +101,8 @@ function renderValuations(valuations, hasData) {
 
 /** Reloads everything from Rust. */
 export async function reloadHousesOverview() {
-  const overview = await invoke('list_houses');
+  const [overview, owners] = await Promise.all([invoke('list_houses'), loadOwners('house')]);
+  ownersById = owners;
   renderHouses(overview);
   if (overview.houses.length === 0) {
     valuationsFilter.show(false);
@@ -157,6 +163,7 @@ function openHouseDialog(house) {
         form.elements.sell_amount.value = amountForInput(house.sell_amount);
       }
       fillLinkedDebts(house);
+      ownersBlock.fill(house ? ownersById[house.id] : null);
     },
   });
 }
@@ -201,8 +208,8 @@ function submitHouse() {
         links.confirm_undo = true;
       }
       return editingHouse
-        ? invoke('update_house', { houseId: editingHouse.id, input, links })
-        : invoke('create_house', { input, links });
+        ? invoke('update_house', { houseId: editingHouse.id, input, links, owners: ownersBlock.read() })
+        : invoke('create_house', { input, links, owners: ownersBlock.read() });
     },
   });
 }

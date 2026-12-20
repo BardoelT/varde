@@ -11,6 +11,7 @@ import filters from './nl-filters.js';
 import transactions from './nl-transactions.js';
 import updates from './nl-updates.js';
 import quickSearch from './nl-quick-search.js';
+import household from './nl-household.js';
 
 export default {
   ...staticTexts,
@@ -23,5 +24,6 @@ export default {
   ...transactions,
   ...updates,
   ...quickSearch,
+  ...household,
   ...errors,
 };

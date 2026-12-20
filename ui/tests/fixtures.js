@@ -12,6 +12,9 @@ const startup = {
   // The quick search finds nothing unless a test says what it finds (CSD-039).
   search: { groups: [] },
   app_version: '0.1.0',
+  // A project with one person, as every new project is (CSD-041 REQ-1): no person filter and no Owners block.
+  get_household: household([['person-me', 'Me', 'adult']]),
+  get_owners: {},
   // The transactions chart is not part of the golden files: its category ids would renumber the ids of the others.
   get_transaction_insights: {
     granularity: 'yearly',
@@ -49,6 +52,18 @@ const startup = {
   set_discrete_mode: ({ discreteMode }) => ({ discrete_mode: discreteMode }),
   set_autosave: ({ autosave }) => ({ autosave }),
 };
+
+/**
+ * What `get_household` returns for the people `[id, name, role]`: no items, and the same figures for everybody.
+ * Synthetic names only (CSD-041 CON-4).
+ */
+export function household(people, { items = {}, household: total = { net_worth: '10000.00', income: '40000.00', debts: '0.00' } } = {}) {
+  return {
+    people: people.map(([id, name, role]) => ({ id, name, role, items: items[id] ?? [], net_worth: '5000.00', income: '40000.00', debts: '0.00' })),
+    household: total,
+    max_people: 10,
+  };
+}
 
 /** A copy of what Rust returned for every read command of the example project (a project with data). */
 export function exampleReads() {

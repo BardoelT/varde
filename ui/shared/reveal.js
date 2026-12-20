@@ -9,6 +9,7 @@ export const HIGHLIGHT_MS = 2000;
 
 /** The page (the `data-section` of its navigation item) and the tab of each kind of record (CSD-039 REQ-4). */
 const PLACES = {
+  person: ['household', null],
   job: ['income', 'jobs'],
   paycheck: ['income', 'paychecks'],
   investment_account: ['investments', 'accounts'],
@@ -73,9 +74,9 @@ export function openPage(section) {
 export async function reveal(kind, id) {
   const place = PLACES[kind];
   if (!place) return false;
-  const [section, tab] = place;
+  const [section, tab] = place; // a page without tabs has none
   openPage(section);
-  $(`${section}-tab-${tab}`)?.click();
+  if (tab) $(`${section}-tab-${tab}`)?.click();
   const key = revealKey(kind, id);
   // A filter or paging is only touched when it hides the row (CSD-039 REQ-16).
   let element = find(key);

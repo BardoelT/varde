@@ -16,6 +16,7 @@ const TYPING_DELAY_MS = 150;
 /** The pages in the order of the left pane, with Settings last (REQ-5): section, English name, English group. */
 const PAGES = [
   ['dashboard', 'Dashboard', 'Overview'],
+  ['household', 'Household', 'Overview'],
   ['income', 'Income', 'Finance'],
   ['expenses', 'Expenses', 'Finance'],
   ['transactions', 'Transactions', 'Finance'],
@@ -31,6 +32,7 @@ const PAGES = [
 /** The English name of each kind, singular on its row and plural on its group heading. */
 const KINDS = {
   page: ['Page', 'Pages'],
+  person: ['Person', 'People'],
   job: ['Job', 'Jobs'],
   paycheck: ['Paycheck or statement', 'Paychecks and statements'],
   investment_account: ['Investment account', 'Investment accounts'],

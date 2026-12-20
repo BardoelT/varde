@@ -1,0 +1,25 @@
+// Dutch texts of the household: the page, the person filter, the Owners block and the person errors (CSD-041, CSD-022).
+// Names of people are project data and are never translated.
+export default {
+  'Household': 'Huishouden',
+  'People': 'Personen',
+  'Person': 'Persoon',
+  'Role': 'Rol',
+  'Adult': 'Volwassene',
+  'Child': 'Kind',
+  'Add person': 'Persoon toevoegen',
+  'Edit person': 'Persoon bewerken',
+  'Save person': 'Persoon opslaan',
+  'Delete person': 'Persoon verwijderen',
+  'This person will be removed from the household.': 'Deze persoon wordt uit het huishouden verwijderd.',
+  'Show figures for': 'Toon cijfers van',
+  'Expenses are shared by the household.': 'Uitgaven worden door het huishouden gedeeld.',
+  'Owners': 'Eigenaren',
+  'Split equally': 'Gelijk verdelen',
+  'Share in percent': 'Aandeel in procent',
+  'Share {share}%': 'Aandeel {share}%',
+  'Not available for one person': 'Niet beschikbaar voor één persoon',
+  '{name} still owns: {items}. Move it first.': '{name} bezit nog: {items}. Verplaats dat eerst.',
+  '{name} still owns: {items}. Move them first.': '{name} bezit nog: {items}. Verplaats die eerst.',
+  '{name} still owns: {items} and {count} more. Move them first.': '{name} bezit nog: {items} en nog {count}. Verplaats die eerst.',
+};

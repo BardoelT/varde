@@ -7,8 +7,12 @@ import { createStatementFilter, renderFilteredTable } from '../shared/statement-
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { accountRow, numCell, recordActions, renderTable, rowHeader, toggleEmpty } from '../shared/list-rows.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
+import { createPersonField, loadOwners, shareTag } from '../shared/owners.js';
 
 let jobs = [];
+/** The owner of each job by job id, loaded with the list (CSD-041 REQ-9, REQ-10). */
+let ownersById = {};
+const personField = createPersonField('job-person-field', 'job-owner');
 let onChanged = async () => {};
 
 function jobDates(job) {
@@ -38,6 +42,7 @@ function renderJobs() {
         name: job.employer,
         reveal: revealKey('job', job.id),
         meta: jobMeta(job),
+        tag: shareTag(ownersById[job.id]),
         edit: { label: t('Edit {name}', { name: job.employer }), onClick: () => openJobDialog(job) },
         remove: { label: t('Delete {name}', { name: job.employer }), onClick: () => deleteJob(job) },
       }),
@@ -98,7 +103,9 @@ function renderEntries(entries, hasData) {
 
 /** Reloads everything from Rust. */
 export async function reloadIncomeOverview() {
-  jobs = await invoke('list_jobs');
+  const [list, owners] = await Promise.all([invoke('list_jobs'), loadOwners('job')]);
+  jobs = list;
+  ownersById = owners;
   renderJobs();
   if (jobs.length === 0) {
     entriesFilter.show(false);
@@ -139,6 +146,7 @@ function openJobDialog(job) {
         form.elements.start_date.value = formatDate(job.start_date);
         form.elements.end_date.value = job.end_date ? formatDate(job.end_date) : '';
       }
+      personField.fill(job ? ownersById[job.id] : null);
     },
   });
 }
@@ -157,7 +165,9 @@ function submitJob() {
     error: 'job-error',
     changed,
     save: () =>
-      editingJob ? invoke('update_job', { jobId: editingJob.id, input }) : invoke('create_job', { input }),
+      editingJob
+        ? invoke('update_job', { jobId: editingJob.id, input, owners: personField.read() })
+        : invoke('create_job', { input, owners: personField.read() }),
   });
 }
 

@@ -505,3 +505,30 @@ button.dp-title:hover { background: var(--bg); }
 .search-launcher-button svg { width: 14px; height: 14px; flex: none; }
 .search-launcher-text { flex: 1; }
 .search-launcher-keys { font: inherit; font-size: 11.5px; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; }
+
+/* ── Household (CSD-041) ── */
+
+/* The person filter sits left of the search field and shares its line with the page title. */
+.person-filter {
+  position: absolute; right: 232px; top: calc(var(--header-above) - 6px);
+  display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+}
+.person-select {
+  height: 30px; max-width: 180px; padding: 0 8px; font: inherit; font-size: 13px; color: var(--text);
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+}
+.person-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.person-select:disabled { opacity: .6; }
+
+/* The Owners block of a form: one percentage per person. */
+.owners-block { border: 0; padding: 0; min-width: 0; }
+.owners-block legend { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0; margin-bottom: 5px; }
+.owner-row { display: grid; grid-template-columns: 1fr 96px 14px; align-items: center; gap: 8px; margin-bottom: 6px; }
+.owner-name { font-weight: 400; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.owner-row input { margin-top: 0; text-align: right; }
+.owner-unit { font-weight: 400; color: var(--muted); }
+.owners-split { margin-top: 4px; }
+.share-tag { margin-left: 8px; }
+
+.household-total th, .household-total td { font-weight: 700; border-top: 1px solid var(--border); }
+.data-table td.unavailable { color: var(--muted); font-size: 12px; white-space: normal; }
