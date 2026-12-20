@@ -4,6 +4,7 @@ pub mod bank_accounts;
 pub mod dashboard;
 pub mod debts;
 pub mod expenses;
+pub mod household;
 pub mod houses;
 pub mod income;
 pub mod investments;

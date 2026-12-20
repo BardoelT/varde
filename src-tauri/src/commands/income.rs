@@ -7,8 +7,11 @@ use crate::domain::money::Money;
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
+use super::household::view_data;
+use super::household::{checked_form_owners, save_owners, OwnerInput};
 use super::{typed_amount, AppState};
 use crate::domain::charts::Axis;
+use crate::domain::household::ItemKind;
 use crate::domain::{apply_filter, StatementFilter};
 use crate::domain::{
     Amounts, Entry, Income, IncomeInsightsYear, IncomeJobSeries, IncomeYearlyTotal, Job, JobId,
@@ -96,9 +99,13 @@ impl AmountsInput {
 }
 
 #[tauri::command]
-pub fn list_jobs(state: State<'_, AppState>) -> Result<Vec<JobView>, AppError> {
+pub fn list_jobs(
+    state: State<'_, AppState>,
+    person: Option<String>,
+) -> Result<Vec<JobView>, AppError> {
     let project = state.project()?;
-    let income = project.income();
+    let data = view_data(&project, person.as_deref())?;
+    let income = &data.income;
     Ok(income
         .jobs()
         .into_iter()
@@ -107,9 +114,21 @@ pub fn list_jobs(state: State<'_, AppState>) -> Result<Vec<JobView>, AppError> {
 }
 
 #[tauri::command]
-pub fn create_job(state: State<'_, AppState>, input: JobInput) -> Result<JobView, AppError> {
+pub fn create_job(
+    state: State<'_, AppState>,
+    input: JobInput,
+    owners: Option<Vec<OwnerInput>>,
+    preferences: State<'_, Preferences>,
+) -> Result<JobView, AppError> {
     let mut project = state.edit(StepLabel::add(Record::Job))?;
+    let owners = checked_form_owners(
+        project.household(),
+        ItemKind::Job,
+        preferences.load_number_format(),
+        owners.as_deref(),
+    )?;
     let job = project.income_mut().create_job(&input)?;
+    save_owners(&mut project, ItemKind::Job, job.id, owners);
     Ok(JobView::new(project.income(), &job))
 }
 
@@ -118,11 +137,20 @@ pub fn update_job(
     state: State<'_, AppState>,
     job_id: String,
     input: JobInput,
+    owners: Option<Vec<OwnerInput>>,
+    preferences: State<'_, Preferences>,
 ) -> Result<JobView, AppError> {
     let mut project = state.edit(StepLabel::edit(Record::Job))?;
+    let owners = checked_form_owners(
+        project.household(),
+        ItemKind::Job,
+        preferences.load_number_format(),
+        owners.as_deref(),
+    )?;
     let job = project
         .income_mut()
         .update_job(JobId::parse(&job_id)?, &input)?;
+    save_owners(&mut project, ItemKind::Job, job.id, owners);
     Ok(JobView::new(project.income(), &job))
 }
 
@@ -139,10 +167,12 @@ pub fn delete_job(state: State<'_, AppState>, job_id: String) -> Result<(), AppE
 pub fn list_entries(
     state: State<'_, AppState>,
     filter: Option<StatementFilter>,
+    person: Option<String>,
 ) -> Result<Vec<EntryView>, AppError> {
     let project = state.project()?;
+    let data = view_data(&project, person.as_deref())?;
     let rows = apply_filter(
-        project.income().all_entries(),
+        data.income.all_entries(),
         filter.as_ref(),
         |(job, entry)| (entry.month(), job.id.to_string()),
     );
@@ -264,19 +294,27 @@ pub fn copy_previous_entry(
 
 /// Yearly totals summed over all jobs (CSD-001 REQ-11).
 #[tauri::command]
-pub fn yearly_totals(state: State<'_, AppState>) -> Result<Vec<IncomeYearlyTotal>, AppError> {
+pub fn yearly_totals(
+    state: State<'_, AppState>,
+    person: Option<String>,
+) -> Result<Vec<IncomeYearlyTotal>, AppError> {
     let project = state.project()?;
-    Ok(project.income().yearly_totals())
+    let data = view_data(&project, person.as_deref())?;
+    Ok(data.income.yearly_totals())
 }
 
 /// The yearly chart of the Income page, over all jobs, from the project as it
 /// is now, saved or not (CSD-006 REQ-11).
 #[tauri::command]
-pub fn get_income_insights(state: State<'_, AppState>) -> Result<IncomeInsights, AppError> {
+pub fn get_income_insights(
+    state: State<'_, AppState>,
+    person: Option<String>,
+) -> Result<IncomeInsights, AppError> {
     let today = state.today();
     let project = state.project()?;
-    let years = project.income().insights(today);
-    let job_series = project.income().job_series(&years);
+    let data = view_data(&project, person.as_deref())?;
+    let years = data.income.insights(today);
+    let job_series = data.income.job_series(&years);
     Ok(IncomeInsights {
         axis: Axis::of_years(&years),
         job_series,

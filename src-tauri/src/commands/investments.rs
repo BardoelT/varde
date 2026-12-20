@@ -7,8 +7,11 @@ use crate::domain::money::Money;
 use serde::Serialize;
 use tauri::State;
 
+use super::household::view_data;
+use super::household::{checked_form_owners, save_owners, OwnerInput};
 use super::{typed_amount, typed_amount_opt, AppState};
 use crate::domain::charts::Axis;
+use crate::domain::household::ItemKind;
 use crate::domain::{apply_filter, StatementFilter};
 use crate::domain::{
     Balance, CalculationInput, InvestmentAccount, InvestmentAccountId, InvestmentAccountInput,
@@ -56,18 +59,30 @@ impl StatementView {
 #[tauri::command]
 pub fn list_investment_accounts(
     state: State<'_, AppState>,
+    person: Option<String>,
 ) -> Result<InvestmentsOverview, AppError> {
     let project = state.project()?;
-    Ok(project.investments().overview())
+    let data = view_data(&project, person.as_deref())?;
+    Ok(data.investments.overview())
 }
 
 #[tauri::command]
 pub fn create_investment_account(
     state: State<'_, AppState>,
     input: InvestmentAccountInput,
+    owners: Option<Vec<OwnerInput>>,
+    preferences: State<'_, Preferences>,
 ) -> Result<InvestmentAccount, AppError> {
     let mut project = state.edit(StepLabel::add(Record::InvestmentAccount))?;
-    Ok(project.investments_mut().create_account(&input)?)
+    let owners = checked_form_owners(
+        project.household(),
+        ItemKind::Investment,
+        preferences.load_number_format(),
+        owners.as_deref(),
+    )?;
+    let account = project.investments_mut().create_account(&input)?;
+    save_owners(&mut project, ItemKind::Investment, account.id, owners);
+    Ok(account)
 }
 
 #[tauri::command]
@@ -75,11 +90,21 @@ pub fn update_investment_account(
     state: State<'_, AppState>,
     account_id: String,
     input: InvestmentAccountInput,
+    owners: Option<Vec<OwnerInput>>,
+    preferences: State<'_, Preferences>,
 ) -> Result<InvestmentAccount, AppError> {
     let mut project = state.edit(StepLabel::edit(Record::InvestmentAccount))?;
-    Ok(project
+    let owners = checked_form_owners(
+        project.household(),
+        ItemKind::Investment,
+        preferences.load_number_format(),
+        owners.as_deref(),
+    )?;
+    let account = project
         .investments_mut()
-        .update_account(InvestmentAccountId::parse(&account_id)?, &input)?)
+        .update_account(InvestmentAccountId::parse(&account_id)?, &input)?;
+    save_owners(&mut project, ItemKind::Investment, account.id, owners);
+    Ok(account)
 }
 
 #[tauri::command]
@@ -100,9 +125,11 @@ pub fn delete_investment_account(
 pub fn list_investment_statements(
     state: State<'_, AppState>,
     filter: Option<StatementFilter>,
+    person: Option<String>,
 ) -> Result<Vec<StatementView>, AppError> {
     let project = state.project()?;
-    let investments = project.investments();
+    let data = view_data(&project, person.as_deref())?;
+    let investments = &data.investments;
     let rows = apply_filter(
         investments.all_statements(),
         filter.as_ref(),
@@ -205,18 +232,24 @@ pub fn copy_previous_investment_statement(
 #[tauri::command]
 pub fn yearly_investment_totals(
     state: State<'_, AppState>,
+    person: Option<String>,
 ) -> Result<Vec<InvestmentYearlyTotal>, AppError> {
     let project = state.project()?;
-    Ok(project.investments().yearly_totals())
+    let data = view_data(&project, person.as_deref())?;
+    Ok(data.investments.yearly_totals())
 }
 
 /// The yearly series of the Insights chart, computed from the project as it is
 /// now, saved or not (CSD-007 REQ-13).
 #[tauri::command]
-pub fn get_investment_insights(state: State<'_, AppState>) -> Result<InvestmentInsights, AppError> {
+pub fn get_investment_insights(
+    state: State<'_, AppState>,
+    person: Option<String>,
+) -> Result<InvestmentInsights, AppError> {
     let today = state.today();
     let project = state.project()?;
-    let years = project.investments().insights(today);
+    let data = view_data(&project, person.as_deref())?;
+    let years = data.investments.insights(today);
     Ok(InvestmentInsights {
         axis: Axis::of_years(&years),
         years,
