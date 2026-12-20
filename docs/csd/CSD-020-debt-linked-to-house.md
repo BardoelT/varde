@@ -3,9 +3,9 @@ id: CSD-020
 title: Debt linked to a house
 status: approved
 owner: Thijs Bardoel
-version: 3.1
-last_updated: 04/11/2026
-related: [CSD-000, CSD-002, CSD-011, CSD-015, CSD-019, CSD-026]
+version: 3.2
+last_updated: 20/12/2026
+related: [CSD-000, CSD-002, CSD-011, CSD-015, CSD-019, CSD-026, CSD-041]
 ---
 
 # CSD-020: Debt linked to a house
@@ -295,6 +295,23 @@ The items below moved out of this CSD when the former CSD-020 v1.1 was split. Th
 | REQ-31, AC-31.1 | (moved to CSD-026 REQ-13, AC-13.1) |
 | REQ-32, AC-32.1 to AC-32.2 | (moved to CSD-026 REQ-14, AC-14.1 to AC-14.2) |
 
+**REQ-34: The shares of a linked debt** *(event-driven)*
+When the user links a debt to a house in the debt form, the app shall fill the shares of the debt with the shares of the house and leave them editable (CSD-041 REQ-8).
+
+```gherkin
+@AC-34.1
+Scenario: Shares follow the house
+  Given the house "Example Home" is owned 50.00% by "Me" and 50.00% by "Sam"
+  When the user links the debt "Example Mortgage" to it
+  Then the shares of the debt are 50.00% and 50.00%
+
+@AC-34.2
+Scenario: The shares stay editable
+  Given the debt of AC-34.1
+  When the user sets the shares to 100.00% for "Me" and saves
+  Then the debt is saved with 100.00% for "Me" and stays linked to "Example Home"
+```
+
 ## 5. Interfaces and contracts
 
 ```mermaid
@@ -339,6 +356,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 None. The former OQ-1 (Cancelled-adjusted repaid amount in the Debts overview) moved to CSD-026 and is answered by CSD-026 REQ-11.
 
 ## 9. Changelog
+- 3.2 (20/12/2026): A linked debt starts with the shares of its house (new REQ-34, CSD-041, GitHub issue 18). Back to `draft` until re-approved.
 - 3.1 (04/11/2026): The debts of a sold house can be edited: the link of a debt to a sold house is no longer locked, `HOUSE_LINKS_LOCKED_SOLD` is removed (REQ-16, AC-16.1 row removed, new AC-16.2), a closed debt links to a sold house without a prompt (REQ-17, new AC-17.6), and the closing fields of the debt form stay editable with a house chosen (REQ-30). The file check knows the `origin` of a settlement: a closing by sale must match the sale, a manual closing may sit on any debt on any date (REQ-33, AC-33.6 reworded, new AC-33.7, AC-33.8). Follows CSD-026 v3.0 and CSD-011 v3.2. Owner decisions from the grill-me interview of 04/11/2026. Back to `draft` until re-approved.
 - 3.0 (04/11/2026): The debt form shows the opening and closing fields of CSD-011 v3.0 (REQ-30); the file check requires the opening and accepts a settlement on a debt without a house link, as a manual closing (CSD-026 v2.0), while a settlement on a linked debt must match the sale (REQ-33, new AC-33.4 to AC-33.6; section 5). Owner decisions from the grill-me interview of 04/11/2026 (GitHub issue 51). Back to `draft` until re-approved (it was approved).
 - 2.0 (04/11/2026): Split into three CSDs, as decided by the owner. The house part (former REQ-1 to REQ-14) is now CSD-019 with the same numbers, and the settlement part (former REQ-18 to REQ-29, REQ-31, REQ-32) is now CSD-026 with fresh numbers (mapping in its changelog). This CSD keeps the debt link: REQ-15, REQ-16, REQ-17, REQ-30 and REQ-33 with their numbers; every moved item leaves a stub (section 4.3, the NG and CON lists). Title restored to "Debt linked to a house". REQ-17 points to CSD-026 REQ-3. Behaviour is unchanged. Back to `draft` until re-approved.

@@ -3,9 +3,9 @@ id: CSD-002
 title: Project file (save, open, new)
 status: approved
 owner: Thijs Bardoel
-version: 3.7
-last_updated: 11/12/2026
-related: [CSD-001, CSD-003, CSD-004, CSD-005, CSD-008, CSD-009, CSD-011, CSD-013, CSD-015, CSD-017, CSD-018, CSD-019, CSD-020, CSD-022, CSD-024, CSD-026, CSD-027, CSD-032, CSD-034, CSD-037, CSD-038]
+version: 3.8
+last_updated: 20/12/2026
+related: [CSD-001, CSD-003, CSD-004, CSD-005, CSD-008, CSD-009, CSD-011, CSD-013, CSD-015, CSD-017, CSD-018, CSD-019, CSD-020, CSD-022, CSD-024, CSD-026, CSD-027, CSD-032, CSD-034, CSD-037, CSD-038, CSD-041]
 ---
 
 # CSD-002: Project file (save, open, new)
@@ -349,7 +349,7 @@ Scenario Outline: The file cannot be opened
     | on a drive that is not mounted                       | PROJECT_OPEN_FAILED  |
     | in a folder that no longer exists                    | PROJECT_OPEN_FAILED  |
     | not a valid project file                             | PROJECT_INVALID_FILE |
-    | from a newer version of the app (format_version 8)   | PROJECT_FILE_NEWER   |
+    | from a newer version of the app (format_version 9)   | PROJECT_FILE_NEWER   |
 
 # @AC-11.2 (removed in v1.0): the notice is not repeated once the path is forgotten, see AC-12.2.
 ```
@@ -403,7 +403,7 @@ Scenario Outline: A file that exists but cannot be used keeps its path
   Examples:
     | problem                                            | code                 |
     | not a valid project file                           | PROJECT_INVALID_FILE |
-    | from a newer version of the app (format_version 8) | PROJECT_FILE_NEWER   |
+    | from a newer version of the app (format_version 9) | PROJECT_FILE_NEWER   |
 
 @AC-13.4
 Scenario Outline: A parent folder that is missing or unreadable keeps the path
@@ -468,15 +468,15 @@ Scenario: A name that exists only after appending asks first
 ```
 
 **REQ-16: Sections of the project file** *(ubiquitous)*
-The project file shall hold a `format_version` and the sections `income`, `investments`, `bank_accounts`, `debts`, `expenses`, `houses`, `settings`, `transactions`, `transaction_accounts`, `transaction_categories`, `transaction_rules` and `budgets`, and every section shall be present in every file the app writes.
+The project file shall hold a `format_version` and the sections `income`, `investments`, `bank_accounts`, `debts`, `expenses`, `houses`, `people`, `settings`, `transactions`, `transaction_accounts`, `transaction_categories`, `transaction_rules` and `budgets`, and every section shall be present in every file the app writes.
 
 ```gherkin
 @AC-16.1
 Scenario: A saved empty project has every section
   Given a new project
   When the user saves it to "example-a.varde"
-  Then the file has "format_version" 7
-  And the file has the sections "income", "investments", "bank_accounts", "debts", "expenses", "houses", "settings", "transactions", "transaction_accounts", "transaction_categories", "transaction_rules" and "budgets"
+  Then the file has "format_version" 8
+  And the file has the sections "income", "investments", "bank_accounts", "debts", "expenses", "houses", "people", "settings", "transactions", "transaction_accounts", "transaction_categories", "transaction_rules" and "budgets"
 ```
 
 **REQ-17: Strict schema** *(unwanted behaviour)*
@@ -507,7 +507,7 @@ If the `format_version` of a project file is higher than the version the app und
 ```gherkin
 @AC-18.1
 Scenario: File from a newer app version is rejected with its own message
-  Given a project file with "format_version" 8 and the app understands version 7
+  Given a project file with "format_version" 9 and the app understands version 8
   And the app holds 1 job in memory
   When the user opens it
   Then an error with code "PROJECT_FILE_NEWER" is shown
@@ -895,7 +895,7 @@ If the `format_version` of a project file is at least 1, lower than the version 
 ```gherkin
 @AC-29.1
 Scenario Outline: An older file is refused with its own message
-  Given a project file with "format_version" <version> and the app understands version 7
+  Given a project file with "format_version" <version> and the app understands version 8
   And the app holds 1 job in memory
   When the user opens it
   Then an error with code "PROJECT_FILE_OLDER" is shown
@@ -910,7 +910,7 @@ Scenario Outline: An older file is refused with its own message
 ```
 
 **REQ-30: A version 4 file is upgraded on opening** *(event-driven)*
-When the user opens a project file with `format_version` 4, the app shall open it as a version 5 project with an empty `budgets` section (CSD-037 REQ-12), then as a version 6 project by REQ-37 and as a version 7 project by REQ-38, without changing the file on disk and without marking the project unsaved, and the next save shall write it as version 7 after the backup copy of REQ-28. A file with `format_version` 4 that already holds a `budgets` section is invalid (REQ-17).
+When the user opens a project file with `format_version` 4, the app shall open it as a version 5 project with an empty `budgets` section (CSD-037 REQ-12), then as a version 6 project by REQ-37 and as a version 7 project by REQ-38, without changing the file on disk and without marking the project unsaved, and the next save shall write it as version 8 (REQ-39) after the backup copy of REQ-28. A file with `format_version` 4 that already holds a `budgets` section is invalid (REQ-17).
 
 ```gherkin
 @AC-30.1
@@ -921,11 +921,11 @@ Scenario: A version 4 file opens
   And "old.varde" is unchanged and the unsaved indicator is not shown
 
 @AC-30.2
-Scenario: The first save writes version 7
+Scenario: The first save writes version 8
   Given the project of AC-30.1 is open
   When the user saves it
   Then "old.varde.bak" is the original version 4 file
-  And "old.varde" has "format_version" 7 and the section "budgets"
+  And "old.varde" has "format_version" 8 and the section "budgets"
 
 @AC-30.3
 Scenario: A version 4 file with a budgets section
@@ -941,7 +941,7 @@ Scenario: Older versions are still refused
 ```
 
 **REQ-37: A version 5 file is upgraded on opening** *(event-driven)*
-When the user opens a project file with `format_version` 5, the app shall open it as a version 6 project in which every account of `transaction_accounts` has the bank `other` (CSD-034 REQ-10), then as a version 7 project by REQ-38, without changing the file on disk and without marking the project unsaved, and the next save shall write it as version 7 after the backup copy of REQ-28. The app cannot know the bank of an account, so it does not guess; the user chooses it with Edit, and until then the account has no import (CSD-034 REQ-11). A file with `format_version` 5 in which an account already has a `bank` is invalid (REQ-17).
+When the user opens a project file with `format_version` 5, the app shall open it as a version 6 project in which every account of `transaction_accounts` has the bank `other` (CSD-034 REQ-10), then as a version 7 project by REQ-38, without changing the file on disk and without marking the project unsaved, and the next save shall write it as version 8 (REQ-39) after the backup copy of REQ-28. The app cannot know the bank of an account, so it does not guess; the user chooses it with Edit, and until then the account has no import (CSD-034 REQ-11). A file with `format_version` 5 in which an account already has a `bank` is invalid (REQ-17).
 
 ```gherkin
 @AC-37.1
@@ -952,11 +952,11 @@ Scenario: A version 5 file opens
   And "old.varde" is unchanged and the unsaved indicator is not shown
 
 @AC-37.2
-Scenario: The first save writes version 7
+Scenario: The first save writes version 8
   Given the project of AC-37.1 is open
   When the user saves it
   Then "old.varde.bak" is the original version 5 file
-  And "old.varde" has "format_version" 7 and the "bank" "other" on the account
+  And "old.varde" has "format_version" 8 and the "bank" "other" on the account
 
 @AC-37.3
 Scenario: A version 5 file with a bank
@@ -972,7 +972,7 @@ Scenario: A version 4 file passes through both upgrades
 ```
 
 **REQ-38: A version 6 file is upgraded on opening** *(event-driven)*
-When the user opens a project file with `format_version` 6, the app shall open it as a version 7 project in which every job of `income` has a `colour_slot` (CSD-001 REQ-33), without changing the file on disk and without marking the project unsaved, and the next save shall write it as version 7 after the backup copy of REQ-28. The slots are given in the order of the jobs' start dates, oldest first, ties by employer name (case-insensitive) and then by job id, each job getting the slot CSD-001 REQ-33 gives at creation (so 0, 1, 2 and so on, and slot 0 again for a ninth job). A file with `format_version` 6 in which a job already has a `colour_slot` is invalid (REQ-17).
+When the user opens a project file with `format_version` 6, the app shall open it as a version 7 project in which every job of `income` has a `colour_slot` (CSD-001 REQ-33), without changing the file on disk and without marking the project unsaved, and the next save shall write it as version 8 (REQ-39) after the backup copy of REQ-28. The slots are given in the order of the jobs' start dates, oldest first, ties by employer name (case-insensitive) and then by job id, each job getting the slot CSD-001 REQ-33 gives at creation (so 0, 1, 2 and so on, and slot 0 again for a ninth job). A file with `format_version` 6 in which a job already has a `colour_slot` is invalid (REQ-17).
 
 ```gherkin
 @AC-38.1
@@ -983,11 +983,11 @@ Scenario: A version 6 file opens
   And "old.varde" is unchanged and the unsaved indicator is not shown
 
 @AC-38.2
-Scenario: The first save writes version 7
+Scenario: The first save writes version 8
   Given the project of AC-38.1 is open
   When the user saves it
   Then "old.varde.bak" is the original version 6 file
-  And "old.varde" has "format_version" 7 and the "colour_slot" of each job
+  And "old.varde" has "format_version" 8 and the "colour_slot" of each job
 
 @AC-38.3
 Scenario: A version 6 file with a colour slot
@@ -1267,6 +1267,42 @@ Scenario: An invalid path is ignored at start
   Then the project of "example-a.varde" is opened as at any start (REQ-8)
 ```
 
+**REQ-39: A version 7 file is upgraded on opening** *(event-driven)*
+When the user opens a project file with `format_version` 7, the app shall open it as a version 8 project with a `people` section of one adult named "Me", every bank account, investment account, house and debt owned 100.00% by that person, and every job owned by that person (CSD-041 REQ-14), without changing the file on disk and without marking the project unsaved, and the next save shall write it as version 8 after the backup copy of REQ-28. A file with `format_version` 7 that has a `people` section or an `owners` list is invalid (REQ-17).
+
+```gherkin
+@AC-39.1
+Scenario: A version 7 file opens
+  Given a valid project file "old.varde" with "format_version" 7 and the bank account "Example Current"
+  When the user opens it
+  Then the project has one adult "Me" who owns "Example Current" 100.00%
+  And "old.varde" is unchanged and the unsaved indicator is not shown
+
+@AC-39.2
+Scenario: The first save writes version 8
+  Given the project of AC-39.1 is open
+  When the user saves it
+  Then "old.varde.bak" is the original version 7 file
+  And "old.varde" has "format_version" 8, the section "people" and the "owners" of the account
+
+@AC-39.3
+Scenario: A version 7 file with people
+  Given a project file with "format_version" 7 and a "people" section
+  When the user opens it
+  Then it is rejected with error code "PROJECT_INVALID_FILE"
+```
+
+**REQ-40: The household in the file is validated** *(unwanted behaviour)*
+If a version 8 project file has shares that do not add up to 100.00, an unknown person id, a job owned by a child, a duplicate person name or no adult, then the app shall reject it with the error code `PROJECT_INVALID_FILE` and leave the open project unchanged (CSD-041 REQ-15).
+
+```gherkin
+@AC-40.1
+Scenario: Shares of 60.00 and 30.00
+  Given a version 8 project file in which the shares of an account are 60.00 and 30.00
+  When the user opens it
+  Then it is rejected with error code "PROJECT_INVALID_FILE"
+```
+
 ## 5. Interfaces and contracts
 
 Menu: Rust builds the File menu items `project-new`, `project-open`, `project-save` and `project-save-as`. Choosing one emits the event `menu-action` with the item id to the frontend, which runs the flow of the action, including the confirmations of REQ-7.
@@ -1275,7 +1311,7 @@ Open Recent (REQ-31 to REQ-33): Rust builds the submenu from the recent list and
 
 Commands: `take_startup_notice()` (returns the REQ-11 notice once, then nothing), `new_project()`, `open_project()`, `open_recent_project(index)`, `open_pending_file()`, `save_project()`, `save_project_as()`, `project_status()` (returns whether there are unsaved changes and whether a path is set) and `quit_app()` (quits without asking: the frontend has already confirmed, REQ-4). The save and open commands show the native dialog themselves and take no path from the frontend. `open_recent_project` takes an index, never a path.
 
-Project file: JSON with the extension `.varde`, a top-level integer `format_version` (currently 7) and amounts as decimal strings with at most two decimals (CSD-000 CON-8, REQ-19). Each capability owns one section, and all sections are required (REQ-16):
+Project file: JSON with the extension `.varde`, a top-level integer `format_version` (currently 8) and amounts as decimal strings with at most two decimals (CSD-000 CON-8, REQ-19). Each capability owns one section, and all sections are required (REQ-16):
 
 | Section | Capability |
 |---|---|
@@ -1285,6 +1321,7 @@ Project file: JSON with the extension `.varde`, a top-level integer `format_vers
 | `debts` | Debts (CSD-011) |
 | `expenses` | Expenses (CSD-013) |
 | `houses` | Houses (CSD-015, CSD-019) |
+| `people` | The people of the household (CSD-041) |
 | `settings` | Project settings (CSD-003) |
 | `transactions` | Bank transactions (CSD-032) |
 | `transaction_accounts` | The accounts the transactions belong to, each with its bank (CSD-034) |
@@ -1350,6 +1387,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-7: (resolved 06/12/2026) Should a version 5 file be upgraded in the app on opening or by the script of REQ-20? In the app, as REQ-30 does for version 4 (REQ-37); the script is not changed.
 
 ## 9. Changelog
+- 3.8 (20/12/2026): The project file has `format_version` 8: a `people` section and owners on accounts, investment accounts, houses, debts and jobs (CSD-041, GitHub issue 18). A version 7 file is upgraded in the app on opening (new REQ-39), the household is validated (new REQ-40), and the examples of newer and older files move up by one version. Back to `draft` until re-approved.
 - 3.7 (11/12/2026): The project file has `format_version` 7: every job has a required `colour_slot` (CSD-001 v2.3 REQ-33, for the per-job income chart of CSD-006 v1.5, GitHub issue 107). A version 6 file is upgraded in the app on opening, the jobs getting slots in start order (new REQ-38, AC-38.1 to AC-38.4; REQ-29, REQ-30, REQ-37 and section 5 follow); the examples of a newer file are version 8. `examples/example.varde` is regenerated (REQ-21). Back to `draft` until re-approved.
 - 3.6 (06/12/2026): The project file has `format_version` 6: every transaction account has a required `bank` (CSD-034 v0.4 REQ-10, GitHub issue 106). A version 5 file is upgraded in the app on opening, the accounts getting the bank `other` (new REQ-37, AC-37.1 to AC-37.4; NG-7, REQ-29, REQ-30 and section 5 follow); the examples of a newer file are version 7. `examples/example.varde` is regenerated (REQ-21). Back to `draft` until re-approved.
 - 3.5 (27/11/2026): Open Recent and opening a file by double-click (GitHub issue 69): new section 4.2 with REQ-31 to REQ-36 (recent list of 10 paths, the Open Recent submenu with Clear Menu, choosing a recent file, the `.varde` file association, opening while the app runs, opening at start); NG-5 narrowed, NG-6 removed; REQ-8, REQ-10 and REQ-11 point to the recent list; CON-7 moves the remembered path to `recent-projects.json`; new CON-8, CON-9 (single-instance plugin and `tauri.conf.json` need approval); section 5 and 7 follow. Amends CSD-038 (NG-4, REQ-7, CON-2). Owner decisions from the grill-me interview of 27/11/2026. Back to `draft` until re-approved.

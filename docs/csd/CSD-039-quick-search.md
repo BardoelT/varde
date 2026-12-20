@@ -3,9 +3,9 @@ id: CSD-039
 title: Quick search and jump (⌘K)
 status: draft
 owner: Thijs Bardoel
-version: 0.3
+version: 0.4
 last_updated: 20/12/2026
-related: [CSD-000, CSD-022, CSD-024, CSD-028, CSD-030, CSD-032, CSD-034, CSD-035, CSD-038]
+related: [CSD-000, CSD-022, CSD-024, CSD-028, CSD-030, CSD-032, CSD-034, CSD-035, CSD-038, CSD-041]
 ---
 
 # CSD-039: Quick search and jump (⌘K)
@@ -128,7 +128,8 @@ The palette shall find the pages and the records below, matching on the texts in
 
 | Kind | Found by | Secondary text | Opens |
 |---|---|---|---|
-| Page | the name in the left pane (Dashboard, Income, Expenses, Transactions, Bank accounts, Investments, Houses, Debts, Net worth, Ratios, Settings) | its group, such as "Wealth" | that page |
+| Page | the name in the left pane (Dashboard, Household, Income, Expenses, Transactions, Bank accounts, Investments, Houses, Debts, Net worth, Ratios, Settings) | its group, such as "Wealth" | that page |
+| Person | name | role (Adult or Child) | Household, the person highlighted |
 | Job | employer, title | title, if any | Income, tab "Jobs" |
 | Paycheck, annual statement | employer, month (`YYYY-MM`) or year | employer | Income, tab "Paychecks and statements" |
 | Investment account | name | none | Investments, tab "Accounts" |
@@ -158,6 +159,7 @@ Scenario Outline: One of each kind is found
 
   Examples:
     | record                                               | query            | kind         | page          | tab                      |
+    | the person "Sam"                                     | sam              | Person       | Household     | none                     |
     | the job "Example Employer"                           | example employer | Job          | Income        | Jobs                     |
     | a paycheck of "Example Employer" for 2026-10         | 2026-10          | Paycheck     | Income        | Paychecks and statements |
     | the bank account "Example Current" of "Example Bank" | example bank     | Bank account | Bank accounts | Accounts                 |
@@ -559,6 +561,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-2: (resolved 20/12/2026) No account can be closed today, so only "Sold" and "Settled" exist (REQ-8).
 
 ## 9. Changelog
+- 0.4 (20/12/2026): People are found by name and open the page Household (REQ-4, CSD-041 REQ-16, GitHub issue 18).
 - 0.3 (20/12/2026): REQ-22, a search field at the top right of the page header that opens the palette, so the search can be found without knowing ⌘K.
 - 0.2 (20/12/2026): built. REQ-4 follows the fields the app really has (an account has only a name, a job has an employer and a title, a transaction account has a bank; no provider, address or lender), REQ-8 has no "Closed" label, CON-3 says the frontend matches the page names, OQ-1 and OQ-2 resolved, and the Budgets row is explained under REQ-4. `search` takes an optional `kind` (section 5).
 - 0.1 (20/12/2026): initial draft, from GitHub issue 67 and the interview. Extends CSD-024 (View menu item, NG-4) and CSD-038 (Windows shortcut), which are amended to refer to it.

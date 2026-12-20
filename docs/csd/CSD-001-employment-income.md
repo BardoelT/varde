@@ -3,9 +3,9 @@ id: CSD-001
 title: Employment income tracking
 status: approved
 owner: Thijs Bardoel
-version: 2.3
-last_updated: 11/12/2026
-related: [CSD-000, CSD-002, CSD-003, CSD-006, CSD-025, CSD-035]
+version: 2.4
+last_updated: 20/12/2026
+related: [CSD-000, CSD-002, CSD-003, CSD-006, CSD-025, CSD-035, CSD-041]
 ---
 
 # CSD-001: Employment income tracking
@@ -887,6 +887,34 @@ Scenario: Editing a job keeps its slot
   Then it still has colour slot 2
 ```
 
+**REQ-34: A job has an owner** *(event-driven)*
+When the project has more than one person and the user adds or edits a job, the app shall show the field "Person" with the adults of the household, save exactly one owner (default: the first adult), and let the annual statements and paychecks of the job follow its owner (CSD-041 REQ-9).
+
+```gherkin
+@AC-34.1
+Scenario: Choose the owner of a job
+  Given a project with the adults "Me" and "Sam"
+  When the user adds the job "Example Employer" with the person "Sam"
+  Then the job is owned by "Sam" and so are its paychecks and annual statements
+
+@AC-34.2
+Scenario: One person, no field
+  Given a project with one person
+  When the user opens the form "Add job"
+  Then there is no field "Person" and the job is owned by that person
+```
+
+**REQ-35: Yearly totals follow the person filter** *(state-driven)*
+While a person is selected in the person filter (CSD-041 REQ-10), the app shall show on the page Income only the jobs of that person, with the yearly totals of those jobs.
+
+```gherkin
+@AC-35.1
+Scenario: Totals of one person
+  Given "Me" owns "Example Employer" with a total gross of 40000.00 in 2026 and "Sam" owns "Example Agency" with 20000.00
+  When "Sam" is selected
+  Then the yearly total of 2026 is 20000.00 and "Example Employer" is not listed
+```
+
 ## 5. Interfaces and contracts
 
 Dates: the job start and end dates are shown and typed as dd/mm/yyyy (REQ-22). Rust validates the dates as typed. Dates returned by the commands and stored in the project file are ISO 8601 (`YYYY-MM-DD`), and the frontend formats them as dd/mm/yyyy for display. Months are `YYYY-MM` everywhere.
@@ -962,6 +990,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-7: (reversed in v1.1) Deleting a paycheck or an annual statement asks for confirmation, see REQ-31.
 
 ## 9. Changelog
+- 2.4 (20/12/2026): Household (CSD-041, GitHub issue 18): a job has one owner (new REQ-34), and the page follows the person filter (new REQ-35). NG: a job cannot be split between people. Back to `draft` until re-approved.
 - 2.3 (11/12/2026): A job gets a stored colour slot at creation (new REQ-33, AC-33.1 to AC-33.5), as bank accounts do (CSD-009 REQ-3), for the per-job income chart of CSD-006 v1.5 (GitHub issue 107); the project file changes with it (CSD-002 v3.7). Back to `draft` until re-approved.
 - 2.2 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 2.1 (04/11/2026): Wording follows the UI; no behaviour change: the add form labels the period field "Month" or "Year" with the placeholder "yyyy-mm" (maximum length 7) or a four-digit year (maximum length 4) (AC-28.1, AC-28.2). Back to `draft` until re-approved.

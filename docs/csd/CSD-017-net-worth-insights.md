@@ -3,9 +3,9 @@ id: CSD-017
 title: Net worth insights
 status: approved
 owner: Thijs Bardoel
-version: 1.3
-last_updated: 04/11/2026
-related: [CSD-000, CSD-007, CSD-010, CSD-012, CSD-016, CSD-019, CSD-024, CSD-025]
+version: 1.4
+last_updated: 20/12/2026
+related: [CSD-000, CSD-007, CSD-010, CSD-012, CSD-016, CSD-019, CSD-024, CSD-025, CSD-041]
 ---
 
 # CSD-017: Net worth insights
@@ -350,6 +350,23 @@ Scenario: A year after the current year is not partial
   And 2027 is not marked partial
 ```
 
+**REQ-16: The page follows the person filter** *(state-driven)*
+While a person is selected in the person filter (CSD-041 REQ-10), the page Net worth shall draw the series and figures of that person's shares, and the household figures otherwise.
+
+```gherkin
+@AC-16.1
+Scenario: Net worth of one person
+  Given "Me" and "Sam" each own 50.00% of a bank account with a balance of 10000.00 at the end of 2026 and nothing else
+  When "Sam" is selected
+  Then the net worth of 2026 is 5000.00
+
+@AC-16.2
+Scenario: The household is the sum of the full amounts
+  Given the account of AC-16.1
+  When "Household" is selected
+  Then the net worth of 2026 is 10000.00
+```
+
 ## 5. Interfaces and contracts
 
 Command: `get_net_worth_insights()` returns the series, oldest year first, and an empty list when no area has a record:
@@ -393,6 +410,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-1: (resolved 03/11/2026) A record dated in a year after the current year is accepted and the series extends to the latest year with a record, at most 50 years back from that year (REQ-2, REQ-15). A year after the current year is not marked partial.
 
 ## 9. Changelog
+- 1.4 (20/12/2026): The page follows the person filter (new REQ-16, CSD-041, GitHub issue 18). Back to `draft` until re-approved.
 - 1.3 (04/11/2026): Live references follow the split of the former CSD-020: the held-at-year-end rule and the sale proceeds are CSD-019 REQ-10 and REQ-11 (definition of Houses, the net-worth dip requirement); no behaviour change. Back to `draft` until re-approved.
 - 1.2 (03/11/2026): Verification (section 7) lists the real test filters and the ACs that no named test covers yet; claims of tests that do not exist are removed.
 - 1.1 (03/11/2026): Resolved OQ-1: the series runs from the earliest year with a record to the later of the current year and the latest year with a record, so future years get a slot (REQ-2, AC-2.3, REQ-15, AC-15.2 changed, AC-15.3 new), and spans at most 50 years back from its last year, older records still count (AC-2.4). Back to `draft` until re-approved.

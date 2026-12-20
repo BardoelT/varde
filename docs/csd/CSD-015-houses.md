@@ -3,9 +3,9 @@ id: CSD-015
 title: Houses
 status: approved
 owner: Thijs Bardoel
-version: 2.2
-last_updated: 18/11/2026
-related: [CSD-000, CSD-002, CSD-003, CSD-009, CSD-011, CSD-016, CSD-019, CSD-020, CSD-026, CSD-035]
+version: 2.3
+last_updated: 20/12/2026
+related: [CSD-000, CSD-002, CSD-003, CSD-009, CSD-011, CSD-016, CSD-019, CSD-020, CSD-026, CSD-035, CSD-041]
 ---
 
 # CSD-015: Houses
@@ -1021,6 +1021,40 @@ Scenario: A house without a purchase is an invalid file
   Then it is rejected with the error code "PROJECT_INVALID_FILE"
 ```
 
+**REQ-29: Owners of a house** *(event-driven)*
+When the project has more than one person and the user adds or edits a house, the app shall show the "Owners" block of CSD-041 REQ-7, save the shares so that they add up to 100.00%, and default a new house to 100.00% for the first adult. The project file holds the shares as `owners` (CSD-002 REQ-39).
+
+```gherkin
+@AC-29.1
+Scenario: Joint ownership
+  Given a project with "Me" and "Sam"
+  When the user adds the house "Example Home" with 50.00 for "Me" and 50.00 for "Sam"
+  Then it is saved with the shares 50.00% and 50.00%
+
+@AC-29.2
+Scenario: Shares that do not add up
+  Given a project with "Me" and "Sam"
+  When the user saves the house "Example Home" with 60.00 for "Me" and 30.00 for "Sam"
+  Then the app shows "The shares must add up to 100.00%." and saves nothing
+```
+
+**REQ-30: The page follows the person filter** *(state-driven)*
+While a person is selected in the person filter (CSD-041 REQ-10), the page Houses shall list only the houses in which that person has a share above 0.00%, show the person's share of every amount with the tag "Share <share>%", and total the shares.
+
+```gherkin
+@AC-30.1
+Scenario: A share is shown
+  Given "Sam" owns 50.00% of the house "Example Home", which has a latest amount of 10000.00
+  When "Sam" is selected
+  Then its row shows 5000.00 with the tag "Share 50.00%"
+
+@AC-30.2
+Scenario: No share, not listed
+  Given "Sam" owns 0.00% of the house "Example Home"
+  When "Sam" is selected
+  Then it is not listed
+```
+
 ## 5. Interfaces and contracts
 
 Periods: a monthly valuation has period `YYYY-MM` and a yearly one `YYYY`, everywhere (UI, commands, project file). There is no lower or upper bound on a period. Months are shown to the user as `YYYY-MM` (CSD-000 CON-7).
@@ -1088,6 +1122,7 @@ None open. (OQ-1, the position in the left pane, is settled by REQ-26 and CSD-02
 - OQ-2: (resolved 03/11/2026) The sale fields keep the names `sell_date` and `sell_amount` in the data model, IPC and the project file (section 5, CSD-002, CSD-019).
 
 ## 9. Changelog
+- 2.3 (20/12/2026): Household (CSD-041, GitHub issue 18): houses have owner shares (new REQ-29) and the page follows the person filter (new REQ-30). Back to `draft` until re-approved.
 - 2.2 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 2.1 (04/11/2026): Wording follows the UI; no behaviour change: period field label and placeholder (AC-16.1, AC-16.2), amounts grouped as in CSD-022 AC-10.1 and the table dash written as "—" (AC-21.2, AC-21.3, AC-21.8, AC-22.2). Back to `draft` until re-approved.
 - 2.0 (04/11/2026): A typed value with more than two decimals is rounded half-up instead of rejected (CSD-000 CON-8 v4.0): new REQ-28 (AC-28.1 to AC-28.3), REQ-10 applies to the rounded value, the AC-10.1 row for 1000.999 and the code `HOUSE_VALUATION_VALUE_PRECISION` are removed, CON-11 updated. CSD-019 REQ-15 does the same for purchase and sell amounts. Owner decision. Back to `draft` until re-approved.
