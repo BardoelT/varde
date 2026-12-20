@@ -16,6 +16,7 @@ pub mod number_format;
 pub mod preferences;
 pub mod project_data;
 pub mod ratios;
+pub mod search;
 pub(crate) mod series;
 pub mod settings;
 pub mod transactions;

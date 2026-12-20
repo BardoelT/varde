@@ -12,7 +12,7 @@ use time::UtcOffset;
 
 use commands::{
     bank_accounts, dashboard, debts, expenses, houses, income, investments, net_worth, preferences,
-    project, ratios, settings, transactions, updates, AppState,
+    project, ratios, search, settings, transactions, updates, AppState,
 };
 
 /// The label of the one window.
@@ -219,6 +219,7 @@ fn configure_with<R: Runtime>(
             transactions::add_transaction_rules,
             net_worth::get_net_worth_insights,
             ratios::get_ratios,
+            search::search,
             dashboard::get_dashboard,
             settings::get_settings,
             settings::set_currency,

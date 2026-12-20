@@ -11,6 +11,7 @@ pub mod net_worth;
 pub mod preferences;
 pub mod project;
 pub mod ratios;
+pub mod search;
 pub mod settings;
 pub mod transactions;
 pub mod updates;
