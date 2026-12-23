@@ -3,9 +3,9 @@
 // shared/yearly-chart.js; this file supplies what is specific to income.
 import { $ } from '../shared/dom.js';
 import { formatAmount, formatLabel } from '../shared/format.js';
-import { svg, swatch, noSwatch, legendLabel, nameLabel, tooltipRow } from '../shared/chart.js';
+import { swatch, noSwatch, legendLabel, nameLabel, tooltipRow } from '../shared/chart.js';
 import { createYearlyChart, isNegative, yearLabel } from '../shared/yearly-chart.js';
-import { fillLegend, initInsightsTabs, tooltipFrame, yearLabelLines } from '../shared/insights-page.js';
+import { fillLegend, initInsightsTabs, markerDecorator, tooltipFrame } from '../shared/insights-page.js';
 import { t } from '../shared/i18n.js';
 
 /** The stacked series, bottom to top: the Rust field, the legend key (the series of its pieces) and the label (in the chosen language). */
@@ -28,6 +28,10 @@ const piecesOf = (row) => (view === 'job' ? row.job_pieces : row.pieces);
 
 /** How a received piece looks: by component its series names the colour class, by job the stored colour slot does. */
 function pieceStyle(row, piece) {
+  // The pension saving hangs from the top in both views; it belongs to no part and no job (CSD-006 REQ-26).
+  if (piece.series === 'pension') {
+    return { cssClass: 'bar-pension', label: `${t('Pension saved')}, ${row.year}, ${formatAmount(row.pension_saved)}` };
+  }
   if (view === 'job') {
     const job = jobOf(piece.series);
     const total = row.job_totals.find((entry) => entry.series === piece.series);
@@ -42,7 +46,18 @@ function jobsTopToBottom(row) {
   return row.job_totals.filter((entry) => drawn.has(entry.series)).reverse();
 }
 
+/** Whether a year with entries has a pension saving (CSD-006 REQ-27). */
+const hasSaving = (row) => row.entry_count > 0 && (row.pension_saved ?? '0.00') !== '0.00';
+
+/** The description of a year, with the pension figures after it (CSD-006 REQ-27). */
 function describe(row) {
+  const parts = [describeGross(row)];
+  if (hasSaving(row)) parts.push(t('pension saved {amount}', { amount: formatAmount(row.pension_saved) }));
+  if (row.marker) parts.push(t('gross after pension {amount}', { amount: formatAmount(row.after_pension) }));
+  return parts.join(', ');
+}
+
+function describeGross(row) {
   const growth =
     row.growth_percent === null ? t('no growth figure') : t('growth {percent}', { percent: formatLabel(row.growth_label) });
   if (view === 'job') {
@@ -83,19 +98,24 @@ function tooltipContent(row) {
     : [
         ...pieceRows,
         ...tooltipRow(null, noSwatch(), t('Total gross'), formatAmount(row.total_gross)),
+        ...(hasSaving(row) ? tooltipRow('pension', swatch('pension'), t('Pension saved'), formatAmount(row.pension_saved)) : []),
+        ...(row.marker ? tooltipRow('marker', swatch('marker'), t('Gross after pension'), formatAmount(row.after_pension)) : []),
         ...tooltipRow(null, noSwatch(), t('Growth'), formatLabel(row.growth_label), negative ? 'negative' : ''),
       ];
   return tooltipFrame({ row, partialNote: t('Partial year: entries so far'), emptyNote: t('No entries'), isEmpty, rows });
 }
 
-/** The legend: one item per stacked series, the pay components or the jobs; hovering one highlights it in every year. */
+/** The legend: one item per stacked series, the pay components or the jobs, then pension saved when a year has one and the marker; hovering one highlights it in every year. */
 function buildLegend() {
-  fillLegend(
-    'income-insights',
-    view === 'job'
+  const item = (key, label) => [key, swatch(key), legendLabel(label)];
+  const saving = answer?.years.some((row) => row.pieces.some((piece) => piece.series === 'pension'));
+  fillLegend('income-insights', [
+    ...(view === 'job'
       ? jobs().map((job) => [job.key, swatch(`slot-${job.colour_slot}`), nameLabel(job.name)])
-      : segments().map(([, key, label]) => [key, swatch(key), legendLabel(label)]),
-  );
+      : segments().map(([, key, label]) => item(key, label))),
+    ...(saving ? [item('pension', t('Pension saved'))] : []),
+    item('marker', t('Gross after pension')),
+  ]);
 }
 
 /** Shows the pressed state of the toggle for the current view, and the toggle itself only while there is a chart. */
@@ -121,12 +141,13 @@ const chart = createYearlyChart({
   pieceStyle,
   describe,
   tooltipContent,
-  /** The growth percentage above the bar, the same in both views. */
-  decorate(row, { centre, barTop }) {
-    const negative = isNegative(row.growth_label);
-    return [svg('text', { class: `chart-growth${negative ? ' negative' : ''}`, x: centre, y: barTop - 6 }, formatLabel(row.growth_label))];
-  },
-  labelLines: yearLabelLines,
+  /** The line at gross after pension, as Rust delivers it (CSD-006 REQ-25). */
+  decorate: markerDecorator,
+  /** The year, and the growth percentage on a second line, clear of the marker label (CSD-006 REQ-8). */
+  labelLines: (row) => [
+    { text: yearLabel(row), className: 'chart-year' },
+    { text: formatLabel(row.growth_label), className: `chart-percent${isNegative(row.growth_label) ? ' negative' : ''}` },
+  ],
 });
 
 /** Switches the view without asking Rust again (CSD-006 REQ-19). */

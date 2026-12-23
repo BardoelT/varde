@@ -1640,7 +1640,8 @@ fn test_csd025_ac_3_2_income_pieces_stack_salary_holiday_and_bonus() {
             ("bonus", "32400.00".to_owned(), "33000.00".to_owned()),
         ]
     );
-    assert!(year.marker.is_none());
+    // CSD-006 REQ-25: without a pension saving the marker stands at the total.
+    assert_eq!(year.marker.as_ref().unwrap().value, year.total_gross);
     let axis = crate::domain::charts::Axis::of_years(&series);
     assert!(axis.ticks.last().unwrap().value >= year.total_gross);
     assert!(series.iter().all(|y| y.pieces.iter().all(|p| !p.hangs)));

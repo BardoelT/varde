@@ -33,6 +33,8 @@ pub struct PersonYear {
     pub totals: IncomeYearlyTotal,
     /// Their pension savings of the year.
     pub pension_saved: Money,
+    /// Their total gross minus those savings, never below 0.00 (REQ-15).
+    pub after_pension: Money,
     /// None without rates or outside euros.
     pub tax_saved: Option<Money>,
     /// The income taxed at the highest applied rate.
@@ -49,6 +51,8 @@ pub struct YearRow {
     pub totals: IncomeYearlyTotal,
     /// The pension savings of the year.
     pub pension_saved: Money,
+    /// The total gross minus what each adult saved of their own (REQ-15).
+    pub after_pension: Money,
     /// False outside euros: the tax columns are hidden (REQ-11).
     pub tax_shown: bool,
     /// The current year, which starts open (REQ-9).
@@ -189,11 +193,13 @@ pub fn yearly_rows(
             let figures = tax_shown
                 .then(|| estimate(year, totals.total_gross, saved))
                 .flatten();
+            let after_pension = taxable(totals.total_gross, saved);
             by_year.entry(year).or_default().push(PersonYear {
                 person_id: person.id,
                 name: person.name.clone(),
                 totals,
                 pension_saved: saved,
+                after_pension,
                 tax_saved: figures.map(|f| f.tax_saved),
                 room_amount: figures.map(|f| f.room_amount),
                 room_rate: figures.map(|f| f.room_rate),
@@ -207,17 +213,27 @@ pub fn yearly_rows(
             let mut totals = empty_total(year);
             let mut pension_saved = Money::ZERO;
             let mut tax_saved: Option<Money> = None;
+            let mut taken_off = Money::ZERO;
             for person in &people {
                 add(&mut totals, &person.totals);
                 pension_saved = pension_saved.saturating_add(person.pension_saved);
+                taken_off = taken_off.saturating_add(
+                    person
+                        .totals
+                        .total_gross
+                        .checked_sub(person.after_pension)
+                        .unwrap_or(Money::ZERO),
+                );
                 if let Some(own) = person.tax_saved {
                     tax_saved = Some(tax_saved.unwrap_or(Money::ZERO).saturating_add(own));
                 }
             }
             let single = (!grouped).then(|| people.first()).flatten();
+            let after_pension = taxable(totals.total_gross, taken_off);
             YearRow {
                 totals,
                 pension_saved,
+                after_pension,
                 tax_shown,
                 current: year == today_year,
                 tax_saved,

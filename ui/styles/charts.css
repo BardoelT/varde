@@ -28,6 +28,8 @@
 .swatch.deposits, .bar-deposits { background: var(--series-deposits); fill: var(--series-deposits); }
 .swatch.growth-up, .bar-growth-up { background: var(--chart-gain); fill: var(--chart-gain); }
 .swatch.growth-down, .bar-growth-down { background: var(--chart-loss); fill: var(--chart-loss); }
+/* A pension saving takes from the gross as a loss does (CSD-006 REQ-26). */
+.swatch.pension, .bar-pension { background: var(--chart-loss); fill: var(--chart-loss); }
 /* One colour per bank colour slot (CSD-010 REQ-8). */
 .swatch.slot-0, .bar-slot-0 { background: var(--bank-0); fill: var(--bank-0); }
 .swatch.slot-1, .bar-slot-1 { background: var(--bank-1); fill: var(--bank-1); }
@@ -64,7 +66,7 @@
 .chart-inner [data-legend] { background: none; transition: opacity 140ms ease-out, stroke-width 140ms ease-out; }
 .chart-inner .partial .bar-salary, .chart-inner .partial .bar-holiday, .chart-inner .partial .bar-bonus,
 .chart-inner .partial .bar-opening, .chart-inner .partial .bar-deposits,
-.chart-inner .partial .bar-growth-up, .chart-inner .partial .bar-growth-down { opacity: .55; }
+.chart-inner .partial .bar-growth-up, .chart-inner .partial .bar-growth-down, .chart-inner .partial .bar-pension { opacity: .55; }
 .chart-inner .chart-year-group [data-legend].dim { opacity: .7; }
 .chart-inner .partial [class*="bar-slot-"], .chart-inner .partial [class*="bar-nw-"] { opacity: .55; }
 .chart-inner .partial [data-legend].dim { opacity: .4; }
@@ -74,10 +76,9 @@
 .chart-axis-label, .chart-year { fill: var(--muted); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .chart-axis-label { text-anchor: end; }
 .chart-year { text-anchor: middle; }
-.chart-growth, .chart-percent { font-size: 11px; font-weight: 500; text-anchor: middle; font-variant-numeric: tabular-nums; }
-.chart-growth { fill: var(--text); }
+.chart-percent { font-size: 11px; font-weight: 500; text-anchor: middle; font-variant-numeric: tabular-nums; }
 .chart-percent { fill: var(--muted); }
-.chart-growth.negative, .chart-percent.negative { fill: var(--negative); }
+.chart-percent.negative { fill: var(--negative); }
 .chart-marker { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
 .chart-inner .chart-year-group .chart-marker.hl { stroke-width: 3; }
 .partial .chart-marker { stroke-dasharray: 5 3; }

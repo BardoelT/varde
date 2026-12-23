@@ -3,9 +3,9 @@ id: CSD-006
 title: Income insights
 status: approved
 owner: Thijs Bardoel
-version: 1.5
-last_updated: 11/12/2026
-related: [CSD-000, CSD-001, CSD-002, CSD-003, CSD-004, CSD-007, CSD-025, CSD-035]
+version: 1.6
+last_updated: 23/12/2026
+related: [CSD-000, CSD-001, CSD-002, CSD-003, CSD-004, CSD-007, CSD-025, CSD-035, CSD-040, CSD-041]
 ---
 
 # CSD-006: Income insights
@@ -21,6 +21,7 @@ The Income page lists jobs, paychecks and a table of yearly totals, but a table 
 - A yearly stacked bar chart over all jobs, with growth per year and a tooltip.
 - A toggle on that chart between the split by pay component and the split by job (REQ-19 to REQ-24).
 - Its empty states.
+- Gross after pension on the chart, in both views (REQ-25 to REQ-28, CSD-040).
 
 ### 2.2 Non-goals
 - NG-1: A monthly view, or any granularity other than a calendar year.
@@ -40,6 +41,7 @@ The Income page lists jobs, paychecks and a table of yearly totals, but a table 
 | **Growth** | The change in total gross of a year against the year before, in percent, with two decimals (CSD-000 CON-8). |
 | **Job series** | The pieces of one job in the by-job view: its total gross per year. Its name is the employer, or "Employer (Title)" when another job with an entry has the same employer, or "Employer (dd/mm/yyyy)" with the start date when the title is the same too (REQ-20). |
 | **View** | What the stacked bars are split into: **By pay component** (gross salary, holiday pay, bonus; the default) or **By job**. |
+| **Saved amount, gross after pension** | As in CSD-040 section 3, for the persons shown (CSD-041). |
 | **Entry** | A paycheck of a monthly job or an annual statement of a yearly job (CSD-001). |
 
 ## 4. Requirements
@@ -246,7 +248,7 @@ Scenario: Current year is marked
 ```
 
 **REQ-8: Growth labels** *(ubiquitous)*
-The Insights tab shall show the growth of each year with a growth value next to its bar as "+x.xx%" or "-x.xx%", "0.00%" for no change (also for a decrease that rounds to 0.00, without a sign) and "–" for no growth, using the negative colour only for decreases.
+The Insights tab shall show the growth of each year with a growth value as a second line under its year label, as "+x.xx%" or "-x.xx%", "0.00%" for no change (also for a decrease that rounds to 0.00, without a sign) and "–" for no growth, using the negative colour only for decreases.
 
 ```gherkin
 @AC-8.1
@@ -533,7 +535,7 @@ Scenario: The name is plain text
 ```
 
 **REQ-22: Growth in the by-job view** *(ubiquitous)*
-In the view By job the Insights tab shall show the growth of each year above its bar exactly as REQ-5, REQ-6 and REQ-8 give it for the total gross. There is no growth per job.
+In the view By job the Insights tab shall show the growth of each year under its year label exactly as REQ-5, REQ-6 and REQ-8 give it for the total gross. There is no growth per job.
 
 ```gherkin
 @AC-22.1
@@ -590,6 +592,76 @@ Scenario: Deleting a job does not recolour the others
   Then "Example Agency" still has the colour of slot 1
 ```
 
+**REQ-25: Marker at gross after pension** *(ubiquitous)*
+In both views the Insights tab shall draw for every year with entries the marker of CSD-025 REQ-7 at the year's gross after pension, so at the total gross in a year without a pension saving. A year without entries has no marker, also when it has a pension saving. The growth percentage stays that of the total gross (REQ-5).
+
+```gherkin
+@AC-25.1
+Scenario: A year with a saving
+  Given 2025 has total gross 50000.00 and a saved amount of 5000.00
+  When the user opens the Insights tab
+  Then the 2025 bar has a marker at 45000.00 with the short label of 45000.00
+
+@AC-25.2
+Scenario: A year without a saving
+  Given 2024 has total gross 40000.00 and no pension saving
+  When the user opens the Insights tab
+  Then the 2024 bar has a marker at 40000.00
+
+@AC-25.3
+Scenario: A year without entries
+  Given 2023 has no entries and a pension saving of 1000.00
+  Then 2023 has no marker
+
+@AC-25.4
+Scenario: Both views
+  When the user switches to "By job"
+  Then the markers stay where they are
+```
+
+**REQ-26: Pension saved hangs from the top** *(event-driven)*
+When a year with entries has a gross after pension below its total gross, the Insights tab shall draw in both views one piece that hangs from the total gross down to the marker, in the negative colour, as a capital loss does on the Investments chart (CSD-007 REQ-7). It is not divided over the pay components or the jobs.
+
+```gherkin
+@AC-26.1
+Scenario: Hanging piece
+  Given 2025 has total gross 50000.00 and a saved amount of 5000.00
+  When the user opens the Insights tab
+  Then a piece hangs from 50000.00 down to 45000.00 in the negative colour
+
+@AC-26.2
+Scenario: No saving, no piece
+  Given 2024 has no pension saving
+  Then the 2024 bar has no hanging piece
+```
+
+**REQ-27: Legend and tooltip** *(ubiquitous)*
+The legend shall have the item "Gross after pension" for the marker, and the item "Pension saved" only when a year of the series has a hanging piece. The tooltip of a year with entries shall show, after "Total gross", the row "Pension saved" (only in a year with a saved amount, with the whole saved amount) and the row "Gross after pension", and then "Growth". The accessible label of the year shall name the same figures.
+
+```gherkin
+@AC-27.1
+Scenario: Tooltip rows
+  Given 2025 has total gross 50000.00 and a saved amount of 5000.00
+  When the user hovers over the 2025 bar
+  Then after "Total gross" the rows are "Pension saved" 5000.00, "Gross after pension" 45000.00 and "Growth"
+
+@AC-27.2
+Scenario: A project without pension savings
+  Given no pension saving
+  Then the legend has "Gross after pension" and no "Pension saved"
+```
+
+**REQ-28: Whose figures** *(state-driven)*
+While the person filter is "Household", the saved amounts and the gross after pension shall be summed as CSD-040 REQ-15 does, and while one person is selected they shall be that person's.
+
+```gherkin
+@AC-28.1
+Scenario: One person selected
+  Given "Alex" saved 2000.00 and "Sam" saved 5000.00 in 2026
+  When the user selects "Sam"
+  Then "Pension saved" of 2026 is 5000.00
+```
+
 ## 5. Interfaces and contracts
 
 Command: `get_income_insights()` returns the series, oldest year first:
@@ -620,6 +692,8 @@ The same command also returns `job_series` and, per year, the pieces and amounts
 
 The job series appear in the order of REQ-20, `job_pieces` use the piece format of CSD-025 section 5, and `job_totals` carry the amounts for the tooltip.
 
+From v1.6 each year also carries `pension_saved`, `after_pension` and, in a year with entries, `marker` (`{ "value", "label" }`, CSD-025 section 5). The hanging piece is the last of `pieces` and of `job_pieces`, with the series `pension` and `hangs` true. The axis ticks include the markers (CSD-025 REQ-3).
+
 `entry_count` stays in the payload (Rust-side use and tests) but the frontend does not display it, not in the tooltip and not elsewhere. `years` is empty when there are no entries. `growth_percent` is a decimal string with two decimals or `null`. Amounts are decimal strings. The text of the short axis labels is built by Rust and delivered with the series, and the frontend only displays it (format: CSD-025). Rust decides "today" (local time), the years, the partial flag and the growth, and the frontend only displays what it receives.
 
 ## 6. Constraints
@@ -649,6 +723,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 None. (The colour slot of a job is stored in the project file, owner decision of 11/12/2026: CSD-001 REQ-33, CSD-002 REQ-38.)
 
 ## 9. Changelog
+- 1.6 (23/12/2026): Gross after pension on the chart: a marker on every year with entries, a hanging "Pension saved" piece, legend and tooltip rows (new REQ-25 to REQ-28). The growth percentage moves under the year label, so it does not collide with the marker label (REQ-8, REQ-22; GitHub issue 133). Approved by the owner.
 - 1.5 (11/12/2026): The chart gets a toggle between the split by pay component and the split by job (GitHub issue 107): NG-2 narrowed, NG-8, REQ-19 to REQ-24, the job series in the command payload. A job's colour is a slot stored on the job (CSD-001 v2.3 REQ-33, CSD-002 v3.7 REQ-38, owner decision). Back to `draft` until re-approved.
 - 1.4 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 1.3 (03/11/2026): The copies of the look, size and motion text are gone; this CSD points to CSD-025 (REQ-13 to REQ-15 removed in favour of CSD-025 REQ-9 and REQ-10, REQ-16 and REQ-17 reduced to the pointer and the legend items, AC-16.x and AC-17.1, 17.2 removed). Back to `draft` until re-approved.

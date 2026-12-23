@@ -2,6 +2,9 @@
 export default {
   // Pension savings (CSD-040)
   'Pension saved': 'Pensioen ingelegd',
+  'Gross after pension': 'Bruto na pensioen',
+  'pension saved {amount}': 'pensioen ingelegd {amount}',
+  'gross after pension {amount}': 'bruto na pensioen {amount}',
   'Tax saved': 'Belasting bespaard',
   'Room in top bracket': 'Ruimte in hoogste schijf',
   'Extra pension saving': 'Extra pensioeninleg',

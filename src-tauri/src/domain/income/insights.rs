@@ -6,11 +6,11 @@ use crate::domain::money::Money;
 use rust_decimal::Decimal;
 use serde::Serialize;
 
-use crate::domain::charts::{percent_label, stack_from_zero, ChartYear, Marker, Piece};
+use crate::domain::charts::{percent_label, stack_from_zero, ChartYear, Marker, Piece, Rounding};
 use crate::domain::common::ColourSlot;
 use crate::domain::money::percent_of;
 
-use super::{Income, IncomeYearlyTotal, Job};
+use super::{Income, IncomeYearlyTotal, Job, YearRow};
 use crate::domain::common::{series_years, YearMonth};
 
 /// One year of the insights chart: sums over all jobs, whether the year is
@@ -38,7 +38,11 @@ pub struct IncomeInsightsYear {
     pub growth_label: String,
     /// The stacked pieces of the bar, bottom to top (CSD-025 section 5).
     pub pieces: Vec<Piece>,
-    /// Income has no marker; always `None`.
+    /// The pension savings of the year (CSD-006 REQ-27).
+    pub pension_saved: Money,
+    /// The total gross minus those savings (CSD-040 REQ-15).
+    pub after_pension: Money,
+    /// The line at gross after pension, in a year with entries (CSD-006 REQ-25).
     pub marker: Option<Marker>,
     /// The stacked pieces of the bar in the view By job, one per job with a
     /// total gross other than 0.00, in the order of the job series (CSD-006 REQ-21).
@@ -80,6 +84,43 @@ impl ChartYear for IncomeInsightsYear {
 
     fn marker(&self) -> Option<&Marker> {
         self.marker.as_ref()
+    }
+}
+
+/// Takes the pension savings of `rows` (the yearly totals of the same persons)
+/// off the chart: the marker moves to gross after pension, and what was taken
+/// off hangs from the top of the bar in both views (CSD-006 REQ-25, REQ-26).
+pub fn add_pension(years: &mut [IncomeInsightsYear], rows: &[YearRow]) {
+    for year in years {
+        let Some(row) = rows.iter().find(|row| row.totals.year == year.year) else {
+            continue;
+        };
+        year.pension_saved = row.pension_saved;
+        if year.entry_count == 0 {
+            continue;
+        }
+        let taken_off = row
+            .totals
+            .total_gross
+            .checked_sub(row.after_pension)
+            .unwrap_or(Money::ZERO);
+        let after = year
+            .total_gross
+            .checked_sub(taken_off)
+            .map_or(Money::ZERO, |rest| rest.max(Money::ZERO));
+        year.after_pension = after;
+        year.marker = Some(Marker::at(after));
+        if after < year.total_gross {
+            let piece = Piece {
+                series: "pension".to_owned(),
+                low: after,
+                high: year.total_gross,
+                hangs: true,
+                rounding: Rounding::Top,
+            };
+            year.pieces.push(piece.clone());
+            year.job_pieces.push(piece);
+        }
     }
 }
 
@@ -159,7 +200,9 @@ impl Income {
                 growth_percent,
                 growth_label: percent_label(growth_percent),
                 pieces,
-                marker: None,
+                pension_saved: Money::ZERO,
+                after_pension: total_gross,
+                marker: (entry_count > 0).then(|| Marker::at(total_gross)),
                 job_pieces,
                 job_totals,
             });

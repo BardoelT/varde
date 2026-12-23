@@ -63,7 +63,7 @@ const roomText = (row) => (row.room_amount === null ? '' : t('{amount} at {rate}
 
 /** The cells of a year or of one adult in it. A household row has an empty room (CSD-040 REQ-9). */
 function totalCells(row, taxShown, household) {
-  const cells = [amountCell(row.total_gross), amountCell(row.pension_saved)];
+  const cells = [amountCell(row.total_gross), amountCell(row.pension_saved), amountCell(row.after_pension)];
   if (!taxShown) return cells;
   if (row.tax_saved == null) return [...cells, numCell('—'), numCell('—')];
   return [...cells, amountCell(row.tax_saved), numCell(household ? '' : roomText(row))];

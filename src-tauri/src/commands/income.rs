@@ -13,8 +13,8 @@ use super::{typed_amount, AppState};
 use crate::domain::charts::Axis;
 use crate::domain::household::{ItemKind, PersonId};
 use crate::domain::income::{
-    parse_saving_amount, what_if, yearly_rows, PensionSaving, PensionSavingId, PensionSavingInput,
-    WhatIf, YearRow,
+    add_pension, parse_saving_amount, what_if, yearly_rows, PensionSaving, PensionSavingId,
+    PensionSavingInput, WhatIf, YearRow,
 };
 use crate::domain::ProjectData;
 use crate::domain::{apply_filter, StatementFilter};
@@ -320,7 +320,12 @@ pub fn get_income_insights(
     let today = state.today();
     let project = state.project()?;
     let data = view_data(&project, person.as_deref())?;
-    let years = data.income.insights(today);
+    let selected = person.as_deref().map(PersonId::parse).transpose()?;
+    let mut years = data.income.insights(today);
+    add_pension(
+        &mut years,
+        &yearly_rows(&data, selected, state.today_date().year()),
+    );
     let job_series = data.income.job_series(&years);
     Ok(IncomeInsights {
         axis: Axis::of_years(&years),
