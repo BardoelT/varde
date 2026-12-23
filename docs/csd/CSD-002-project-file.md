@@ -3,9 +3,9 @@ id: CSD-002
 title: Project file (save, open, new)
 status: approved
 owner: Thijs Bardoel
-version: 3.8
-last_updated: 20/12/2026
-related: [CSD-001, CSD-003, CSD-004, CSD-005, CSD-008, CSD-009, CSD-011, CSD-013, CSD-015, CSD-017, CSD-018, CSD-019, CSD-020, CSD-022, CSD-024, CSD-026, CSD-027, CSD-032, CSD-034, CSD-037, CSD-038, CSD-041]
+version: 3.9
+last_updated: 23/12/2026
+related: [CSD-001, CSD-003, CSD-004, CSD-005, CSD-008, CSD-009, CSD-011, CSD-013, CSD-015, CSD-017, CSD-018, CSD-019, CSD-020, CSD-022, CSD-024, CSD-026, CSD-027, CSD-032, CSD-034, CSD-037, CSD-038, CSD-040, CSD-041]
 ---
 
 # CSD-002: Project file (save, open, new)
@@ -475,7 +475,7 @@ The project file shall hold a `format_version` and the sections `income`, `inves
 Scenario: A saved empty project has every section
   Given a new project
   When the user saves it to "example-a.varde"
-  Then the file has "format_version" 8
+  Then the file has "format_version" 9
   And the file has the sections "income", "investments", "bank_accounts", "debts", "expenses", "houses", "people", "settings", "transactions", "transaction_accounts", "transaction_categories", "transaction_rules" and "budgets"
 ```
 
@@ -507,7 +507,7 @@ If the `format_version` of a project file is higher than the version the app und
 ```gherkin
 @AC-18.1
 Scenario: File from a newer app version is rejected with its own message
-  Given a project file with "format_version" 9 and the app understands version 8
+  Given a project file with "format_version" 10 and the app understands version 9
   And the app holds 1 job in memory
   When the user opens it
   Then an error with code "PROJECT_FILE_NEWER" is shown
@@ -890,12 +890,12 @@ Scenario: The copy fails
 ```
 
 **REQ-29: An older file has its own error** *(unwanted behaviour)*
-If the `format_version` of a project file is at least 1, lower than the version the app understands and not 4 (REQ-30), not 5 (REQ-37) and not 6 (REQ-38), then the app shall reject the file with the error code `PROJECT_FILE_OLDER`, whose message says that the file was made by an older version of the app and has to be upgraded first, and leave the in-memory project unchanged. A missing or zero version stays `PROJECT_INVALID_FILE` (REQ-18).
+If the `format_version` of a project file is at least 1, lower than the version the app understands and not 4 (REQ-30), not 5 (REQ-37), not 6 (REQ-38), not 7 (REQ-39) and not 8 (REQ-41), then the app shall reject the file with the error code `PROJECT_FILE_OLDER`, whose message says that the file was made by an older version of the app and has to be upgraded first, and leave the in-memory project unchanged. A missing or zero version stays `PROJECT_INVALID_FILE` (REQ-18).
 
 ```gherkin
 @AC-29.1
 Scenario Outline: An older file is refused with its own message
-  Given a project file with "format_version" <version> and the app understands version 8
+  Given a project file with "format_version" <version> and the app understands version 9
   And the app holds 1 job in memory
   When the user opens it
   Then an error with code "PROJECT_FILE_OLDER" is shown
@@ -921,11 +921,11 @@ Scenario: A version 4 file opens
   And "old.varde" is unchanged and the unsaved indicator is not shown
 
 @AC-30.2
-Scenario: The first save writes version 8
+Scenario: The first save writes version 9
   Given the project of AC-30.1 is open
   When the user saves it
   Then "old.varde.bak" is the original version 4 file
-  And "old.varde" has "format_version" 8 and the section "budgets"
+  And "old.varde" has "format_version" 9 and the section "budgets"
 
 @AC-30.3
 Scenario: A version 4 file with a budgets section
@@ -956,7 +956,7 @@ Scenario: The first save writes version 8
   Given the project of AC-37.1 is open
   When the user saves it
   Then "old.varde.bak" is the original version 5 file
-  And "old.varde" has "format_version" 8 and the "bank" "other" on the account
+  And "old.varde" has "format_version" 9 and the "bank" "other" on the account
 
 @AC-37.3
 Scenario: A version 5 file with a bank
@@ -987,7 +987,7 @@ Scenario: The first save writes version 8
   Given the project of AC-38.1 is open
   When the user saves it
   Then "old.varde.bak" is the original version 6 file
-  And "old.varde" has "format_version" 8 and the "colour_slot" of each job
+  And "old.varde" has "format_version" 9 and the "colour_slot" of each job
 
 @AC-38.3
 Scenario: A version 6 file with a colour slot
@@ -1268,7 +1268,7 @@ Scenario: An invalid path is ignored at start
 ```
 
 **REQ-39: A version 7 file is upgraded on opening** *(event-driven)*
-When the user opens a project file with `format_version` 7, the app shall open it as a version 8 project with a `people` section of one adult named "Me", every bank account, investment account, house and debt owned 100.00% by that person, and every job owned by that person (CSD-041 REQ-14), without changing the file on disk and without marking the project unsaved, and the next save shall write it as version 8 after the backup copy of REQ-28. A file with `format_version` 7 that has a `people` section or an `owners` list is invalid (REQ-17).
+When the user opens a project file with `format_version` 7, the app shall open it as a version 8 project with a `people` section of one adult named "Me", every bank account, investment account, house and debt owned 100.00% by that person, and every job owned by that person (CSD-041 REQ-14), without changing the file on disk and without marking the project unsaved, and the next save shall write it, after REQ-41, as version 9 after the backup copy of REQ-28. A file with `format_version` 7 that has a `people` section or an `owners` list is invalid (REQ-17).
 
 ```gherkin
 @AC-39.1
@@ -1283,7 +1283,7 @@ Scenario: The first save writes version 8
   Given the project of AC-39.1 is open
   When the user saves it
   Then "old.varde.bak" is the original version 7 file
-  And "old.varde" has "format_version" 8, the section "people" and the "owners" of the account
+  And "old.varde" has "format_version" 9, the section "people" and the "owners" of the account
 
 @AC-39.3
 Scenario: A version 7 file with people
@@ -1301,6 +1301,25 @@ Scenario: Shares of 60.00 and 30.00
   Given a version 8 project file in which the shares of an account are 60.00 and 30.00
   When the user opens it
   Then it is rejected with error code "PROJECT_INVALID_FILE"
+```
+
+**REQ-41: A version 8 file is upgraded on opening** *(event-driven)*
+When the user opens a project file with `format_version` 8, the app shall open it as a version 9 project with no pension savings (CSD-040 REQ-13), without changing the file on disk and without marking the project unsaved, and the next save shall write it as version 9 after the backup copy of REQ-28. A file below version 9 that has `pension_savings` is invalid (REQ-17). A version 9 file with an invalid pension saving is rejected with `PROJECT_INVALID_FILE`, and the household rules of REQ-40 apply to it too.
+
+```gherkin
+@AC-41.1
+Scenario: A version 8 file opens
+  Given a valid project file "old.varde" with "format_version" 8
+  When the user opens it
+  Then the project has no pension savings
+  And "old.varde" is unchanged and the unsaved indicator is not shown
+
+@AC-41.2
+Scenario: The first save writes version 9
+  Given the project of AC-41.1 is open
+  When the user saves it
+  Then "old.varde.bak" is the original version 8 file
+  And "old.varde" has "format_version" 9
 ```
 
 ## 5. Interfaces and contracts
@@ -1387,6 +1406,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-7: (resolved 06/12/2026) Should a version 5 file be upgraded in the app on opening or by the script of REQ-20? In the app, as REQ-30 does for version 4 (REQ-37); the script is not changed.
 
 ## 9. Changelog
+- 3.9 (23/12/2026): `format_version` 9 adds pension savings (CSD-040, GitHub issue 125): new REQ-41, and the upgrade chain and newer-file examples move up one version. Back to `draft` until re-approved.
 - 3.8 (20/12/2026): The project file has `format_version` 8: a `people` section and owners on accounts, investment accounts, houses, debts and jobs (CSD-041, GitHub issue 18). A version 7 file is upgraded in the app on opening (new REQ-39), the household is validated (new REQ-40), and the examples of newer and older files move up by one version. Back to `draft` until re-approved.
 - 3.7 (11/12/2026): The project file has `format_version` 7: every job has a required `colour_slot` (CSD-001 v2.3 REQ-33, for the per-job income chart of CSD-006 v1.5, GitHub issue 107). A version 6 file is upgraded in the app on opening, the jobs getting slots in start order (new REQ-38, AC-38.1 to AC-38.4; REQ-29, REQ-30, REQ-37 and section 5 follow); the examples of a newer file are version 8. `examples/example.varde` is regenerated (REQ-21). Back to `draft` until re-approved.
 - 3.6 (06/12/2026): The project file has `format_version` 6: every transaction account has a required `bank` (CSD-034 v0.4 REQ-10, GitHub issue 106). A version 5 file is upgraded in the app on opening, the accounts getting the bank `other` (new REQ-37, AC-37.1 to AC-37.4; NG-7, REQ-29, REQ-30 and section 5 follow); the examples of a newer file are version 7. `examples/example.varde` is regenerated (REQ-21). Back to `draft` until re-approved.

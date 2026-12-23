@@ -3,9 +3,9 @@ id: CSD-041
 title: Household (several people, shared ownership)
 status: approved
 owner: Thijs Bardoel
-version: 0.2
-last_updated: 20/12/2026
-related: [CSD-001, CSD-002, CSD-004, CSD-005, CSD-009, CSD-011, CSD-015, CSD-017, CSD-018, CSD-020, CSD-024, CSD-027, CSD-035, CSD-039]
+version: 0.3
+last_updated: 23/12/2026
+related: [CSD-001, CSD-002, CSD-004, CSD-005, CSD-009, CSD-011, CSD-015, CSD-017, CSD-018, CSD-020, CSD-024, CSD-027, CSD-035, CSD-039, CSD-040]
 ---
 
 # CSD-041: Household
@@ -115,7 +115,7 @@ Scenario: Undo a delete
 ```
 
 **REQ-5: Deleting a person who owns something** *(unwanted behaviour)*
-If the user deletes a person who still owns a share of an item or a job, or the last adult, then the app shall refuse, name what is attached (up to 5 items, then a count), and change nothing.
+If the user deletes a person who still owns a share of an item, a job or a pension saving (CSD-040 REQ-4), or the last adult, then the app shall refuse, name what is attached (up to 5 items, then a count), and change nothing.
 
 ```gherkin
 @AC-5.1
@@ -307,5 +307,6 @@ erDiagram
 - OQ-3: The yearly income on the page "Household" uses the latest year with income. Is a year selector wanted? Owner: Thijs. Blocks: REQ-3.
 
 ## 9. Changelog
+- 0.3 (23/12/2026): A person with a pension saving cannot be deleted (REQ-5, CSD-040, GitHub issue 125). Back to `draft` until re-approved.
 - 0.2 (20/12/2026): Amendments written to CSD-001 (v2.4), 002 (v3.8), 004 (v3.2), 005 (v2.3), 009 (v2.5), 011 (v3.5), 015 (v2.3), 017 (v1.4), 018 (v1.6), 020 (v3.2), 024 (v0.14), 027 (v0.6), 035 (v0.5) and 039 (v0.4); CSD-005, 020 and 027 added to the list. The error code is `PROJECT_INVALID_FILE` as in CSD-002.
 - 0.1 (20/12/2026): First draft from GitHub issue 18 and the grill-me interview. Owner answers: the page "Household" under Dashboard (not in Settings), fixed shares per item, one owner per job, a global person filter, household-level expenses and transactions, automatic upgrade of older files, delivery in five slices.

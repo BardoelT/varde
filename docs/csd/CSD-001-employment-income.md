@@ -3,9 +3,9 @@ id: CSD-001
 title: Employment income tracking
 status: approved
 owner: Thijs Bardoel
-version: 2.4
-last_updated: 20/12/2026
-related: [CSD-000, CSD-002, CSD-003, CSD-006, CSD-025, CSD-035, CSD-041]
+version: 2.5
+last_updated: 23/12/2026
+related: [CSD-000, CSD-002, CSD-003, CSD-006, CSD-025, CSD-035, CSD-040, CSD-041]
 ---
 
 # CSD-001: Employment income tracking
@@ -27,7 +27,7 @@ The app tracks wealth but has no view of what comes in. This capability lets the
 - Income data is part of the project file. Saving and loading is specified in CSD-002.
 
 ### 2.2 Non-goals
-- NG-1: Net pay, income tax, pension and other deductions.
+- NG-1: Net pay, income tax, pension and other deductions, except pension savings and the tax they save (CSD-040).
 - NG-2: Freelance and self-employment income, and other income (rental, dividends, etc.).
 - NG-3: Automatic payslip import (PDF, bank) and bulk import of paychecks.
 - NG-4: Forecasting future income.
@@ -656,7 +656,7 @@ Scenario: Switching job switches the form
 ### 4.3 Views
 
 **REQ-11: Yearly totals** *(event-driven)*
-When the user views the employment overview, the app shall show, for each calendar year with at least one entry of any job, the sums over all jobs of gross salary, holiday pay, bonus and total gross, without extrapolating partial years. An annual statement counts in its own year only.
+When the user views the employment overview, the app shall show, for each calendar year with at least one entry of any job, the sums over all jobs of gross salary, holiday pay, bonus and total gross, without extrapolating partial years. An annual statement counts in its own year only. The table also shows the columns and rows of CSD-040 REQ-7 to REQ-9, and a year with only a pension saving has a row.
 
 ```gherkin
 @AC-11.1
@@ -777,7 +777,7 @@ Scenario: Month stays YYYY-MM
 ```
 
 **REQ-23: Employment view layout** *(ubiquitous)*
-The app shall show the employment view as the sections Jobs, Yearly totals and Paychecks and statements in that order, with the button "Add job" in the header of the Jobs section, the pay period and the icon buttons Edit (pencil) and Delete (trash) on each job in the Jobs section (the buttons flush right), the icon buttons Edit (pencil) and Delete (trash) flush right on each entry, a Period column and a Job column in the entries, and no job selection that changes what the sections show. The page is titled "Income". No count of entries is shown anywhere in the view: not in the job rows, not in the yearly totals and not in confirmations.
+The app shall show the employment view as the sections Jobs, Yearly totals and Paychecks and statements in that order, with the button "Add job" in the header of the Jobs section, the pay period and the icon buttons Edit (pencil) and Delete (trash) on each job in the Jobs section (the buttons flush right), the icon buttons Edit (pencil) and Delete (trash) flush right on each entry, a Period column and a Job column in the entries, and no job selection that changes what the sections show. The entries also list the pension savings (CSD-040 REQ-1), with the person in place of the job. The page is titled "Income". No count of entries is shown anywhere in the view: not in the job rows, not in the yearly totals and not in confirmations.
 
 ```gherkin
 @AC-23.1
@@ -824,7 +824,7 @@ Scenario: Clicking a job changes nothing
 REQ-14 to REQ-21 (removed in v0.4): moved to CSD-002 (Project file). Income data is saved and loaded as one section of that project file.
 
 **REQ-31: Confirm deleting an entry** *(event-driven)*
-When the user deletes a paycheck or an annual statement, the app shall ask for confirmation first, and shall remove that entry and no other data only after the user confirms.
+When the user deletes a paycheck, an annual statement or a pension saving (CSD-040 REQ-3), the app shall ask for confirmation first, and shall remove that entry and no other data only after the user confirms.
 
 ```gherkin
 @AC-31.1
@@ -905,7 +905,7 @@ Scenario: One person, no field
 ```
 
 **REQ-35: Yearly totals follow the person filter** *(state-driven)*
-While a person is selected in the person filter (CSD-041 REQ-10), the app shall show on the page Income only the jobs of that person, with the yearly totals of those jobs.
+While a person is selected in the person filter (CSD-041 REQ-10), the app shall show on the page Income only the jobs of that person, with the yearly totals of those jobs and that person's pension savings (CSD-040).
 
 ```gherkin
 @AC-35.1
@@ -990,6 +990,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-7: (reversed in v1.1) Deleting a paycheck or an annual statement asks for confirmation, see REQ-31.
 
 ## 9. Changelog
+- 2.5 (23/12/2026): Pension savings (CSD-040, GitHub issue 125): NG-1, REQ-11, REQ-23, REQ-31 and REQ-35 refer to them. Back to `draft` until re-approved.
 - 2.4 (20/12/2026): Household (CSD-041, GitHub issue 18): a job has one owner (new REQ-34), and the page follows the person filter (new REQ-35). NG: a job cannot be split between people. Back to `draft` until re-approved.
 - 2.3 (11/12/2026): A job gets a stored colour slot at creation (new REQ-33, AC-33.1 to AC-33.5), as bank accounts do (CSD-009 REQ-3), for the per-job income chart of CSD-006 v1.5 (GitHub issue 107); the project file changes with it (CSD-002 v3.7). Back to `draft` until re-approved.
 - 2.2 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.

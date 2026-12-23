@@ -3,9 +3,9 @@ id: CSD-018
 title: Ratios
 status: approved
 owner: Thijs Bardoel
-version: 1.6
-last_updated: 20/12/2026
-related: [CSD-000, CSD-001, CSD-005, CSD-007, CSD-009, CSD-011, CSD-013, CSD-017, CSD-024, CSD-026, CSD-041]
+version: 1.7
+last_updated: 23/12/2026
+related: [CSD-000, CSD-001, CSD-005, CSD-007, CSD-009, CSD-011, CSD-013, CSD-017, CSD-024, CSD-026, CSD-040, CSD-041]
 ---
 
 # CSD-018: Ratios
@@ -20,7 +20,7 @@ The charts show how each area develops, but not how the owner's income relates t
 - An info icon after each row label that opens a tooltip with how the row is calculated (REQ-13).
 
 ### 2.2 Non-goals
-- NG-1: Net income, taxes, or any income other than the total gross of CSD-001.
+- NG-1: Net income, taxes, or any income other than the total gross of CSD-001. Pension savings and the tax they save (CSD-040) do not enter the ratios.
 - NG-2: Charts, and any ratio other than the seven rows of REQ-3.
 - NG-3: A monthly view, or any granularity other than a calendar year.
 - NG-4: Estimating a figure for a year in which an area has no record, and carrying a figure forward into such a year (as CSD-016 NG-8).
@@ -462,6 +462,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 None.
 
 ## 9. Changelog
+- 1.7 (23/12/2026): NG-1 says that pension savings (CSD-040) do not enter the ratios. Back to `draft` until re-approved.
 - 1.6 (20/12/2026): The ratios follow the person filter (new REQ-14) and those that need expenses are not available for one person (new REQ-15, CSD-041, GitHub issue 18). Back to `draft` until re-approved.
 - 1.5 (04/11/2026): The repaid amount follows CSD-011 v3.3: a debt with no earlier statement starts from its opening amount, so the repaid amount is none only in a year without a debt statement (definition of Repaid, AC-5.8: a debt cancelled in the year it started gives 0.00). The wealth accumulation from cash follows through the repaid amount. The scenarios use the shorthand of CSD-011. Back to `draft` until re-approved.
 - 1.4 (04/11/2026): Rust delivers the percentage labels of the table (`wealth_percent_label`, `investment_growth_percent_label`, `wealth_growth_percent_label`, `disposable_percent_label`; REQ-10 and section 5), so the frontend formats nothing and the sign is "-" like the charts. Back to `draft` until re-approved.
