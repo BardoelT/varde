@@ -3808,6 +3808,7 @@
       "title": null
     }
   ],
+  "list_pension_savings": [],
   "list_transaction_accounts": [
     {
       "bank": "knab",
@@ -4104,6 +4105,556 @@
     "undo_label": null,
     "unsaved_changes": false
   },
+  "search_example": {
+    "groups": [
+      {
+        "kind": "job",
+        "results": [
+          {
+            "detail": null,
+            "detail_is_label": false,
+            "id": "id-8",
+            "kind": "job",
+            "name": "Example Consultancy",
+            "status": null
+          },
+          {
+            "detail": "Engineer",
+            "detail_is_label": false,
+            "id": "id-9",
+            "kind": "job",
+            "name": "Example Employer",
+            "status": null
+          }
+        ],
+        "total": 2
+      },
+      {
+        "kind": "paycheck",
+        "results": [
+          {
+            "detail": "Example Consultancy",
+            "detail_is_label": false,
+            "id": "id-8|2023",
+            "kind": "paycheck",
+            "name": "2023",
+            "status": null
+          },
+          {
+            "detail": "Example Consultancy",
+            "detail_is_label": false,
+            "id": "id-8|2024",
+            "kind": "paycheck",
+            "name": "2024",
+            "status": null
+          },
+          {
+            "detail": "Example Employer",
+            "detail_is_label": false,
+            "id": "id-9|2024-06",
+            "kind": "paycheck",
+            "name": "2024-06",
+            "status": null
+          },
+          {
+            "detail": "Example Consultancy",
+            "detail_is_label": false,
+            "id": "id-8|2025",
+            "kind": "paycheck",
+            "name": "2025",
+            "status": null
+          },
+          {
+            "detail": "Example Employer",
+            "detail_is_label": false,
+            "id": "id-9|2025-06",
+            "kind": "paycheck",
+            "name": "2025-06",
+            "status": null
+          }
+        ],
+        "total": 7
+      },
+      {
+        "kind": "investment_account",
+        "results": [
+          {
+            "detail": null,
+            "detail_is_label": false,
+            "id": "id-16",
+            "kind": "investment_account",
+            "name": "Example Brokerage",
+            "status": null
+          },
+          {
+            "detail": null,
+            "detail_is_label": false,
+            "id": "id-17",
+            "kind": "investment_account",
+            "name": "Example Pension",
+            "status": null
+          }
+        ],
+        "total": 2
+      },
+      {
+        "kind": "investment_statement",
+        "results": [
+          {
+            "detail": "Example Pension",
+            "detail_is_label": false,
+            "id": "id-17|2024",
+            "kind": "investment_statement",
+            "name": "2024",
+            "status": null
+          },
+          {
+            "detail": "Example Pension",
+            "detail_is_label": false,
+            "id": "id-17|2025",
+            "kind": "investment_statement",
+            "name": "2025",
+            "status": null
+          },
+          {
+            "detail": "Example Brokerage",
+            "detail_is_label": false,
+            "id": "id-16|2025-12",
+            "kind": "investment_statement",
+            "name": "2025-12",
+            "status": null
+          },
+          {
+            "detail": "Example Brokerage",
+            "detail_is_label": false,
+            "id": "id-16|2026-06",
+            "kind": "investment_statement",
+            "name": "2026-06",
+            "status": null
+          },
+          {
+            "detail": "Example Brokerage",
+            "detail_is_label": false,
+            "id": "id-16|2026-08",
+            "kind": "investment_statement",
+            "name": "2026-08",
+            "status": null
+          }
+        ],
+        "total": 5
+      },
+      {
+        "kind": "bank_account",
+        "results": [
+          {
+            "detail": null,
+            "detail_is_label": false,
+            "id": "id-1",
+            "kind": "bank_account",
+            "name": "Example Current Account",
+            "status": null
+          },
+          {
+            "detail": null,
+            "detail_is_label": false,
+            "id": "id-10",
+            "kind": "bank_account",
+            "name": "Example Old Bank",
+            "status": null
+          },
+          {
+            "detail": null,
+            "detail_is_label": false,
+            "id": "id-2",
+            "kind": "bank_account",
+            "name": "Example Savings",
+            "status": null
+          }
+        ],
+        "total": 3
+      },
+      {
+        "kind": "bank_entry",
+        "results": [
+          {
+            "detail": "Example Old Bank",
+            "detail_is_label": false,
+            "id": "id-10|1950",
+            "kind": "bank_entry",
+            "name": "1950",
+            "status": null
+          },
+          {
+            "detail": "Example Savings",
+            "detail_is_label": false,
+            "id": "id-2|2024",
+            "kind": "bank_entry",
+            "name": "2024",
+            "status": null
+          },
+          {
+            "detail": "Example Savings",
+            "detail_is_label": false,
+            "id": "id-2|2025",
+            "kind": "bank_entry",
+            "name": "2025",
+            "status": null
+          },
+          {
+            "detail": "Example Current Account",
+            "detail_is_label": false,
+            "id": "id-1|2025-12",
+            "kind": "bank_entry",
+            "name": "2025-12",
+            "status": null
+          },
+          {
+            "detail": "Example Current Account",
+            "detail_is_label": false,
+            "id": "id-1|2026-08",
+            "kind": "bank_entry",
+            "name": "2026-08",
+            "status": null
+          }
+        ],
+        "total": 6
+      },
+      {
+        "kind": "house",
+        "results": [
+          {
+            "detail": null,
+            "detail_is_label": false,
+            "id": "id-6",
+            "kind": "house",
+            "name": "Example House",
+            "status": "sold"
+          },
+          {
+            "detail": null,
+            "detail_is_label": false,
+            "id": "id-7",
+            "kind": "house",
+            "name": "Example Lodge",
+            "status": null
+          }
+        ],
+        "total": 2
+      },
+      {
+        "kind": "house_valuation",
+        "results": [
+          {
+            "detail": "Example Lodge",
+            "detail_is_label": false,
+            "id": "id-7|2025",
+            "kind": "house_valuation",
+            "name": "2025",
+            "status": null
+          },
+          {
+            "detail": "Example House",
+            "detail_is_label": false,
+            "id": "id-6|2025-12",
+            "kind": "house_valuation",
+            "name": "2025-12",
+            "status": null
+          },
+          {
+            "detail": "Example Lodge",
+            "detail_is_label": false,
+            "id": "id-7|2026",
+            "kind": "house_valuation",
+            "name": "2026",
+            "status": null
+          },
+          {
+            "detail": "Example House",
+            "detail_is_label": false,
+            "id": "id-6|2026-04",
+            "kind": "house_valuation",
+            "name": "2026-04",
+            "status": null
+          }
+        ],
+        "total": 4
+      },
+      {
+        "kind": "debt",
+        "results": [
+          {
+            "detail": "Example House",
+            "detail_is_label": false,
+            "id": "id-4",
+            "kind": "debt",
+            "name": "Example Home Loan",
+            "status": "settled"
+          },
+          {
+            "detail": "Example House",
+            "detail_is_label": false,
+            "id": "id-3",
+            "kind": "debt",
+            "name": "Example Mortgage",
+            "status": "settled"
+          },
+          {
+            "detail": null,
+            "detail_is_label": false,
+            "id": "id-5",
+            "kind": "debt",
+            "name": "Example Student Loan",
+            "status": null
+          }
+        ],
+        "total": 3
+      },
+      {
+        "kind": "debt_statement",
+        "results": [
+          {
+            "detail": "Example Student Loan",
+            "detail_is_label": false,
+            "id": "id-5|2025",
+            "kind": "debt_statement",
+            "name": "2025",
+            "status": null
+          },
+          {
+            "detail": "Example Mortgage",
+            "detail_is_label": false,
+            "id": "id-3|2025-12",
+            "kind": "debt_statement",
+            "name": "2025-12",
+            "status": null
+          },
+          {
+            "detail": "Example Student Loan",
+            "detail_is_label": false,
+            "id": "id-5|2026",
+            "kind": "debt_statement",
+            "name": "2026",
+            "status": null
+          },
+          {
+            "detail": "Example Home Loan",
+            "detail_is_label": false,
+            "id": "id-4|2026-04",
+            "kind": "debt_statement",
+            "name": "2026-04",
+            "status": null
+          },
+          {
+            "detail": "Example Mortgage",
+            "detail_is_label": false,
+            "id": "id-3|2026-04",
+            "kind": "debt_statement",
+            "name": "2026-04",
+            "status": null
+          }
+        ],
+        "total": 7
+      },
+      {
+        "kind": "expense",
+        "results": [
+          {
+            "detail": "Vehicle",
+            "detail_is_label": true,
+            "id": "id-14",
+            "kind": "expense",
+            "name": "Example Bike",
+            "status": null
+          },
+          {
+            "detail": "Study",
+            "detail_is_label": true,
+            "id": "id-11",
+            "kind": "expense",
+            "name": "Example Class",
+            "status": null
+          },
+          {
+            "detail": "Other",
+            "detail_is_label": true,
+            "id": "id-15",
+            "kind": "expense",
+            "name": "Example Heirloom",
+            "status": null
+          },
+          {
+            "detail": "Home",
+            "detail_is_label": true,
+            "id": "id-12",
+            "kind": "expense",
+            "name": "Example Sofa",
+            "status": null
+          },
+          {
+            "detail": "Holiday",
+            "detail_is_label": true,
+            "id": "id-13",
+            "kind": "expense",
+            "name": "Example Trip",
+            "status": null
+          }
+        ],
+        "total": 5
+      },
+      {
+        "kind": "transaction_account",
+        "results": [
+          {
+            "detail": null,
+            "detail_is_label": false,
+            "id": "id-18",
+            "kind": "transaction_account",
+            "name": "Example Bank",
+            "status": null
+          }
+        ],
+        "total": 1
+      },
+      {
+        "kind": "transaction",
+        "results": [
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-50",
+            "kind": "transaction",
+            "name": "Example Employer",
+            "status": null
+          },
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-54",
+            "kind": "transaction",
+            "name": "Example Friend",
+            "status": null
+          },
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-55",
+            "kind": "transaction",
+            "name": "Example Fuel Station",
+            "status": null
+          },
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-53",
+            "kind": "transaction",
+            "name": "Example Landlord",
+            "status": null
+          },
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-48",
+            "kind": "transaction",
+            "name": "Example Market Town",
+            "status": null
+          }
+        ],
+        "total": 8
+      }
+    ]
+  },
+  "search_kind": {
+    "groups": [
+      {
+        "kind": "transaction",
+        "results": [
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-50",
+            "kind": "transaction",
+            "name": "Example Employer",
+            "status": null
+          },
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-54",
+            "kind": "transaction",
+            "name": "Example Friend",
+            "status": null
+          },
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-55",
+            "kind": "transaction",
+            "name": "Example Fuel Station",
+            "status": null
+          },
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-53",
+            "kind": "transaction",
+            "name": "Example Landlord",
+            "status": null
+          },
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-48",
+            "kind": "transaction",
+            "name": "Example Market Town",
+            "status": null
+          },
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-52",
+            "kind": "transaction",
+            "name": "Example Savings",
+            "status": null
+          },
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-49",
+            "kind": "transaction",
+            "name": "Albert Heijn Example",
+            "status": null
+          },
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-51",
+            "kind": "transaction",
+            "name": "Netflix Example",
+            "status": null
+          }
+        ],
+        "total": 8
+      }
+    ]
+  },
+  "search_two_words": {
+    "groups": [
+      {
+        "kind": "transaction",
+        "results": [
+          {
+            "detail": "Example Bank",
+            "detail_is_label": false,
+            "id": "id-50",
+            "kind": "transaction",
+            "name": "Example Employer",
+            "status": null
+          }
+        ],
+        "total": 1
+      }
+    ]
+  },
   "transaction_spending_periods": {
     "months": [
       "2026-10"
@@ -4277,33 +4828,61 @@
   "yearly_totals": [
     {
       "bonus": "1000.00",
+      "current": true,
       "entry_count": 2,
       "gross_salary": "6600.00",
       "holiday_pay": "0.00",
+      "pension_saved": "0.00",
+      "people": [],
+      "room_amount": "7600.00",
+      "room_rate": "35.75",
+      "tax_saved": "0.00",
+      "tax_shown": true,
       "total_gross": "7600.00",
       "year": 2026
     },
     {
       "bonus": "2500.00",
+      "current": false,
       "entry_count": 2,
       "gross_salary": "43200.00",
       "holiday_pay": "2400.00",
+      "pension_saved": "0.00",
+      "people": [],
+      "room_amount": "9659.00",
+      "room_rate": "37.48",
+      "tax_saved": "0.00",
+      "tax_shown": true,
       "total_gross": "48100.00",
       "year": 2025
     },
     {
       "bonus": "2000.00",
+      "current": false,
       "entry_count": 2,
       "gross_salary": "41000.00",
       "holiday_pay": "0.00",
+      "pension_saved": "0.00",
+      "people": [],
+      "room_amount": "43000.00",
+      "room_rate": "36.97",
+      "tax_saved": "0.00",
+      "tax_shown": true,
       "total_gross": "43000.00",
       "year": 2024
     },
     {
       "bonus": "2000.00",
+      "current": false,
       "entry_count": 1,
       "gross_salary": "36000.00",
       "holiday_pay": "0.00",
+      "pension_saved": "0.00",
+      "people": [],
+      "room_amount": "38000.00",
+      "room_rate": "36.93",
+      "tax_saved": "0.00",
+      "tax_shown": true,
       "total_gross": "38000.00",
       "year": 2023
     }

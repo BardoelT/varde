@@ -3,9 +3,9 @@ id: CSD-038
 title: Windows support
 status: draft
 owner: Thijs Bardoel
-version: 0.8
-last_updated: 27/11/2026
-related: [CSD-000, CSD-002, CSD-021, CSD-022, CSD-023, CSD-024, CSD-027, CSD-031]
+version: 0.9
+last_updated: 20/12/2026
+related: [CSD-000, CSD-002, CSD-021, CSD-022, CSD-023, CSD-024, CSD-027, CSD-031, CSD-039]
 ---
 
 # CSD-038: Windows support
@@ -216,7 +216,7 @@ Scenario: Help holds one About item on Windows
 ```
 
 **REQ-8: Windows shortcuts** *(ubiquitous)*
-On Windows the menu items shall use these shortcuts: New Ctrl+N, Open… Ctrl+O, Save Ctrl+S, Save As… Ctrl+Shift+S, Settings… Ctrl+Comma, Undo Ctrl+Z, Redo Ctrl+Shift+Z, Discrete Mode Ctrl+Shift+D. The webview keeps these keys from the native menu on Windows, so the page shall also catch them and run the same item, once; Undo and Redo in a text field stay with the browser. On macOS the page does nothing with them.
+On Windows the menu items shall use these shortcuts: New Ctrl+N, Open… Ctrl+O, Save Ctrl+S, Save As… Ctrl+Shift+S, Settings… Ctrl+Comma, Undo Ctrl+Z, Redo Ctrl+Shift+Z, Discrete Mode Ctrl+Shift+D, Quick Search… Ctrl+K (CSD-039). The webview keeps these keys from the native menu on Windows, so the page shall also catch them and run the same item, once; Undo and Redo in a text field stay with the browser. On macOS the page does nothing with them.
 
 ```gherkin
 @AC-8.1
@@ -233,6 +233,7 @@ Scenario Outline: A shortcut runs its menu item
     | Ctrl+Shift+S | Save As…      |
     | Ctrl+,       | Settings…     |
     | Ctrl+Shift+D | Discrete Mode |
+    | Ctrl+K       | Quick Search… |
 
 @AC-8.2
 Scenario: The key is pressed while the page has the focus
@@ -381,6 +382,7 @@ Tests are named `test_csd038_ac_<n>_<m>_<description>` (CSD-000 REQ-6).
 - OQ-3: (resolved 26/11/2026) Supported: Windows 10 and 11, x64 (REQ-12).
 
 ## 9. Changelog
+- 0.9 (20/12/2026): REQ-8 adds Quick Search… Ctrl+K (CSD-039, GitHub issue 67). Nothing else changes.
 - 0.8 (27/11/2026): the `.varde` file association is in scope (NG-4 removed, GitHub issue 69, CSD-002 REQ-34 to REQ-36); AC-7.1 adds the Open Recent submenu; CON-2 allows `tauri-plugin-single-instance` with approval; the app data definition names the recent list.
 - 0.7 (27/11/2026): no in-app About dialog on Windows: Help > About Varde opens the native Windows About box with its default icon, CSD-031 stays as it is. A tried dialog with the Varde icon was removed.
 - 0.6 (27/11/2026): new AC-1.4: the setup file, installer and uninstaller show the Varde icon (`installerIcon`). Found on a Windows PC: the installer showed the default icon.

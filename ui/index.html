@@ -43,6 +43,16 @@
           Dashboard
         </button>
 
+        <button class="nav-item" data-section="household">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.2"/>
+            <path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3A4.5 4.5 0 0 1 15 18.5V20"/>
+            <circle cx="17.5" cy="9.5" r="2.4"/>
+            <path d="M17.5 14a3.6 3.6 0 0 1 3.5 3.6V19"/>
+          </svg>
+          Household
+        </button>
+
         <div class="nav-section-label">Finance</div>
 
         <button class="nav-item" data-section="income">
@@ -151,6 +161,22 @@
     <!-- Content -->
     <main class="content" id="main-content">
 
+      <!-- The search field of every page: it sits in the page header and opens the quick search (CSD-039 REQ-22). -->
+      <div class="search-launcher">
+        <!-- The person filter, next to the search field: shown while the project has more than one person (CSD-024 REQ-17, CSD-041 REQ-10). -->
+        <div class="person-filter" id="person-filter" hidden>
+          <select id="person-select" class="person-select" aria-label="Show figures for"></select>
+        </div>
+        <button type="button" class="search-launcher-button" id="search-launcher" aria-haspopup="dialog" aria-label="Search pages and records">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+          <span class="search-launcher-text">Search</span>
+          <kbd class="search-launcher-keys">⌘K</kbd>
+        </button>
+      </div>
+
       <!-- Dashboard -->
       <section class="section active" id="dashboard" aria-labelledby="dashboard-title">
         <div class="section-header">
@@ -163,6 +189,21 @@
         </div>
 
         <div class="tiles" id="dashboard-tiles"></div>
+      </section>
+
+      <!-- Household (CSD-041) -->
+      <section class="section" id="household" aria-labelledby="household-title">
+        <div class="section-header">
+          <h1 class="section-title" id="household-title">Household</h1>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">People</span>
+            <button type="button" class="btn primary" id="person-add">Add person</button>
+          </div>
+          <ul class="job-list" id="person-list" aria-label="People"></ul>
+        </div>
       </section>
 
       <!-- Income -->
@@ -203,15 +244,28 @@
                   <thead>
                     <tr>
                       <th scope="col">Year</th>
-                      <th scope="col" class="num">Gross salary</th>
-                      <th scope="col" class="num">Holiday pay</th>
-                      <th scope="col" class="num">Bonus</th>
                       <th scope="col" class="num">Total gross</th>
+                      <th scope="col" class="num">Pension saved</th>
+                      <th scope="col" class="num tax-col">Tax saved</th>
+                      <th scope="col" class="num tax-col">Room in top bracket</th>
                     </tr>
                   </thead>
                   <tbody id="totals-rows"></tbody>
                 </table>
               </div>
+              <form class="what-if" id="what-if" novalidate hidden>
+                <label class="field">Extra pension saving
+                  <input type="text" id="what-if-amount" inputmode="decimal" placeholder="0.00" autocomplete="off">
+                </label>
+                <label class="field" id="what-if-person-field">Person
+                  <select id="what-if-person"></select>
+                </label>
+                <label class="field">Year
+                  <select id="what-if-year"></select>
+                </label>
+                <p class="what-if-result" id="what-if-result" role="status"></p>
+              </form>
+              <p class="panel-note" id="totals-note" hidden>Estimate, not tax advice. Tax credits and your pension limit (jaarruimte) are not included.</p>
             </div>
           </div>
 
@@ -1057,6 +1111,26 @@
     </main>
   </div>
 
+  <dialog id="person-dialog" aria-labelledby="person-dialog-title">
+    <form method="dialog" id="person-form" novalidate>
+      <h2 id="person-dialog-title">Add person</h2>
+      <label class="field">Name
+        <input type="text" name="name" maxlength="60" autocomplete="off" required>
+      </label>
+      <label class="field">Role
+        <select name="role">
+          <option value="adult">Adult</option>
+          <option value="child">Child</option>
+        </select>
+      </label>
+      <p class="form-error" id="person-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-cancel>Cancel</button>
+        <button type="submit" class="btn primary">Save person</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="job-dialog" aria-labelledby="job-dialog-title">
     <form method="dialog" id="job-form" novalidate>
       <h2 id="job-dialog-title">Add job</h2>
@@ -1081,6 +1155,9 @@
         </select>
       </label>
       <p class="field-hint field-hint-attached" id="job-period-hint" data-describes="period" hidden>The pay period cannot change once the job has paychecks or annual statements.</p>
+      <label class="field" id="job-person-field" hidden>Person
+        <select name="owner" id="job-owner"></select>
+      </label>
       <p class="form-error" id="job-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
@@ -1092,6 +1169,13 @@
   <dialog id="paycheck-dialog" aria-labelledby="paycheck-dialog-title">
     <form method="dialog" id="paycheck-form" novalidate>
       <h2 id="paycheck-dialog-title">Add paycheck</h2>
+      <label class="field" id="entry-type-field">Type
+        <select id="entry-type">
+          <option value="salary">Paycheck or statement</option>
+          <option value="pension">Pension saving</option>
+        </select>
+      </label>
+      <div id="entry-salary">
       <label class="field">Job
         <select name="job_id"></select>
       </label>
@@ -1111,10 +1195,25 @@
         <input type="text" name="bonus" aria-describedby="paycheck-hint" inputmode="decimal" placeholder="0.00" autocomplete="off">
       </label>
       <p class="field-hint" id="paycheck-hint">Use {decimal_name} for decimals, for example 3000.00.</p>
+      </div>
+      <div id="entry-pension" hidden>
+        <label class="field" id="saving-person-field">Person
+          <select name="saving_person"></select>
+        </label>
+        <label class="field">Date
+          <input data-mask="date" type="text" name="saving_date" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off">
+        </label>
+        <label class="field">Amount
+          <input type="text" name="saving_amount" inputmode="decimal" placeholder="0.00" autocomplete="off">
+        </label>
+        <label class="field">Note (optional)
+          <input type="text" name="saving_note" maxlength="2000" autocomplete="off">
+        </label>
+      </div>
       <p class="form-error" id="paycheck-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
-        <button type="submit" class="btn primary">Save paycheck</button>
+        <button type="submit" class="btn primary" id="entry-save">Save paycheck</button>
       </div>
     </form>
   </dialog>
@@ -1132,6 +1231,7 @@
         </select>
       </label>
       <p class="field-hint field-hint-attached" id="account-period-hint" data-describes="period" hidden>The statement period cannot change once the account has statements.</p>
+      <fieldset class="field owners-block" id="account-owners" hidden></fieldset>
       <p class="form-error" id="account-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
@@ -1189,6 +1289,7 @@
         </select>
       </label>
       <p class="field-hint field-hint-attached" id="bank-account-period-hint" data-describes="period" hidden>The entry period cannot change once the account has entries.</p>
+      <fieldset class="field owners-block" id="bank-account-owners" hidden></fieldset>
       <p class="form-error" id="bank-account-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
@@ -1270,6 +1371,7 @@
         </div>
         <span class="field-hint">Debts are linked to a house in the Debts page.</span>
       </div>
+      <fieldset class="field owners-block" id="house-owners" hidden></fieldset>
       <p class="form-error" id="house-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
@@ -1368,6 +1470,7 @@
         </select>
       </label>
       <p class="field-hint field-hint-attached" id="debt-closing-hint" data-describes="closing_date closing_amount closing_outcome" hidden></p>
+      <fieldset class="field owners-block" id="debt-owners" hidden></fieldset>
       <p class="form-error" id="debt-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
@@ -1615,6 +1718,13 @@
         <button type="submit" value="confirm" class="btn primary" id="confirm-ok"></button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="quick-search-dialog" class="quick-search" aria-label="Quick search">
+    <input id="quick-search-input" class="quick-search-input" type="text" role="combobox" aria-expanded="true" aria-controls="quick-search-results" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search pages and records" aria-label="Search pages and records">
+    <div id="quick-search-results" class="quick-search-results" role="listbox" aria-label="Results"></div>
+    <p id="quick-search-message" class="quick-search-message" hidden></p>
+    <p id="quick-search-live" class="visually-hidden" aria-live="polite"></p>
   </dialog>
 
   <div class="toast" id="toast" role="alert" hidden></div>

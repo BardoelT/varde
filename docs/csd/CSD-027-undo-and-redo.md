@@ -3,9 +3,9 @@ id: CSD-027
 title: Undo and redo
 status: approved
 owner: Thijs Bardoel
-version: 0.5
-last_updated: 18/11/2026
-related: [CSD-002, CSD-003, CSD-008, CSD-022, CSD-024, CSD-026, CSD-032]
+version: 0.6
+last_updated: 20/12/2026
+related: [CSD-002, CSD-003, CSD-008, CSD-022, CSD-024, CSD-026, CSD-032, CSD-041]
 ---
 
 # CSD-027: Undo and redo
@@ -298,6 +298,22 @@ Scenario: Message in Dutch
   Then the message is shown in Dutch and names the step
 ```
 
+**REQ-14: People and shares are steps** *(ubiquitous)*
+The app shall record adding, editing and deleting a person, and changing the owner shares of an item or the owner of a job, as steps, and shall not record the choice in the person filter.
+
+```gherkin
+@AC-14.1
+Scenario: Undo a person
+  Given the user added the person "Sam"
+  When the user chooses Edit > Undo
+  Then "Sam" is removed
+
+@AC-14.2
+Scenario: The filter is not a step
+  Given the user selected "Sam" in the person filter
+  Then the menu item Undo is disabled
+```
+
 ## 5. Interfaces and contracts
 - The status the frontend already reads (CSD-002) gains the label of the next undo step and of the next redo step, each empty when there is none.
 - Two commands, `undo` and `redo`, that return the new status and the label of the step they applied. They fail with a safe error when there is no step.
@@ -338,6 +354,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-1: How does the Edit menu know a form is open or a text field has the focus (REQ-11)? The draft only fixes what the user sees: project undo does nothing in those states. Whether the item is also greyed out is left to the implementation. Owner: Thijs. Blocks: AC-11.2 only if greying out is required.
 
 ## 9. Changelog
+- 0.6 (20/12/2026): People and owner shares are steps; the person filter is not (new REQ-14, CSD-041, GitHub issue 18). Back to `draft` until re-approved.
 - 0.5 (18/11/2026): Autosave (CSD-002 v3.2, GitHub issue 71): NG-2 no longer excludes autosave, with autosave on an undo or redo writes the project file (REQ-9 extended, new AC-9.3); AC-9.1 and AC-9.2 describe autosave off. Back to `draft` until re-approved.
 - 0.4 (12/11/2026): The message after an undo or redo is yellow (#ffbb00, dark text) instead of orange (REQ-13, AC-13.1). Owner request. Back to `draft` until re-approved.
 - 0.3 (12/11/2026): The message after an undo or redo is orange, like the results of CSD-032 REQ-16, and no longer the red of an error (REQ-13, AC-13.1). Owner request. Back to `draft` until re-approved.

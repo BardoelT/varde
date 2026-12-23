@@ -8,14 +8,21 @@
 mod entry;
 mod insights;
 mod job;
+mod pension;
+mod pension_totals;
+mod tax;
 mod totals;
 
+#[cfg(test)]
+mod pension_tests;
 #[cfg(test)]
 mod tests;
 
 pub use entry::{AnnualStatement, Entry, Paycheck, PaycheckPrefill};
 pub use insights::{IncomeInsightsYear, IncomeJobSeries};
 pub use job::{Job, JobId, JobInput};
+pub use pension::{parse_saving_amount, PensionSaving, PensionSavingId, PensionSavingInput};
+pub use pension_totals::{what_if, yearly_rows, WhatIf, YearRow};
 pub use totals::IncomeYearlyTotal;
 
 use serde::{Deserialize, Serialize};
@@ -33,6 +40,9 @@ pub struct Income {
     paychecks: Vec<Paycheck>,
     /// A file without annual statements (an older one) has none.
     statements: Vec<AnnualStatement>,
+    /// Added by file format 9 (CSD-040).
+    #[serde(default)]
+    pension_savings: Vec<PensionSaving>,
 }
 
 impl Income {
@@ -331,6 +341,12 @@ impl Income {
     /// unknown jobs or of a job with the other pay period, blank employers, an
     /// end date before a start date, or amounts that break the amount rules.
     pub fn validate(&self) -> Result<(), DomainError> {
+        let mut saving_ids = std::collections::HashSet::new();
+        for saving in &self.pension_savings {
+            if saving.amount <= Money::ZERO || !saving_ids.insert(saving.id) {
+                return Err(DomainError::DataInvalid);
+            }
+        }
         let mut jobs = std::collections::HashMap::new();
         for job in &self.jobs {
             let employer_ok = !job.employer.trim().is_empty();

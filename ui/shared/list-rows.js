@@ -61,14 +61,15 @@ export const recordActions = (options) => actions('td', 'row-actions', options);
 
 /**
  * A row of an account list (`li.job-row`): name, a meta line (text or nodes), the optional
- * latest amount and the edit and delete buttons.
+ * latest amount and the edit and delete buttons. `reveal` is the key the quick search finds the row by;
+ * `tag` (optional) is a node after the meta line, such as the "Share 50.00%" of a person filter.
  */
-export function accountRow({ name, meta, amount, edit, remove }) {
+export function accountRow({ name, meta, amount, edit, remove, reveal, tag = null }) {
   return h(
     'li',
-    { class: 'job-row' },
+    { class: 'job-row', 'data-reveal': reveal },
     h('span', { class: 'job-name' }, name),
-    h('span', { class: 'job-meta' }, meta),
+    h('span', { class: 'job-meta' }, meta, tag),
     amount,
     actions('span', 'job-actions', { edit, remove }),
   );

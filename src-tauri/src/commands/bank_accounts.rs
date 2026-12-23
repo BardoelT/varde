@@ -7,8 +7,11 @@ use crate::domain::money::Money;
 use serde::Serialize;
 use tauri::State;
 
+use super::household::view_data;
+use super::household::{checked_form_owners, save_owners, OwnerInput};
 use super::{typed_amount, AppState};
 use crate::domain::bank_accounts::{bank_note, parse_period, BankAccountInput};
+use crate::domain::household::ItemKind;
 use crate::domain::{apply_filter, StatementFilter};
 use crate::domain::{
     BankAccount, BankAccountId, BankAccounts, BankBalance, BankEntry, BankInsights, BankOverview,
@@ -43,18 +46,32 @@ impl EntryView {
 
 /// The accounts with their latest balances and the total of those (REQ-17).
 #[tauri::command]
-pub fn list_bank_accounts(state: State<'_, AppState>) -> Result<BankOverview, AppError> {
+pub fn list_bank_accounts(
+    state: State<'_, AppState>,
+    person: Option<String>,
+) -> Result<BankOverview, AppError> {
     let project = state.project()?;
-    Ok(project.bank_accounts().overview())
+    let data = view_data(&project, person.as_deref())?;
+    Ok(data.bank_accounts.overview())
 }
 
 #[tauri::command]
 pub fn create_bank_account(
     state: State<'_, AppState>,
     input: BankAccountInput,
+    owners: Option<Vec<OwnerInput>>,
+    preferences: State<'_, Preferences>,
 ) -> Result<BankAccount, AppError> {
     let mut project = state.edit(StepLabel::add(Record::BankAccount))?;
-    Ok(project.bank_accounts_mut().create_account(&input)?)
+    let owners = checked_form_owners(
+        project.household(),
+        ItemKind::BankAccount,
+        preferences.load_number_format(),
+        owners.as_deref(),
+    )?;
+    let account = project.bank_accounts_mut().create_account(&input)?;
+    save_owners(&mut project, ItemKind::BankAccount, account.id, owners);
+    Ok(account)
 }
 
 #[tauri::command]
@@ -62,11 +79,21 @@ pub fn update_bank_account(
     state: State<'_, AppState>,
     account_id: String,
     input: BankAccountInput,
+    owners: Option<Vec<OwnerInput>>,
+    preferences: State<'_, Preferences>,
 ) -> Result<BankAccount, AppError> {
     let mut project = state.edit(StepLabel::edit(Record::BankAccount))?;
-    Ok(project
+    let owners = checked_form_owners(
+        project.household(),
+        ItemKind::BankAccount,
+        preferences.load_number_format(),
+        owners.as_deref(),
+    )?;
+    let account = project
         .bank_accounts_mut()
-        .update_account(BankAccountId::parse(&account_id)?, &input)?)
+        .update_account(BankAccountId::parse(&account_id)?, &input)?;
+    save_owners(&mut project, ItemKind::BankAccount, account.id, owners);
+    Ok(account)
 }
 
 #[tauri::command]
@@ -84,10 +111,12 @@ pub fn delete_bank_account(state: State<'_, AppState>, account_id: String) -> Re
 pub fn list_bank_entries(
     state: State<'_, AppState>,
     filter: Option<StatementFilter>,
+    person: Option<String>,
 ) -> Result<Vec<EntryView>, AppError> {
     let project = state.project()?;
+    let data = view_data(&project, person.as_deref())?;
     let rows = apply_filter(
-        project.bank_accounts().all_entries(),
+        data.bank_accounts.all_entries(),
         filter.as_ref(),
         |(account, entry)| (entry.period.month(), account.id.to_string()),
     );
@@ -168,18 +197,26 @@ pub fn copy_previous_bank_entry(
 
 /// Yearly totals over all accounts, newest year first (REQ-19).
 #[tauri::command]
-pub fn yearly_bank_totals(state: State<'_, AppState>) -> Result<Vec<BankYearlyTotal>, AppError> {
+pub fn yearly_bank_totals(
+    state: State<'_, AppState>,
+    person: Option<String>,
+) -> Result<Vec<BankYearlyTotal>, AppError> {
     let project = state.project()?;
-    Ok(project.bank_accounts().yearly_totals())
+    let data = view_data(&project, person.as_deref())?;
+    Ok(data.bank_accounts.yearly_totals())
 }
 
 /// The banks and the yearly series of the Insights chart, computed from the
 /// project as it is now, saved or not (CSD-010 REQ-15).
 #[tauri::command]
-pub fn get_bank_insights(state: State<'_, AppState>) -> Result<BankInsights, AppError> {
+pub fn get_bank_insights(
+    state: State<'_, AppState>,
+    person: Option<String>,
+) -> Result<BankInsights, AppError> {
     let today = state.today();
     let project = state.project()?;
-    Ok(project.bank_accounts().insights(today))
+    let data = view_data(&project, person.as_deref())?;
+    Ok(data.bank_accounts.insights(today))
 }
 
 fn entry_view(project: &Project, entry: &BankEntry) -> Result<EntryView, AppError> {

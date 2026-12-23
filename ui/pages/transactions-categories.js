@@ -5,6 +5,7 @@ import { $, h, iconButton, submitOnce } from '../shared/dom.js';
 import { t, tn } from '../shared/i18n.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { state, changed } from './transactions-shared.js';
+import { revealKey } from '../shared/reveal.js';
 
 export function renderCategories() {
   $('transaction-categories').replaceChildren(
@@ -12,7 +13,7 @@ export function renderCategories() {
     ...state.categories.map((category) =>
       h(
         'li',
-        { class: 'job-row' },
+        { class: 'job-row', 'data-reveal': revealKey('category', category.id) },
         h('span', { class: 'job-name' }, category.name),
         h('span', { class: 'job-meta rule-count' }, tn('{count} transaction', '{count} transactions', category.transaction_count)),
         h(

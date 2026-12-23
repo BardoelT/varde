@@ -36,6 +36,7 @@ fn old_file(dir: &TempDir, version: u64, with_slots: bool) -> std::path::PathBuf
     let mut value: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
     value["format_version"] = serde_json::json!(version);
+    super::without_household(&mut value);
     if version < 5 {
         value.as_object_mut().unwrap().remove("budgets");
     }
@@ -94,7 +95,7 @@ fn test_csd002_ac_38_2_the_first_save_writes_version_7_and_keeps_the_original() 
     );
     let saved: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(saved["format_version"], 7);
+    assert_eq!(saved["format_version"], 9);
     for job in saved["income"]["jobs"].as_array().unwrap() {
         assert!(job["colour_slot"].is_u64());
     }
@@ -140,6 +141,7 @@ fn test_csd002_ac_38_6_the_ninth_job_in_start_order_gets_slot_0() {
     let mut value: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
     value["format_version"] = serde_json::json!(6);
+    super::without_household(&mut value);
     for account in value["transaction_accounts"].as_array_mut().unwrap() {
         account.as_object_mut().unwrap().remove("bank");
     }

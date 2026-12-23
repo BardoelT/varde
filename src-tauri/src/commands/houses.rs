@@ -7,8 +7,11 @@ use crate::domain::money::Money;
 use serde::Serialize;
 use tauri::State;
 
+use super::household::view_data;
+use super::household::{checked_form_owners, save_owners, OwnerInput};
 use super::{typed_amount, typed_amount_opt, AppState};
 use crate::domain::debts::OpenDebt;
+use crate::domain::household::ItemKind;
 use crate::domain::houses::linking::{self, DebtLinksInput, HousesView};
 use crate::domain::houses::{house_note, parse_period, HouseInput, HouseValue};
 use crate::domain::{apply_filter, NumberFormat, StatementFilter};
@@ -48,9 +51,13 @@ impl ValuationView {
 
 /// The houses with their latest values and the total house (REQ-17).
 #[tauri::command]
-pub fn list_houses(state: State<'_, AppState>) -> Result<HousesView, AppError> {
+pub fn list_houses(
+    state: State<'_, AppState>,
+    person: Option<String>,
+) -> Result<HousesView, AppError> {
     let project = state.project()?;
-    Ok(linking::houses_view(project.houses(), project.debts()))
+    let data = view_data(&project, person.as_deref())?;
+    Ok(linking::houses_view(&data.houses, &data.debts))
 }
 
 /// The linked debts with an open balance at a sale on `sell_date`, for the
@@ -80,17 +87,21 @@ pub fn create_house(
     state: State<'_, AppState>,
     mut input: HouseInput,
     links: Option<DebtLinksInput>,
+    owners: Option<Vec<OwnerInput>>,
     preferences: State<'_, Preferences>,
 ) -> Result<House, AppError> {
     typed_house_amounts(&mut input, preferences.load_number_format());
     let mut project = state.edit(StepLabel::add(Record::House))?;
+    let owners = checked_form_owners(
+        project.household(),
+        ItemKind::House,
+        preferences.load_number_format(),
+        owners.as_deref(),
+    )?;
     let (houses, debts) = project.houses_and_debts_mut();
-    Ok(linking::create_house(
-        houses,
-        debts,
-        &input,
-        &links.unwrap_or_default(),
-    )?)
+    let house = linking::create_house(houses, debts, &input, &links.unwrap_or_default())?;
+    save_owners(&mut project, ItemKind::House, house.id, owners);
+    Ok(house)
 }
 
 #[tauri::command]
@@ -99,18 +110,27 @@ pub fn update_house(
     house_id: String,
     mut input: HouseInput,
     links: Option<DebtLinksInput>,
+    owners: Option<Vec<OwnerInput>>,
     preferences: State<'_, Preferences>,
 ) -> Result<House, AppError> {
     typed_house_amounts(&mut input, preferences.load_number_format());
     let mut project = state.edit(StepLabel::edit(Record::House))?;
+    let owners = checked_form_owners(
+        project.household(),
+        ItemKind::House,
+        preferences.load_number_format(),
+        owners.as_deref(),
+    )?;
     let (houses, debts) = project.houses_and_debts_mut();
-    Ok(linking::update_house(
+    let house = linking::update_house(
         houses,
         debts,
         HouseId::parse(&house_id)?,
         &input,
         &links.unwrap_or_default(),
-    )?)
+    )?;
+    save_owners(&mut project, ItemKind::House, house.id, owners);
+    Ok(house)
 }
 
 #[tauri::command]
@@ -127,9 +147,11 @@ pub fn delete_house(state: State<'_, AppState>, house_id: String) -> Result<(), 
 pub fn list_house_valuations(
     state: State<'_, AppState>,
     filter: Option<StatementFilter>,
+    person: Option<String>,
 ) -> Result<Vec<ValuationView>, AppError> {
     let project = state.project()?;
-    let houses = project.houses();
+    let data = view_data(&project, person.as_deref())?;
+    let houses = &data.houses;
     let rows = apply_filter(
         houses.all_valuations(),
         filter.as_ref(),
@@ -210,18 +232,26 @@ pub fn copy_previous_house_valuation(
 
 /// Yearly values over all houses, newest year first (REQ-20).
 #[tauri::command]
-pub fn yearly_house_values(state: State<'_, AppState>) -> Result<Vec<HouseYearlyValue>, AppError> {
+pub fn yearly_house_values(
+    state: State<'_, AppState>,
+    person: Option<String>,
+) -> Result<Vec<HouseYearlyValue>, AppError> {
     let project = state.project()?;
-    Ok(project.houses().yearly_values())
+    let data = view_data(&project, person.as_deref())?;
+    Ok(data.houses.yearly_values())
 }
 
 /// The houses and the yearly series of the Insights chart, computed from the
 /// project as it is now, saved or not (CSD-016 REQ-15).
 #[tauri::command]
-pub fn get_house_insights(state: State<'_, AppState>) -> Result<HouseInsights, AppError> {
+pub fn get_house_insights(
+    state: State<'_, AppState>,
+    person: Option<String>,
+) -> Result<HouseInsights, AppError> {
     let today = state.today();
     let project = state.project()?;
-    Ok(project.houses().insights(today))
+    let data = view_data(&project, person.as_deref())?;
+    Ok(data.houses.insights(today))
 }
 
 fn valuation_view(

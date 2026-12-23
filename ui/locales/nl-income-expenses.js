@@ -1,5 +1,21 @@
 // Dutch texts of the Income and Expenses pages (CSD-022).
 export default {
+  // Pension savings (CSD-040)
+  'Pension saved': 'Pensioen ingelegd',
+  'Tax saved': 'Belasting bespaard',
+  'Room in top bracket': 'Ruimte in hoogste schijf',
+  'Extra pension saving': 'Extra pensioeninleg',
+  'Estimate, not tax advice. Tax credits and your pension limit (jaarruimte) are not included.': 'Een schatting, geen belastingadvies. Heffingskortingen en je jaarruimte zijn niet meegerekend.',
+  'Type': 'Soort',
+  'Pension saving': 'Pensioeninleg',
+  '{amount} at {rate}%': '{amount} tegen {rate}%',
+  'This saves {saves} in tax and costs you {costs}.': 'Dit bespaart {saves} belasting en kost je {costs}.',
+  'Save pension saving': 'Pensioeninleg opslaan',
+  'Edit pension saving': 'Pensioeninleg bewerken',
+  'Add pension saving': 'Pensioeninleg toevoegen',
+  'Delete the pension saving of {date}?': 'Pensioeninleg van {date} verwijderen?',
+  'The pension saving of {date} of {name} will be deleted.': 'De pensioeninleg van {date} van {name} wordt verwijderd.',
+  'Delete pension saving': 'Pensioeninleg verwijderen',
   // Income overview
   'present': 'heden',
   'Yearly': 'Jaarlijks',

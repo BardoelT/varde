@@ -182,6 +182,14 @@ fn add_income(app: &Harness) {
             json!({ "jobId": id_of(&ended), "month": period(month), "amounts": { "gross_salary": "800.00", "holiday_pay": "", "bonus": "" } }),
         );
     }
+
+    let me = app.ok("get_household", json!({}))["people"][0]["id"].clone();
+    for (date, saved) in [("15/12/2025", "1500.00"), ("15/03/2026", "2000.00")] {
+        app.ok(
+            "add_pension_saving",
+            json!({ "input": { "person_id": me, "date": date, "amount": saved } }),
+        );
+    }
 }
 
 /// A monthly, a yearly and a sparse account.
@@ -657,7 +665,8 @@ fn test_csd002_ac_21_3_the_example_is_synthetic_and_inside_its_window() {
     strings(&file, "", &mut found);
     assert_ne!(found.len(), 0);
     for (key, text) in &found {
-        if matches!(key.as_str(), "employer" | "name") {
+        // The one person of a new project is called "Me" (CSD-041 REQ-1).
+        if matches!(key.as_str(), "employer" | "name") && text != "Me" {
             assert!(
                 text.starts_with("Example"),
                 "{key} {text:?} does not start with Example"

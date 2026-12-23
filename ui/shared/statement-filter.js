@@ -333,6 +333,12 @@ export function createStatementFilter({ periodHost, entityHost, amountHost = nul
   const filter = {
     payload,
 
+    /** Clears every part and asks the table again; resolves when the table is drawn (CSD-039 REQ-11). */
+    async reset() {
+      filter.clear();
+      await onChange();
+    },
+
     /** Clears every part without reloading. */
     clear() {
       clearTimeout(typingTimer);

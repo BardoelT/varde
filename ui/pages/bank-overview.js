@@ -7,8 +7,13 @@ import { createStatementFilter, renderFilteredTable } from '../shared/statement-
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { createRecordForm } from '../shared/record-form.js';
 import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty } from '../shared/list-rows.js';
+import { onReveal, revealKey } from '../shared/reveal.js';
+import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
 
 let accounts = [];
+/** The owner shares of the accounts by account id, loaded with the list (CSD-041 REQ-10). */
+let ownersById = {};
+const ownersBlock = createOwnersBlock('bank-account-owners');
 let onChanged = async () => {};
 
 // ---- Rendering ----
@@ -21,7 +26,9 @@ function renderAccounts(overview) {
     ...accounts.map((account) =>
       accountRow({
         name: account.name,
+        reveal: revealKey('bank_account', account.id),
         meta: account.period,
+        tag: shareTag(ownersById[account.id]),
         amount: latestAmount(account.latest_balance, account.latest_period),
         edit: { label: t('Edit {name}', { name: account.name }), onClick: () => openAccountDialog(account) },
         remove: { label: t('Delete {name}', { name: account.name }), onClick: () => deleteAccount(account) },
@@ -60,7 +67,7 @@ function renderEntries(entries, hasData) {
   renderFilteredTable({ empty: 'bank-entries-empty', nomatch: 'bank-entries-nomatch', table: 'bank-entries-table', body: 'bank-entries-rows' }, { rows: entries, hasData }, (e) =>
     h(
       'tr',
-      {},
+      { 'data-reveal': revealKey('bank_entry', `${e.account_id}|${e.period}`) },
       rowHeader(e.period),
       h('td', { class: 'wrap' }, e.account_name),
       numCell(formatAmount(e.balance)),
@@ -75,7 +82,8 @@ function renderEntries(entries, hasData) {
 
 /** Reloads everything from Rust. */
 export async function reloadBankOverview() {
-  const overview = await invoke('list_bank_accounts');
+  const [overview, owners] = await Promise.all([invoke('list_bank_accounts'), loadOwners('bank_account')]);
+  ownersById = owners;
   renderAccounts(overview);
   if (overview.accounts.length === 0) {
     entryFilter.show(false);
@@ -113,6 +121,7 @@ function openAccountDialog(account) {
         form.elements.name.value = account.name;
         form.elements.period.value = account.period;
       }
+      ownersBlock.fill(account ? ownersById[account.id] : null);
     },
   });
 }
@@ -129,8 +138,8 @@ function submitAccount() {
     changed,
     save: () =>
       editingAccount
-        ? invoke('update_bank_account', { accountId: editingAccount.id, input })
-        : invoke('create_bank_account', { input }),
+        ? invoke('update_bank_account', { accountId: editingAccount.id, input, owners: ownersBlock.read() })
+        : invoke('create_bank_account', { input, owners: ownersBlock.read() }),
   });
 }
 
@@ -215,3 +224,6 @@ export function initBankOverview({ onChanged: callback }) {
   submitOnce($('bank-entry-form'), submitEntry);
   $('bank-entry-form').elements.account_id.addEventListener('change', () => entryForm.apply({ resetPeriod: true }));
 }
+
+// A filter that hides the record is cleared when the quick search jumps to it (CSD-039 REQ-11).
+onReveal('bank_entry', () => entryFilter.reset());

@@ -7,6 +7,7 @@ pub mod dashboard;
 pub mod debts;
 pub mod error;
 pub mod expenses;
+pub mod household;
 pub mod houses;
 pub mod income;
 pub mod investments;
@@ -16,6 +17,7 @@ pub mod number_format;
 pub mod preferences;
 pub mod project_data;
 pub mod ratios;
+pub mod search;
 pub(crate) mod series;
 pub mod settings;
 pub mod transactions;
@@ -38,8 +40,7 @@ pub use houses::{
     House, HouseId, HouseInsights, HouseValuation, HouseValuationPrefill, HouseYearlyValue, Houses,
 };
 pub use income::{
-    Entry, Income, IncomeInsightsYear, IncomeJobSeries, IncomeYearlyTotal, Job, JobId, JobInput,
-    PaycheckPrefill,
+    Entry, Income, IncomeInsightsYear, IncomeJobSeries, Job, JobId, JobInput, PaycheckPrefill,
 };
 pub use investments::{
     Balance, CalculationInput, InvestmentAccount, InvestmentAccountId, InvestmentAccountInput,

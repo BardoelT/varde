@@ -3,9 +3,9 @@ id: CSD-001
 title: Employment income tracking
 status: approved
 owner: Thijs Bardoel
-version: 2.3
-last_updated: 11/12/2026
-related: [CSD-000, CSD-002, CSD-003, CSD-006, CSD-025, CSD-035]
+version: 2.6
+last_updated: 23/12/2026
+related: [CSD-000, CSD-002, CSD-003, CSD-006, CSD-025, CSD-035, CSD-040, CSD-041]
 ---
 
 # CSD-001: Employment income tracking
@@ -27,7 +27,7 @@ The app tracks wealth but has no view of what comes in. This capability lets the
 - Income data is part of the project file. Saving and loading is specified in CSD-002.
 
 ### 2.2 Non-goals
-- NG-1: Net pay, income tax, pension and other deductions.
+- NG-1: Net pay, income tax, pension and other deductions, except pension savings and the tax they save (CSD-040).
 - NG-2: Freelance and self-employment income, and other income (rental, dividends, etc.).
 - NG-3: Automatic payslip import (PDF, bank) and bulk import of paychecks.
 - NG-4: Forecasting future income.
@@ -656,16 +656,16 @@ Scenario: Switching job switches the form
 ### 4.3 Views
 
 **REQ-11: Yearly totals** *(event-driven)*
-When the user views the employment overview, the app shall show, for each calendar year with at least one entry of any job, the sums over all jobs of gross salary, holiday pay, bonus and total gross, without extrapolating partial years. An annual statement counts in its own year only.
+When the user views the employment overview, the app shall show, for each calendar year with at least one entry of any job, the sum over all jobs of total gross (gross salary, holiday pay and bonus together), without extrapolating partial years. Gross salary, holiday pay and bonus have no column of their own. An annual statement counts in its own year only. The table also shows the columns and rows of CSD-040 REQ-7 to REQ-9, and a year with only a pension saving has a row.
 
 ```gherkin
 @AC-11.1
 Scenario: Totals per calendar year
   Given a job with paychecks 2025-11 (gross 3000.00), 2025-12 (gross 3000.00, bonus 1000.00) and 2026-05 (gross 3000.00, holiday pay 2400.00)
   When the user views the yearly totals
-  Then the totals table has the columns Year, Gross salary, Holiday pay, Bonus and Total gross, and no count of entries
-  And 2026 shows gross 3000.00, holiday pay 2400.00, bonus 0.00, total 5400.00
-  And 2025 shows gross 6000.00, holiday pay 0.00, bonus 1000.00, total 7000.00
+  Then the totals table starts with the columns Year and Total gross, has no Gross salary, Holiday pay or Bonus column, and shows no count of entries
+  And 2026 shows total gross 5400.00
+  And 2025 shows total gross 7000.00
 
 @AC-11.2
 Scenario: No paychecks
@@ -679,7 +679,7 @@ Scenario: Totals add up all jobs
   Given job "Example Employer" with paychecks 2026-08 (gross 3000.00) and 2026-09 (gross 3000.00, bonus 500.00)
   And job "Older Example Employer" with paycheck 2026-09 (gross 1000.00)
   When the user views the yearly totals
-  Then there is one row for 2026 with gross 7000.00, holiday pay 0.00, bonus 500.00, total 7500.00
+  Then there is one row for 2026 with total gross 7500.00
 
 
 @AC-11.5
@@ -687,7 +687,7 @@ Scenario: Annual statements count in their year
   Given a yearly job with an annual statement for 2025 (gross 40000.00, bonus 3000.00)
   And a monthly job with a paycheck 2025-12 (gross 3000.00)
   When the user views the yearly totals
-  Then 2025 shows gross 43000.00, holiday pay 0.00, bonus 3000.00, total 46000.00
+  Then 2025 shows total gross 46000.00
 
 @AC-11.6
 Scenario: A statement does not count in other years
@@ -777,7 +777,7 @@ Scenario: Month stays YYYY-MM
 ```
 
 **REQ-23: Employment view layout** *(ubiquitous)*
-The app shall show the employment view as the sections Jobs, Yearly totals and Paychecks and statements in that order, with the button "Add job" in the header of the Jobs section, the pay period and the icon buttons Edit (pencil) and Delete (trash) on each job in the Jobs section (the buttons flush right), the icon buttons Edit (pencil) and Delete (trash) flush right on each entry, a Period column and a Job column in the entries, and no job selection that changes what the sections show. The page is titled "Income". No count of entries is shown anywhere in the view: not in the job rows, not in the yearly totals and not in confirmations.
+The app shall show the employment view as the sections Jobs, Yearly totals and Paychecks and statements in that order, with the button "Add job" in the header of the Jobs section, the pay period and the icon buttons Edit (pencil) and Delete (trash) on each job in the Jobs section (the buttons flush right), the icon buttons Edit (pencil) and Delete (trash) flush right on each entry, a Period column and a Job column in the entries, and no job selection that changes what the sections show. The entries also list the pension savings (CSD-040 REQ-1), with the person in place of the job. The page is titled "Income". No count of entries is shown anywhere in the view: not in the job rows, not in the yearly totals and not in confirmations.
 
 ```gherkin
 @AC-23.1
@@ -824,7 +824,7 @@ Scenario: Clicking a job changes nothing
 REQ-14 to REQ-21 (removed in v0.4): moved to CSD-002 (Project file). Income data is saved and loaded as one section of that project file.
 
 **REQ-31: Confirm deleting an entry** *(event-driven)*
-When the user deletes a paycheck or an annual statement, the app shall ask for confirmation first, and shall remove that entry and no other data only after the user confirms.
+When the user deletes a paycheck, an annual statement or a pension saving (CSD-040 REQ-3), the app shall ask for confirmation first, and shall remove that entry and no other data only after the user confirms.
 
 ```gherkin
 @AC-31.1
@@ -885,6 +885,34 @@ Scenario: Editing a job keeps its slot
   Given a job with colour slot 2
   When the user edits its employer
   Then it still has colour slot 2
+```
+
+**REQ-34: A job has an owner** *(event-driven)*
+When the project has more than one person and the user adds or edits a job, the app shall show the field "Person" with the adults of the household, save exactly one owner (default: the first adult), and let the annual statements and paychecks of the job follow its owner (CSD-041 REQ-9).
+
+```gherkin
+@AC-34.1
+Scenario: Choose the owner of a job
+  Given a project with the adults "Me" and "Sam"
+  When the user adds the job "Example Employer" with the person "Sam"
+  Then the job is owned by "Sam" and so are its paychecks and annual statements
+
+@AC-34.2
+Scenario: One person, no field
+  Given a project with one person
+  When the user opens the form "Add job"
+  Then there is no field "Person" and the job is owned by that person
+```
+
+**REQ-35: Yearly totals follow the person filter** *(state-driven)*
+While a person is selected in the person filter (CSD-041 REQ-10), the app shall show on the page Income only the jobs of that person, with the yearly totals of those jobs and that person's pension savings (CSD-040).
+
+```gherkin
+@AC-35.1
+Scenario: Totals of one person
+  Given "Me" owns "Example Employer" with a total gross of 40000.00 in 2026 and "Sam" owns "Example Agency" with 20000.00
+  When "Sam" is selected
+  Then the yearly total of 2026 is 20000.00 and "Example Employer" is not listed
 ```
 
 ## 5. Interfaces and contracts
@@ -962,6 +990,9 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-7: (reversed in v1.1) Deleting a paycheck or an annual statement asks for confirmation, see REQ-31.
 
 ## 9. Changelog
+- 2.6 (23/12/2026): The yearly totals no longer have Gross salary, Holiday pay and Bonus columns (REQ-11, AC-11.1, AC-11.3, AC-11.5). Requested by the owner.
+- 2.5 (23/12/2026): Pension savings (CSD-040, GitHub issue 125): NG-1, REQ-11, REQ-23, REQ-31 and REQ-35 refer to them. Back to `draft` until re-approved.
+- 2.4 (20/12/2026): Household (CSD-041, GitHub issue 18): a job has one owner (new REQ-34), and the page follows the person filter (new REQ-35). NG: a job cannot be split between people. Back to `draft` until re-approved.
 - 2.3 (11/12/2026): A job gets a stored colour slot at creation (new REQ-33, AC-33.1 to AC-33.5), as bank accounts do (CSD-009 REQ-3), for the per-job income chart of CSD-006 v1.5 (GitHub issue 107); the project file changes with it (CSD-002 v3.7). Back to `draft` until re-approved.
 - 2.2 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 2.1 (04/11/2026): Wording follows the UI; no behaviour change: the add form labels the period field "Month" or "Year" with the placeholder "yyyy-mm" (maximum length 7) or a four-digit year (maximum length 4) (AC-28.1, AC-28.2). Back to `draft` until re-approved.

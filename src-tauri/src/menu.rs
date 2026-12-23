@@ -91,6 +91,10 @@ impl AboutInfo {
 pub const DISCRETE_MODE: (&str, &str, &str) =
     ("toggle-discrete-mode", "Discrete Mode", "CmdOrCtrl+Shift+D");
 
+/// The Quick Search… item at the top of the View menu: id, label and shortcut
+/// (CSD-039 REQ-1).
+pub const QUICK_SEARCH: (&str, &str, &str) = ("open-quick-search", "Quick Search…", "CmdOrCtrl+K");
+
 /// The Open Recent submenu of the File menu: id and label (CSD-002 REQ-32).
 pub const RECENT: (&str, &str) = ("open-recent", "Open Recent");
 
@@ -146,6 +150,7 @@ pub fn is_forwarded_item(id: &str) -> bool {
     id == SETTINGS.0
         || recent_index(id).is_some()
         || id == DISCRETE_MODE.0
+        || id == QUICK_SEARCH.0
         || id == UNDO.0
         || id == REDO.0
         || ITEMS.iter().any(|(item, _, _)| *item == id)
@@ -366,19 +371,24 @@ fn find_submenu<R: Runtime>(
         .ok_or(tauri::Error::InvalidWindowHandle)
 }
 
-/// Puts the checkable Discrete Mode item at the top of the View menu. Windows
-/// has no View menu in Tauri's default menu, so one is added after Edit.
+/// Puts Quick Search… and the checkable Discrete Mode item at the top of the
+/// View menu. Windows has no View menu in Tauri's default menu, so one is added
+/// after Edit.
 fn add_discrete_mode<R: Runtime>(app: &AppHandle<R>, menu: &Menu<R>) -> tauri::Result<()> {
     let (id, label, accelerator) = DISCRETE_MODE;
     let item = CheckMenuItemBuilder::with_id(id, label)
         .accelerator(accelerator)
         .checked(false)
         .build(app)?;
+    let (search_id, search_label, search_accelerator) = QUICK_SEARCH;
+    let search = MenuItemBuilder::with_id(search_id, search_label)
+        .accelerator(search_accelerator)
+        .build(app)?;
     if let Ok(view) = find_submenu(menu, |text| text == VIEW_MENU) {
         let separator = PredefinedMenuItem::separator(app)?;
-        view.insert_items(&[&item, &separator], 0)?;
+        view.insert_items(&[&search, &item, &separator], 0)?;
     } else {
-        let view = Submenu::with_items(app, VIEW_MENU, true, &[&item])?;
+        let view = Submenu::with_items(app, VIEW_MENU, true, &[&search, &item])?;
         let after_edit = menu
             .items()?
             .iter()
@@ -510,6 +520,15 @@ mod tests {
     }
 
     #[test]
+    fn test_csd039_ac_1_2_the_item_has_the_shortcut() {
+        assert_eq!(
+            QUICK_SEARCH,
+            ("open-quick-search", "Quick Search…", "CmdOrCtrl+K")
+        );
+        assert!(is_forwarded_item(QUICK_SEARCH.0));
+    }
+
+    #[test]
     fn test_csd031_ac_1_1_the_panel_shows_the_app_information() {
         assert_eq!(ABOUT.name, "Varde");
         assert_eq!(
@@ -638,6 +657,7 @@ mod tests {
             UNDO.2,
             REDO.2,
             DISCRETE_MODE.2,
+            QUICK_SEARCH.2,
         ]);
         for accelerator in accelerators {
             assert!(accelerator.starts_with("CmdOrCtrl+"), "{accelerator}");

@@ -19,6 +19,7 @@ import { initTransactionCategories, renderCategories } from './transactions-cate
 import { initTransactionsSpending, reloadTransactionsSpending } from './transactions-spending.js';
 import { initTransactionRules, renderRules, openRuleFromTransaction } from './transactions-rules.js';
 import { initTransactionEntry, openTransactionDialog, renderAddTransaction } from './transactions-entry.js';
+import { onReveal, revealKey } from '../shared/reveal.js';
 
 /** How many rows one step of "Load more" adds, and the rows shown first (CSD-032 REQ-15). */
 const PAGE_ROWS = 200;
@@ -164,7 +165,7 @@ function renderList(list, hasData) {
     (transaction) =>
       h(
         'tr',
-        {},
+        { 'data-reveal': revealKey('transaction', transaction.id) },
         isBulk() ? selectBox(transaction) : null,
         rowHeader(formatDate(transaction.date)),
         h('td', { class: 'wrap' }, accountName(transaction.account_id)),
@@ -247,3 +248,19 @@ export function initTransactionsOverview({ onChanged }) {
     reloadList();
   });
 }
+
+// The quick search brings a transaction back that the filters or the paging hide: the filters and
+// "Manual only" are cleared, then more rows are shown until it is there (CSD-039 REQ-11).
+onReveal('transaction', async (id) => {
+  setManualOnly(false);
+  transactionsFilter.clear();
+  clearSelection();
+  limit = PAGE_ROWS;
+  await loadList();
+  const key = revealKey('transaction', id);
+  const drawn = () => [...document.querySelectorAll('#transactions-rows [data-reveal]')].some((row) => row.dataset.reveal === key);
+  while (!drawn() && !$('transactions-more').hidden) {
+    limit += PAGE_ROWS;
+    await loadList();
+  }
+});

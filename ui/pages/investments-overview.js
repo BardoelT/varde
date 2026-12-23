@@ -7,8 +7,13 @@ import { createStatementFilter, renderFilteredTable } from '../shared/statement-
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { createRecordForm } from '../shared/record-form.js';
 import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty } from '../shared/list-rows.js';
+import { onReveal, revealKey } from '../shared/reveal.js';
+import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
 
 let accounts = [];
+/** The owner shares of the accounts by account id, loaded with the list (CSD-041 REQ-10). */
+let ownersById = {};
+const ownersBlock = createOwnersBlock('account-owners');
 let statementRows = [];
 let onChanged = async () => {};
 
@@ -23,7 +28,9 @@ function renderAccounts(overview) {
     ...accounts.map((account) =>
       accountRow({
         name: account.name,
+        reveal: revealKey('investment_account', account.id),
         meta: account.period,
+        tag: shareTag(ownersById[account.id]),
         amount: latestAmount(account.latest_balance, account.latest_period),
         edit: { label: t('Edit {name}', { name: account.name }), onClick: () => openAccountDialog(account) },
         remove: { label: t('Delete {name}', { name: account.name }), onClick: () => deleteAccount(account) },
@@ -76,7 +83,7 @@ function renderStatements(statements, hasData) {
   renderFilteredTable({ empty: 'statements-empty', nomatch: 'statements-nomatch', table: 'statements-table', body: 'statements-rows' }, { rows: statements, hasData }, (s) =>
     h(
       'tr',
-      {},
+      { 'data-reveal': revealKey('investment_statement', `${s.account_id}|${s.period}`) },
       rowHeader(s.period),
       h('td', { class: 'wrap' }, s.account_name),
       numCell(formatAmount(s.balance)),
@@ -93,7 +100,8 @@ function renderStatements(statements, hasData) {
 
 /** Reloads everything from Rust. */
 export async function reloadInvestmentsOverview() {
-  const overview = await invoke('list_investment_accounts');
+  const [overview, owners] = await Promise.all([invoke('list_investment_accounts'), loadOwners('investment')]);
+  ownersById = owners;
   renderAccounts(overview);
   if (overview.accounts.length === 0) {
     statementRows = [];
@@ -136,6 +144,7 @@ function openAccountDialog(account) {
         form.elements.name.value = account.name;
         form.elements.period.value = account.period;
       }
+      ownersBlock.fill(account ? ownersById[account.id] : null);
     },
   });
 }
@@ -152,8 +161,8 @@ function submitAccount() {
     changed,
     save: () =>
       editingAccount
-        ? invoke('update_investment_account', { accountId: editingAccount.id, input })
-        : invoke('create_investment_account', { input }),
+        ? invoke('update_investment_account', { accountId: editingAccount.id, input, owners: ownersBlock.read() })
+        : invoke('create_investment_account', { input, owners: ownersBlock.read() }),
   });
 }
 
@@ -335,3 +344,6 @@ export function initInvestmentsOverview({ onChanged: callback }) {
   form.elements.growth.addEventListener('input', () => typedIn('growth'));
   form.elements.net_deposits.addEventListener('input', recalculate);
 }
+
+// A filter that hides the record is cleared when the quick search jumps to it (CSD-039 REQ-11).
+onReveal('investment_statement', () => statementsFilter.reset());

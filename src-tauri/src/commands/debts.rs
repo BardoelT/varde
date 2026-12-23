@@ -7,9 +7,12 @@ use crate::domain::money::Money;
 use serde::Serialize;
 use tauri::State;
 
+use super::household::view_data;
+use super::household::{checked_form_owners, follow_house, save_owners, OwnerInput};
 use super::{typed_amount, AppState};
 use crate::domain::debts::{debt_note, parse_period, DebtBalance};
 use crate::domain::debts::{OpenDebt, Outcome, StatementRow};
+use crate::domain::household::ItemKind;
 use crate::domain::houses::linking::{self, DebtFormInput, DebtsView};
 use crate::domain::{apply_filter, StatementFilter, YearMonth};
 use crate::domain::{
@@ -80,9 +83,13 @@ impl StatementView {
 
 /// The debts with their latest balances and the total debt (REQ-17).
 #[tauri::command]
-pub fn list_debts(state: State<'_, AppState>) -> Result<DebtsView, AppError> {
+pub fn list_debts(
+    state: State<'_, AppState>,
+    person: Option<String>,
+) -> Result<DebtsView, AppError> {
     let project = state.project()?;
-    Ok(linking::debts_view(project.debts(), project.houses()))
+    let data = view_data(&project, person.as_deref())?;
+    Ok(linking::debts_view(&data.debts, &data.houses))
 }
 
 /// Reads the amounts of the debt form in the chosen number format (CSD-029 REQ-6).
@@ -95,12 +102,24 @@ fn typed_debt_amounts(input: &mut DebtFormInput, format: NumberFormat) {
 pub fn create_debt(
     state: State<'_, AppState>,
     mut input: DebtFormInput,
+    owners: Option<Vec<OwnerInput>>,
     preferences: State<'_, Preferences>,
 ) -> Result<Debt, AppError> {
     typed_debt_amounts(&mut input, preferences.load_number_format());
     let mut project = state.edit(StepLabel::add(Record::Debt))?;
+    let owners = checked_form_owners(
+        project.household(),
+        ItemKind::Debt,
+        preferences.load_number_format(),
+        owners.as_deref(),
+    )?;
     let (houses, debts) = project.houses_and_debts_mut();
-    Ok(linking::create_debt(houses, debts, &input)?)
+    let debt = linking::create_debt(houses, debts, &input)?;
+    match (owners, debt.house_id()) {
+        (None, Some(house)) => follow_house(&mut project, debt.id, house),
+        (owners, _) => save_owners(&mut project, ItemKind::Debt, debt.id, owners),
+    }
+    Ok(debt)
 }
 
 #[tauri::command]
@@ -108,17 +127,21 @@ pub fn update_debt(
     state: State<'_, AppState>,
     debt_id: String,
     mut input: DebtFormInput,
+    owners: Option<Vec<OwnerInput>>,
     preferences: State<'_, Preferences>,
 ) -> Result<Debt, AppError> {
     typed_debt_amounts(&mut input, preferences.load_number_format());
     let mut project = state.edit(StepLabel::edit(Record::Debt))?;
+    let owners = checked_form_owners(
+        project.household(),
+        ItemKind::Debt,
+        preferences.load_number_format(),
+        owners.as_deref(),
+    )?;
     let (houses, debts) = project.houses_and_debts_mut();
-    Ok(linking::update_debt(
-        houses,
-        debts,
-        DebtId::parse(&debt_id)?,
-        &input,
-    )?)
+    let debt = linking::update_debt(houses, debts, DebtId::parse(&debt_id)?, &input)?;
+    save_owners(&mut project, ItemKind::Debt, debt.id, owners);
+    Ok(debt)
 }
 
 #[tauri::command]
@@ -151,9 +174,11 @@ pub fn debt_open_balance(
 pub fn list_debt_statements(
     state: State<'_, AppState>,
     filter: Option<StatementFilter>,
+    person: Option<String>,
 ) -> Result<Vec<StatementView>, AppError> {
     let project = state.project()?;
-    let debts = project.debts();
+    let data = view_data(&project, person.as_deref())?;
+    let debts = &data.debts;
     let rows = apply_filter(debts.statement_rows(), filter.as_ref(), |row| match row {
         StatementRow::Statement(debt, statement) => (statement.period.month(), debt.id.to_string()),
         StatementRow::Opening(debt) => (
@@ -239,18 +264,26 @@ pub fn copy_previous_debt_statement(
 
 /// Yearly totals over all debts, newest year first (REQ-19).
 #[tauri::command]
-pub fn yearly_debt_totals(state: State<'_, AppState>) -> Result<Vec<DebtYearlyTotal>, AppError> {
+pub fn yearly_debt_totals(
+    state: State<'_, AppState>,
+    person: Option<String>,
+) -> Result<Vec<DebtYearlyTotal>, AppError> {
     let project = state.project()?;
-    Ok(project.debts().yearly_totals())
+    let data = view_data(&project, person.as_deref())?;
+    Ok(data.debts.yearly_totals())
 }
 
 /// The debts and the yearly series of the Insights chart, computed from the
 /// project as it is now, saved or not (CSD-012 REQ-15).
 #[tauri::command]
-pub fn get_debt_insights(state: State<'_, AppState>) -> Result<DebtInsights, AppError> {
+pub fn get_debt_insights(
+    state: State<'_, AppState>,
+    person: Option<String>,
+) -> Result<DebtInsights, AppError> {
     let today = state.today();
     let project = state.project()?;
-    Ok(project.debts().insights(today))
+    let data = view_data(&project, person.as_deref())?;
+    Ok(data.debts.insights(today))
 }
 
 fn statement_view(project: &Project, statement: &DebtStatement) -> Result<StatementView, AppError> {

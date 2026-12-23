@@ -11,8 +11,8 @@ use tauri::{Emitter, Manager, RunEvent, Runtime, WindowEvent};
 use time::UtcOffset;
 
 use commands::{
-    bank_accounts, dashboard, debts, expenses, houses, income, investments, net_worth, preferences,
-    project, ratios, settings, transactions, updates, AppState,
+    bank_accounts, dashboard, debts, expenses, household, houses, income, investments, net_worth,
+    preferences, project, ratios, search, settings, transactions, updates, AppState,
 };
 
 /// The label of the one window.
@@ -124,6 +124,16 @@ fn configure_with<R: Runtime>(
             income::delete_statement,
             income::copy_previous_entry,
             income::yearly_totals,
+            income::list_pension_savings,
+            income::add_pension_saving,
+            income::update_pension_saving,
+            income::delete_pension_saving,
+            income::pension_what_if,
+            household::get_household,
+            household::add_person,
+            household::update_person,
+            household::delete_person,
+            household::get_owners,
             income::get_income_insights,
             investments::list_investment_accounts,
             investments::create_investment_account,
@@ -219,6 +229,7 @@ fn configure_with<R: Runtime>(
             transactions::add_transaction_rules,
             net_worth::get_net_worth_insights,
             ratios::get_ratios,
+            search::search,
             dashboard::get_dashboard,
             settings::get_settings,
             settings::set_currency,

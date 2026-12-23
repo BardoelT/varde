@@ -10,6 +10,7 @@ import { makeSortable } from '../shared/sortable.js';
 import { createStatementFilter } from '../shared/statement-filter.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { state, categoryName, changed, run, showResult } from './transactions-shared.js';
+import { onReveal, revealKey } from '../shared/reveal.js';
 
 /** The rule whose handle gets the focus back after the list is drawn again, so the keys can move it on. */
 let focusRuleHandle = null;
@@ -46,7 +47,7 @@ function ruleRow(rule, locked) {
   }
   return h(
     'tr',
-    {},
+    { 'data-reveal': revealKey('rule', rule.id) },
     h('td', { class: 'handle-col' }, handle),
     h('td', { class: 'rule-text wrap' }, ruleName(rule)),
     h('td', { class: 'rule-category' }, categoryName(rule.category_id)),
@@ -209,3 +210,8 @@ export function initTransactionRules() {
   $('transaction-apply-rules').addEventListener('click', () => reapply('all_non_manual'));
   $('transaction-apply-rules-all').addEventListener('click', () => reapply('all'));
 }
+
+// A filter that hides the rule is cleared when the quick search jumps to it (CSD-039 REQ-11).
+onReveal('rule', async () => {
+  await ruleFilter?.reset();
+});

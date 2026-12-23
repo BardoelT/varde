@@ -3,9 +3,9 @@ id: CSD-024
 title: Navigation and app shell
 status: approved
 owner: Thijs Bardoel
-version: 0.12
-last_updated: 26/11/2026
-related: [CSD-002, CSD-003, CSD-004, CSD-022, CSD-025, CSD-027, CSD-031, CSD-038]
+version: 0.14
+last_updated: 20/12/2026
+related: [CSD-002, CSD-003, CSD-004, CSD-022, CSD-025, CSD-027, CSD-031, CSD-038, CSD-039, CSD-041]
 ---
 
 # CSD-024: Navigation and app shell
@@ -25,7 +25,7 @@ The app has one window with a left pane that opens the pages, and a native macOS
 - NG-1: Any page in the Insights group other than the Net worth page of CSD-017 and the Ratios page of CSD-018 (moved from CSD-004 NG-5).
 - NG-2: Pages that have no function yet: Accounts and Budget. (Transactions has a function from CSD-032 and is no longer in this list. Changed in v0.7. Budgeting is a tab "Budgets" on the Transactions page, CSD-037, so there is still no page "Budget" in the left pane. Changed in v0.11.)
 - NG-3: Collapsible groups, and a user-defined order of the items.
-- NG-4: Keyboard shortcuts that open a page, other than ⌘, for Settings (CSD-003 REQ-2). Decided for the first release (OQ-1).
+- NG-4: Keyboard shortcuts that open a page, other than ⌘, for Settings (CSD-003 REQ-2) and ⌘K for the quick search of CSD-039, which finds a page or a record and jumps to it. Decided for the first release (OQ-1); ⌘K added in v0.13.
 - NG-5: The content of a page, its tabs (such as Overview and Insights) and the actions behind the menu items (the owning CSDs). Keeping the title and the tabs in view is shell behaviour and is specified here (REQ-10).
 - NG-6: Remembering the last shown page between sessions (OQ-2).
 - NG-7: A status text in the left pane for the project ("New project", "All changes saved"); the window title replaces it (GitHub issue 20).
@@ -61,14 +61,14 @@ sequenceDiagram
 ```
 
 **REQ-1: Structure of the left pane** *(ubiquitous)*
-The app shall group the pages in the left pane under plain, non-collapsible headings, in this order: Overview (Dashboard), Finance (Income, Expenses, Transactions), Wealth (Bank accounts, Investments, Houses), Liabilities (Debts) and Insights (Net worth, Ratios). This requirement is the one place that states the order; the capabilities that add a page do not repeat it.
+The app shall group the pages in the left pane under plain, non-collapsible headings, in this order: Overview (Dashboard, Household), Finance (Income, Expenses, Transactions), Wealth (Bank accounts, Investments, Houses), Liabilities (Debts) and Insights (Net worth, Ratios). This requirement is the one place that states the order; the capabilities that add a page do not repeat it.
 
 ```gherkin
 @AC-1.1
 Scenario: Groups and pages in order
   Given the app has started
   Then the left pane shows the headings "Overview", "Finance", "Wealth", "Liabilities" and "Insights" in that order
-  And "Overview" holds "Dashboard", "Finance" holds "Income", "Expenses" and "Transactions", "Wealth" holds "Bank accounts", "Investments" and "Houses", "Liabilities" holds "Debts" and "Insights" holds "Net worth" and "Ratios", each in that order
+  And "Overview" holds "Dashboard" and "Household", "Finance" holds "Income", "Expenses" and "Transactions", "Wealth" holds "Bank accounts", "Investments" and "Houses", "Liabilities" holds "Debts" and "Insights" holds "Net worth" and "Ratios", each in that order
 
 @AC-1.2
 Scenario: Pages without a function are not offered
@@ -145,7 +145,7 @@ Scenario: No project status in the left pane
 ```
 
 **REQ-5: Native menu** *(ubiquitous)*
-The app shall show the native macOS menu bar with the standard menus (app, File, Edit, View and Window), where the app menu holds "Settings…" (⌘,) below "About" and the File menu holds "New" (⌘N), "Open…" (⌘O), "Save" (⌘S) and "Save As…" (⇧⌘S) above its standard items, and the Edit menu holds "Undo" (⌘Z) and "Redo" (⇧⌘Z) as specified in CSD-027 REQ-10, and the app menu's "About" shows the panel specified in CSD-031, and no other menu item is specified. On Windows the menu differs as specified in CSD-038 REQ-7 and REQ-8 (no app menu; Settings… in File, About in a Help menu, Ctrl instead of ⌘).
+The app shall show the native macOS menu bar with the standard menus (app, File, Edit, View and Window), where the app menu holds "Settings…" (⌘,) below "About" and the File menu holds "New" (⌘N), "Open…" (⌘O), "Save" (⌘S) and "Save As…" (⇧⌘S) above its standard items, and the Edit menu holds "Undo" (⌘Z) and "Redo" (⇧⌘Z) as specified in CSD-027 REQ-10, and the app menu's "About" shows the panel specified in CSD-031, and the View menu holds "Quick Search…" (⌘K) as specified in CSD-039 REQ-1, and no other menu item is specified. On Windows the menu differs as specified in CSD-038 REQ-7 and REQ-8 (no app menu; Settings… in File, About in a Help menu, Ctrl instead of ⌘).
 
 ```gherkin
 @AC-5.1
@@ -456,6 +456,27 @@ Scenario: Follows the scroll
   Then the page header changes size with every scrolled pixel and at no other moment
 ```
 
+**REQ-17: The person selector in the top bar** *(state-driven)*
+While the project has more than one person, the app shall show a selector in the top bar next to the search field with "Household" and each person, and select "Household" whenever a project is opened (CSD-041 REQ-10, REQ-11). While the page Expenses or Transactions is shown, the selector shall be disabled and shall show the tooltip "Expenses are shared by the household." when the pointer is over it.
+
+```gherkin
+@AC-17.1
+Scenario: The selector appears with two people
+  Given a project with "Me" and "Sam"
+  Then the top bar shows a selector with "Household", "Me" and "Sam"
+
+@AC-17.2
+Scenario: One person, no selector
+  Given a project with one person
+  Then the top bar shows no selector
+
+@AC-17.3
+Scenario: Disabled on Expenses
+  Given "Sam" is selected
+  When the user opens the page Expenses
+  Then the selector is disabled and shows the note
+```
+
 ## 5. Interfaces and contracts
 
 Window title: Rust sets the title of the main window after every change of the project state (open, save, Save As, new project, edit, undo, redo) and at startup, with the pure function `window_title(file_name: Option<&str>, unsaved_changes: bool) -> String` in `domain/`. The command layer passes the last part of the path only, so the folder never reaches the title. The title is never set from the frontend.
@@ -492,6 +513,8 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-3: (resolved 03/11/2026) The native menu is specified only as the standard menus (app, File, Edit, View, Window) plus the items already named; it is not listed item by item (REQ-5).
 
 ## 9. Changelog
+- 0.14 (20/12/2026): "Household" sits under "Dashboard" in the group Overview (REQ-1), and a person selector in the top bar (new REQ-17, CSD-041, GitHub issue 18).
+- 0.13 (20/12/2026): NG-4 allows ⌘K for the quick search, and REQ-5 names its View menu item "Quick Search…" (CSD-039, GitHub issue 67); related adds CSD-039. Nothing else changes. Back to `draft` until re-approved.
 - 0.12 (26/11/2026): REQ-5 points to CSD-038 for the Windows menu and shortcuts (GitHub issue 86); related adds CSD-038. The macOS menu is unchanged. Back to `draft` until re-approved.
 - 0.11 (22/11/2026): NG-2 notes that budgeting is a tab of the Transactions page (CSD-037), not a page of the left pane (GitHub issue 82). No behaviour change. Back to `draft` until re-approved.
 - 0.10 (18/11/2026): The header collapse follows the scroll movement continuously over 80 px (REQ-11, REQ-12) instead of switching at 32 px, with intermediate sizes; no transition (REQ-16). Owner request after trying 0.9.

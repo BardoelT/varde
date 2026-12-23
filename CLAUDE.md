@@ -41,7 +41,7 @@ ui/                   # frontend (UI only — HTML + CSS + JS, no business logic
   main.js             # entry point: wires the pages and reloads them
   navigation.js       # left-pane navigation
   pages/              # one file per page: <page>-overview.js and <page>-insights.js for pages with two tabs, <page>.js for the rest (dashboard, net-worth, ratios, settings, project)
-  shared/             # helpers pages share: ipc, dom, crud, list-rows, record-form, statement-filter, insights-page, format, number-format, i18n, settle, date-mask, chart, yearly-chart, tabs, page-header
+  shared/             # helpers pages share: ipc, dom, crud, list-rows, record-form, statement-filter, insights-page, format, number-format, i18n, settle, date-mask, chart, yearly-chart, tabs, page-header, reveal (the jump of the quick search)
   locales/            # Dutch texts (nl*.js); the English text in the code is the key (CSD-022)
   styles/             # CSS by area: base, layout, components, pages, charts
   tests/              # DOM tests (node:test + jsdom) and their harness; not part of the app
@@ -49,7 +49,7 @@ src-tauri/
   src/main.rs         # thin entry point
   src/lib.rs          # app setup, command registration
   src/commands/       # #[tauri::command] handlers: validate input, call domain, map errors
-  src/domain/         # pure business logic: no Tauri, no IO. Areas: income, expenses, bank_accounts, investments, houses, debts, transactions, net_worth, ratios; shared: common, series, charts, money, preferences, settings
+  src/domain/         # pure business logic: no Tauri, no IO. Areas: income, expenses, bank_accounts, investments, houses, debts, transactions, net_worth, ratios; shared: common, series, charts, money, preferences, settings, search (CSD-039)
   src/storage/        # project file persistence (JSON, atomic write), recent projects, preferences (theme, language)
   src/menu.rs         # native menu bar (macOS and Windows layouts)
   src/error.rs        # app error type

@@ -8,9 +8,15 @@ import { createStatementFilter, renderFilteredTable } from '../shared/statement-
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { createRecordForm } from '../shared/record-form.js';
 import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty } from '../shared/list-rows.js';
+import { onReveal, revealKey } from '../shared/reveal.js';
+import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
 
 let debts = [];
 let houses = [];
+/** The owner shares of the debts and of the houses by id, loaded with the lists (CSD-041 REQ-8, REQ-10). */
+let ownersById = {};
+let houseOwnersById = {};
+const ownersBlock = createOwnersBlock('debt-owners');
 let onChanged = async () => {};
 
 /** An amount that Rust may leave out (a change or a repaid amount of none): a dash then. */
@@ -34,7 +40,9 @@ function renderDebts(overview) {
     ...debts.map((debt) =>
       accountRow({
         name: debt.name,
+        reveal: revealKey('debt', debt.id),
         meta: [`${t(debt.category)} · ${t(debt.period)}${debt.house_name ? ` · ${debt.house_name}` : ''} `, debtBadge(debt)],
+        tag: shareTag(ownersById[debt.id]),
         amount: latestAmount(debt.latest_balance, debt.latest_period),
         edit: { label: t('Edit {name}', { name: debt.name }), onClick: () => openDebtDialog(debt) },
         remove: { label: t('Delete {name}', { name: debt.name }), onClick: () => deleteDebt(debt) },
@@ -93,7 +101,7 @@ function renderStatements(statements, hasData) {
   renderFilteredTable({ empty: 'debt-statements-empty', nomatch: 'debt-statements-nomatch', table: 'debt-statements-table', body: 'debt-statements-rows' }, { rows: statements, hasData }, (s) =>
     s.opening ? openingRow(s) : h(
       'tr',
-      {},
+      { 'data-reveal': revealKey('debt_statement', `${s.debt_id}|${s.period}`) },
       rowHeader(s.period),
       h('td', { class: 'wrap' }, s.debt_name),
       numCell(formatAmount(s.balance)),
@@ -122,8 +130,16 @@ function showStatementsNote(statements) {
 
 /** Reloads everything from Rust. */
 export async function reloadDebtsOverview() {
-  const [overview, houseOverview] = await Promise.all([invoke('list_debts'), invoke('list_houses')]);
+  // The houses of the form are all houses, also those where the chosen person owns nothing.
+  const [overview, houseOverview, owners, houseOwners] = await Promise.all([
+    invoke('list_debts'),
+    invoke('list_houses', { person: null }),
+    loadOwners('debt'),
+    loadOwners('house'),
+  ]);
   houses = houseOverview.houses;
+  ownersById = owners;
+  houseOwnersById = houseOwners;
   renderDebts(overview);
   if (overview.debts.length === 0) {
     statementsFilter.show(false);
@@ -161,6 +177,15 @@ function fillHouseChoices(debt) {
   applyCategory();
 }
 
+/**
+ * Choosing a house for a debt fills the shares with those of the house; they stay editable (CSD-041 REQ-8).
+ * Rust does the same when the form sends no shares, so a project with one person needs nothing here.
+ */
+function followHouse() {
+  const houseId = $('debt-form').elements.house_id.value;
+  if (houseId && ownersBlock.shown && houseOwnersById[houseId]) ownersBlock.set(houseOwnersById[houseId]);
+}
+
 /** The House dropdown shows only for a Mortgage or a Loan (CSD-020 REQ-30). */
 function applyCategory() {
   const form = $('debt-form');
@@ -192,6 +217,7 @@ function openDebtDialog(debt) {
       }
       fillHouseChoices(debt);
       fillClosing(form, debt);
+      ownersBlock.fill(debt ? ownersById[debt.id] : null);
     },
   });
 }
@@ -263,8 +289,8 @@ function submitDebt() {
         input.confirm_undo = true;
       }
       return editingDebt
-        ? invoke('update_debt', { debtId: editingDebt.id, input })
-        : invoke('create_debt', { input });
+        ? invoke('update_debt', { debtId: editingDebt.id, input, owners: ownersBlock.read() })
+        : invoke('create_debt', { input, owners: ownersBlock.read() });
     },
   });
 }
@@ -345,9 +371,16 @@ export function initDebtsOverview({ onChanged: callback }) {
   $('debt-add').addEventListener('click', () => openDebtDialog(null));
   $('debt-add-first').addEventListener('click', () => openDebtDialog(null));
   submitOnce($('debt-form'), submitDebt);
-  $('debt-form').elements.category.addEventListener('change', applyCategory);
+  $('debt-form').elements.category.addEventListener('change', () => {
+    applyCategory();
+    followHouse();
+  });
+  $('debt-form').elements.house_id.addEventListener('change', followHouse);
   $('debt-statement-add').addEventListener('click', () => statementForm.open());
   $('debt-statement-copy').addEventListener('click', copyPrevious);
   submitOnce($('debt-statement-form'), submitStatement);
   $('debt-statement-form').elements.debt_id.addEventListener('change', () => statementForm.apply({ resetPeriod: true }));
 }
+
+// A filter that hides the record is cleared when the quick search jumps to it (CSD-039 REQ-11).
+onReveal('debt_statement', () => statementsFilter.reset());

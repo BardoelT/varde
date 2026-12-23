@@ -3,9 +3,9 @@ id: CSD-035
 title: Page tabs
 status: approved
 owner: Thijs Bardoel
-version: 0.4
-last_updated: 22/11/2026
-related: [CSD-000, CSD-001, CSD-005, CSD-009, CSD-011, CSD-013, CSD-015, CSD-022, CSD-024, CSD-025, CSD-028, CSD-032, CSD-034, CSD-037]
+version: 0.5
+last_updated: 20/12/2026
+related: [CSD-000, CSD-001, CSD-005, CSD-009, CSD-011, CSD-013, CSD-015, CSD-022, CSD-024, CSD-025, CSD-028, CSD-032, CSD-034, CSD-037, CSD-041]
 ---
 
 # CSD-035: Page tabs
@@ -87,7 +87,7 @@ Scenario: One panel per tab
 
 @AC-1.3
 Scenario: Pages without tabs stay as they are
-  Then the pages Dashboard, Net worth, Ratios and Settings have no tabs
+  Then the pages Dashboard, Household, Net worth, Ratios and Settings have no tabs
 ```
 
 **REQ-2: The panels move unchanged** *(ubiquitous)*
@@ -246,6 +246,7 @@ No Rust command, IPC payload or project file field changes (NG-1, NG-3); Rust st
 - None.
 
 ## 9. Changelog
+- 0.5 (20/12/2026): The page Household has no tabs (AC-1.3, CSD-041, GitHub issue 18). Back to `draft` until re-approved.
 - 0.4 (22/11/2026): The Transactions page has a seventh tab "Budgets", right of "Insights" (REQ-1, AC-1.1, AC-5.3; CSD-037 REQ-1, GitHub issue 82). Back to `draft` until re-approved.
 - 0.3 (22/11/2026): The tab "Categories" of Transactions also holds the panel "Spending per category" of CSD-032 REQ-35 above the Categories panel (REQ-2, AC-2.3), following CSD-032 v0.47. GitHub issue 78, owner request. Back to `draft` until re-approved.
 - 0.2 (19/11/2026): The categorized share of CSD-032 is in the header of the Categories panel, not of the Yearly totals panel (REQ-2, AC-2.3), following CSD-032 v0.45. Owner request. Back to `draft` until re-approved.

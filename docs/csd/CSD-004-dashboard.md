@@ -3,9 +3,9 @@ id: CSD-004
 title: Dashboard
 status: approved
 owner: Thijs Bardoel
-version: 3.1
-last_updated: 09/11/2026
-related: [CSD-001, CSD-003, CSD-005, CSD-009, CSD-011, CSD-013, CSD-015, CSD-017, CSD-019, CSD-024]
+version: 3.2
+last_updated: 20/12/2026
+related: [CSD-001, CSD-003, CSD-005, CSD-009, CSD-011, CSD-013, CSD-015, CSD-017, CSD-019, CSD-024, CSD-041]
 ---
 
 # CSD-004: Dashboard
@@ -381,6 +381,23 @@ Scenario: The hint is in Dutch
   Then the hint is shown in Dutch
 ```
 
+**REQ-17: The tiles follow the person filter** *(state-driven)*
+While a person is selected in the person filter (CSD-041 REQ-10), the Dashboard shall show that person's figures in every tile, and a tile that opens a page (REQ-15) shall open it with the same person selected.
+
+```gherkin
+@AC-17.1
+Scenario: Net worth of one person
+  Given "Me" and "Sam" each own 50.00% of a bank account with a latest balance of 10000.00
+  When "Sam" is selected
+  Then the tile of net worth shows 5000.00
+
+@AC-17.2
+Scenario: A tile keeps the person
+  Given "Sam" is selected
+  When the user chooses the tile of income
+  Then the page Income opens with "Sam" selected
+```
+
 ## 5. Interfaces and contracts
 
 Command: `get_dashboard()` returns the seven tiles. It no longer returns `has_jobs`, `year_to_date` or `last_month_totals`:
@@ -421,6 +438,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 None.
 
 ## 9. Changelog
+- 3.2 (20/12/2026): The tiles follow the person filter (new REQ-17, CSD-041, GitHub issue 18). Back to `draft` until re-approved.
 - 3.1 (18/11/2026): New REQ-16: a welcome hint above the tiles while the project is empty (pre-release audit: a first-time user saw only "No data yet" tiles and no way in). Back to `draft` until re-approved.
 - 3.0 (09/11/2026): The Ratios tile is removed (owner decision: it adds little on the dashboard; the Ratios page stays). The dashboard has the Net worth hero tile and six tiles (REQ-8 to REQ-15, NG-8, AC-8.1, AC-8.2, AC-13.2, AC-14.1, AC-15.3), AC-9.7 and AC-10.8 are removed, and the `year`, `kind` and `ratios` fields leave the payload (section 5), which undoes the clarification of 2.1. Back to `draft` until re-approved.
 - 2.1 (09/11/2026): Clarification found while implementing (CSD-000 REQ-14): the payload carries `year`, which labels the Ratios tile (REQ-13), and a tile value is also `null` when the figure cannot be computed. No change to a requirement or an AC.

@@ -3,9 +3,9 @@ id: CSD-011
 title: Debts
 status: approved
 owner: Thijs Bardoel
-version: 3.4
-last_updated: 18/11/2026
-related: [CSD-000, CSD-002, CSD-003, CSD-004, CSD-005, CSD-009, CSD-012, CSD-018, CSD-020, CSD-024, CSD-026, CSD-035]
+version: 3.5
+last_updated: 20/12/2026
+related: [CSD-000, CSD-002, CSD-003, CSD-004, CSD-005, CSD-009, CSD-012, CSD-018, CSD-020, CSD-024, CSD-026, CSD-035, CSD-041]
 ---
 
 # CSD-011: Debts
@@ -1401,6 +1401,40 @@ Scenario: An unlinked debt can be closed in the form
   Then the debt is closed (CSD-026 REQ-15)
 ```
 
+**REQ-35: Owners of a debt** *(event-driven)*
+When the project has more than one person and the user adds or edits a debt, the app shall show the "Owners" block of CSD-041 REQ-7, save the shares so that they add up to 100.00%, and default a new debt to 100.00% for the first adult. The project file holds the shares as `owners` (CSD-002 REQ-39).
+
+```gherkin
+@AC-35.1
+Scenario: Joint ownership
+  Given a project with "Me" and "Sam"
+  When the user adds the debt "Example Card" with 50.00 for "Me" and 50.00 for "Sam"
+  Then it is saved with the shares 50.00% and 50.00%
+
+@AC-35.2
+Scenario: Shares that do not add up
+  Given a project with "Me" and "Sam"
+  When the user saves the debt "Example Card" with 60.00 for "Me" and 30.00 for "Sam"
+  Then the app shows "The shares must add up to 100.00%." and saves nothing
+```
+
+**REQ-36: The page follows the person filter** *(state-driven)*
+While a person is selected in the person filter (CSD-041 REQ-10), the page Debts shall list only the debts in which that person has a share above 0.00%, show the person's share of every amount with the tag "Share <share>%", and total the shares.
+
+```gherkin
+@AC-36.1
+Scenario: A share is shown
+  Given "Sam" owns 50.00% of the debt "Example Card", which has a latest amount of 10000.00
+  When "Sam" is selected
+  Then its row shows 5000.00 with the tag "Share 50.00%"
+
+@AC-36.2
+Scenario: No share, not listed
+  Given "Sam" owns 0.00% of the debt "Example Card"
+  When "Sam" is selected
+  Then it is not listed
+```
+
 ## 5. Interfaces and contracts
 
 Periods: a monthly statement has period `YYYY-MM` and a yearly one `YYYY`, everywhere (UI, commands, project file). There is no lower or upper bound on a year or a month: any valid period is accepted, including future ones. Months are shown to the user as `YYYY-MM` (CSD-000 CON-7).
@@ -1469,6 +1503,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-3: (resolved 04/11/2026) The Opening rows are listed in the Statements table below the statements, and count as entries of the table: "No statements yet." shows only while the table holds at most one row (REQ-21, REQ-33).
 
 ## 9. Changelog
+- 3.5 (20/12/2026): Household (CSD-041, GitHub issue 18): debts have owner shares (new REQ-35) and the page follows the person filter (new REQ-36). Back to `draft` until re-approved.
 - 3.4 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 3.3 (04/11/2026): The opening amount is the balance before the first statement: the change of a first statement is the opening amount minus its balance (REQ-25, new AC-25.7 to AC-25.10; AC-25.1, AC-25.3, AC-25.4 give 0.00 instead of none under the new shorthand), and a debt with no earlier statement has its opening amount as its opening balance of a year, so it adds to the repaid amount of the yearly totals, the insights and the ratios in its first year (definitions, REQ-19, AC-19.1, AC-19.3, AC-19.5, AC-19.6 changed, AC-19.8 reworded, new AC-19.14; AC-30.4 and AC-33.4 reworded). NG-15 and CON-12 narrowed: the closing amount is still not used, except as the settled amount of a Cancelled debt. The shorthand opening amount is now the balance of the first statement of the scenario, so unchanged scenarios keep their results; it also governs CSD-012, CSD-018 and CSD-026. Total debt, balances and net worth are unchanged. Owner decisions of 04/11/2026. Back to `draft` until re-approved.
 - 3.2 (04/11/2026): The closing fields of the debt form are editable for every debt, also one linked to a house or settled by the sale of its house (REQ-34, AC-34.2 reversed, new AC-34.4, AC-34.5; OQ-2 reversed), because a loan or a mortgage can be repaid or cancelled without selling the house and a closing can be edited in place (CSD-026 v3.0, REQ-15 to REQ-18). The settle dialog skips debts that are closed already (REQ-27). The closing carries an `origin` (section 5). Owner decisions from the grill-me interview of 04/11/2026. Back to `draft` until re-approved.

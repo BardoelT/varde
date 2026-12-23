@@ -1,278 +1,329 @@
 {
-  "format_version": 7,
+  "format_version": 9,
   "income": {
     "jobs": [
       {
-        "id": "id-1",
+        "colour_slot": 0,
         "employer": "Example Employer",
-        "title": "Engineer",
-        "start_date": "2024-01-01",
         "end_date": null,
+        "id": "id-1",
+        "owner": "id-2",
         "period": "Monthly",
-        "colour_slot": 0
+        "start_date": "2024-01-01",
+        "title": "Engineer"
       },
       {
-        "id": "id-2",
+        "colour_slot": 1,
         "employer": "Example Consultancy",
-        "title": null,
-        "start_date": "2023-01-01",
         "end_date": "2025-12-31",
+        "id": "id-3",
+        "owner": "id-2",
         "period": "Yearly",
-        "colour_slot": 1
+        "start_date": "2023-01-01",
+        "title": null
       }
     ],
     "paychecks": [
       {
-        "job_id": "id-1",
-        "month": "2024-06",
+        "bonus": "0.00",
         "gross_salary": "3000.00",
         "holiday_pay": "0.00",
-        "bonus": "0.00"
+        "job_id": "id-1",
+        "month": "2024-06"
       },
       {
-        "job_id": "id-1",
-        "month": "2025-06",
+        "bonus": "500.00",
         "gross_salary": "3200.00",
         "holiday_pay": "2400.00",
-        "bonus": "500.00"
+        "job_id": "id-1",
+        "month": "2025-06"
       },
       {
-        "job_id": "id-1",
-        "month": "2026-03",
+        "bonus": "1000.00",
         "gross_salary": "3300.00",
         "holiday_pay": "0.00",
-        "bonus": "1000.00"
+        "job_id": "id-1",
+        "month": "2026-03"
       },
       {
-        "job_id": "id-1",
-        "month": "2026-08",
+        "bonus": "0.00",
         "gross_salary": "3300.00",
         "holiday_pay": "0.00",
-        "bonus": "0.00"
+        "job_id": "id-1",
+        "month": "2026-08"
       }
     ],
+    "pension_savings": [],
     "statements": [
       {
-        "job_id": "id-2",
-        "year": "2023",
+        "bonus": "2000.00",
         "gross_salary": "36000.00",
         "holiday_pay": "0.00",
-        "bonus": "2000.00"
+        "job_id": "id-3",
+        "year": "2023"
       },
       {
-        "job_id": "id-2",
-        "year": "2024",
+        "bonus": "2000.00",
         "gross_salary": "38000.00",
         "holiday_pay": "0.00",
-        "bonus": "2000.00"
+        "job_id": "id-3",
+        "year": "2024"
       },
       {
-        "job_id": "id-2",
-        "year": "2025",
+        "bonus": "2000.00",
         "gross_salary": "40000.00",
         "holiday_pay": "0.00",
-        "bonus": "2000.00"
+        "job_id": "id-3",
+        "year": "2025"
       }
     ]
   },
   "investments": {
     "accounts": [
       {
-        "id": "id-3",
+        "id": "id-4",
         "name": "Example Brokerage",
+        "owners": [
+          {
+            "person": "id-2",
+            "share": "100.00"
+          }
+        ],
         "period": "Monthly"
       },
       {
-        "id": "id-4",
+        "id": "id-5",
         "name": "Example Pension",
+        "owners": [
+          {
+            "person": "id-2",
+            "share": "100.00"
+          }
+        ],
         "period": "Yearly"
       }
     ],
     "statements": [
       {
-        "account_id": "id-3",
-        "period": "2025-12",
+        "account_id": "id-4",
         "balance": "10000.00",
         "net_deposits": "0.00",
-        "note": ""
+        "note": "",
+        "period": "2025-12"
       },
       {
-        "account_id": "id-3",
-        "period": "2026-06",
+        "account_id": "id-4",
         "balance": "12500.50",
         "net_deposits": "0.00",
-        "note": "Bought example fund"
+        "note": "Bought example fund",
+        "period": "2026-06"
       },
       {
-        "account_id": "id-3",
-        "period": "2026-08",
+        "account_id": "id-4",
         "balance": "12000.00",
         "net_deposits": "0.00",
-        "note": ""
+        "note": "",
+        "period": "2026-08"
       },
       {
-        "account_id": "id-4",
-        "period": "2024",
+        "account_id": "id-5",
         "balance": "5000.00",
         "net_deposits": "0.00",
-        "note": ""
+        "note": "",
+        "period": "2024"
       },
       {
-        "account_id": "id-4",
-        "period": "2025",
+        "account_id": "id-5",
         "balance": "6000.00",
         "net_deposits": "0.00",
-        "note": ""
+        "note": "",
+        "period": "2025"
       }
     ]
   },
   "bank_accounts": {
     "accounts": [
       {
-        "id": "id-5",
-        "name": "Example Current Account",
-        "period": "Monthly",
-        "colour_slot": 0
-      },
-      {
+        "colour_slot": 0,
         "id": "id-6",
-        "name": "Example Savings",
-        "period": "Yearly",
-        "colour_slot": 1
+        "name": "Example Current Account",
+        "owners": [
+          {
+            "person": "id-2",
+            "share": "100.00"
+          }
+        ],
+        "period": "Monthly"
       },
       {
+        "colour_slot": 1,
         "id": "id-7",
+        "name": "Example Savings",
+        "owners": [
+          {
+            "person": "id-2",
+            "share": "100.00"
+          }
+        ],
+        "period": "Yearly"
+      },
+      {
+        "colour_slot": 2,
+        "id": "id-8",
         "name": "Example Old Bank",
-        "period": "Yearly",
-        "colour_slot": 2
+        "owners": [
+          {
+            "person": "id-2",
+            "share": "100.00"
+          }
+        ],
+        "period": "Yearly"
       }
     ],
     "entries": [
       {
-        "account_id": "id-5",
-        "period": "2025-12",
+        "account_id": "id-6",
         "balance": "2000.00",
-        "note": ""
+        "note": "",
+        "period": "2025-12"
       },
       {
-        "account_id": "id-5",
-        "period": "2026-08",
+        "account_id": "id-6",
         "balance": "2500.50",
-        "note": ""
-      },
-      {
-        "account_id": "id-6",
-        "period": "2024",
-        "balance": "-400.00",
-        "note": "Overdrawn"
-      },
-      {
-        "account_id": "id-6",
-        "period": "2025",
-        "balance": "1000.00",
-        "note": ""
-      },
-      {
-        "account_id": "id-6",
-        "period": "2027",
-        "balance": "1500.00",
-        "note": "Future entry"
+        "note": "",
+        "period": "2026-08"
       },
       {
         "account_id": "id-7",
-        "period": "1950",
+        "balance": "-400.00",
+        "note": "Overdrawn",
+        "period": "2024"
+      },
+      {
+        "account_id": "id-7",
+        "balance": "1000.00",
+        "note": "",
+        "period": "2025"
+      },
+      {
+        "account_id": "id-7",
+        "balance": "1500.00",
+        "note": "Future entry",
+        "period": "2027"
+      },
+      {
+        "account_id": "id-8",
         "balance": "100.00",
-        "note": "Very old entry"
+        "note": "Very old entry",
+        "period": "1950"
       }
     ]
   },
   "debts": {
     "debts": [
       {
-        "id": "id-8",
-        "name": "Example Mortgage",
-        "period": "Monthly",
-        "colour_slot": 0,
-        "opening_date": "2000-01-01",
-        "opening_amount": "150000.00",
         "category": "Mortgage",
+        "colour_slot": 0,
         "house_id": "id-9",
-        "settlement": {
-          "outcome": "Repaid",
-          "origin": "Sale",
-          "date": "2026-06-10",
-          "amount": "148000.50"
-        }
-      },
-      {
         "id": "id-10",
-        "name": "Example Home Loan",
-        "period": "Monthly",
-        "colour_slot": 1,
+        "name": "Example Mortgage",
+        "opening_amount": "150000.00",
         "opening_date": "2000-01-01",
-        "opening_amount": "20000.00",
-        "category": "Loan",
-        "house_id": "id-9",
+        "owners": [
+          {
+            "person": "id-2",
+            "share": "100.00"
+          }
+        ],
+        "period": "Monthly",
         "settlement": {
-          "outcome": "Cancelled",
-          "origin": "Sale",
+          "amount": "148000.50",
           "date": "2026-06-10",
-          "amount": "20000.00"
+          "origin": "Sale",
+          "outcome": "Repaid"
         }
       },
       {
+        "category": "Loan",
+        "colour_slot": 1,
+        "house_id": "id-9",
         "id": "id-11",
-        "name": "Example Student Loan",
-        "period": "Yearly",
-        "colour_slot": 2,
+        "name": "Example Home Loan",
+        "opening_amount": "20000.00",
         "opening_date": "2000-01-01",
+        "owners": [
+          {
+            "person": "id-2",
+            "share": "100.00"
+          }
+        ],
+        "period": "Monthly",
+        "settlement": {
+          "amount": "20000.00",
+          "date": "2026-06-10",
+          "origin": "Sale",
+          "outcome": "Cancelled"
+        }
+      },
+      {
+        "category": "Other",
+        "colour_slot": 2,
+        "id": "id-12",
+        "name": "Example Student Loan",
         "opening_amount": "8000.00",
-        "category": "Other"
+        "opening_date": "2000-01-01",
+        "owners": [
+          {
+            "person": "id-2",
+            "share": "100.00"
+          }
+        ],
+        "period": "Yearly"
       }
     ],
     "statements": [
       {
-        "debt_id": "id-8",
-        "period": "2025-12",
         "balance": "150000.00",
-        "note": ""
+        "debt_id": "id-10",
+        "note": "",
+        "period": "2025-12"
       },
       {
-        "debt_id": "id-8",
-        "period": "2026-04",
         "balance": "148000.50",
-        "note": ""
+        "debt_id": "id-10",
+        "note": "",
+        "period": "2026-04"
       },
       {
-        "debt_id": "id-10",
-        "period": "2026-04",
         "balance": "20000.00",
-        "note": ""
+        "debt_id": "id-11",
+        "note": "",
+        "period": "2026-04"
       },
       {
-        "debt_id": "id-11",
-        "period": "2025",
         "balance": "8000.00",
-        "note": ""
+        "debt_id": "id-12",
+        "note": "",
+        "period": "2025"
       },
       {
-        "debt_id": "id-11",
-        "period": "2026",
         "balance": "7000.00",
-        "note": ""
+        "debt_id": "id-12",
+        "note": "",
+        "period": "2026"
       },
       {
-        "debt_id": "id-10",
-        "period": "2026-06",
         "balance": "0.00",
+        "debt_id": "id-11",
         "note": "Cancelled on sale of Example House",
+        "period": "2026-06",
         "settlement": true
       },
       {
-        "debt_id": "id-8",
-        "period": "2026-06",
         "balance": "0.00",
+        "debt_id": "id-10",
         "note": "Repaid on sale of Example House",
+        "period": "2026-06",
         "settlement": true
       }
     ]
@@ -280,7 +331,7 @@
   "expenses": {
     "expenses": [
       {
-        "id": "id-12",
+        "id": "id-13",
         "name": "Example Bike",
         "amount": "500.00",
         "date": "2025-03-05",
@@ -288,7 +339,7 @@
         "note": ""
       },
       {
-        "id": "id-13",
+        "id": "id-14",
         "name": "Example Trip",
         "amount": "1250.50",
         "date": "2025-07-20",
@@ -296,7 +347,7 @@
         "note": ""
       },
       {
-        "id": "id-14",
+        "id": "id-15",
         "name": "Example Sofa",
         "amount": "800.00",
         "date": "2026-02-11",
@@ -304,7 +355,7 @@
         "note": ""
       },
       {
-        "id": "id-15",
+        "id": "id-16",
         "name": "Example Class",
         "amount": "120.00",
         "date": "2026-09-02",
@@ -312,7 +363,7 @@
         "note": ""
       },
       {
-        "id": "id-16",
+        "id": "id-17",
         "name": "Example Heirloom",
         "amount": "100.00",
         "date": "1950-01-01",
@@ -324,60 +375,79 @@
   "houses": {
     "houses": [
       {
+        "colour_slot": 0,
         "id": "id-9",
         "name": "Example House",
+        "owners": [
+          {
+            "person": "id-2",
+            "share": "100.00"
+          }
+        ],
         "period": "Monthly",
-        "colour_slot": 0,
-        "purchase_date": "2024-03-15",
         "purchase_amount": "250000.00",
-        "sell_date": "2026-06-10",
-        "sell_amount": "300000.00"
+        "purchase_date": "2024-03-15",
+        "sell_amount": "300000.00",
+        "sell_date": "2026-06-10"
       },
       {
-        "id": "id-17",
-        "name": "Example Lodge",
-        "period": "Yearly",
         "colour_slot": 1,
-        "purchase_date": "2025-01-01",
+        "id": "id-18",
+        "name": "Example Lodge",
+        "owners": [
+          {
+            "person": "id-2",
+            "share": "100.00"
+          }
+        ],
+        "period": "Yearly",
         "purchase_amount": "100000.00",
-        "sell_date": null,
-        "sell_amount": null
+        "purchase_date": "2025-01-01",
+        "sell_amount": null,
+        "sell_date": null
       }
     ],
     "valuations": [
       {
         "house_id": "id-9",
+        "note": "",
         "period": "2025-12",
-        "value": "260000.00",
-        "note": ""
+        "value": "260000.00"
       },
       {
         "house_id": "id-9",
+        "note": "Valued by an example agent",
         "period": "2026-04",
-        "value": "270000.00",
-        "note": "Valued by an example agent"
+        "value": "270000.00"
       },
       {
-        "house_id": "id-17",
+        "house_id": "id-18",
+        "note": "",
         "period": "2025",
-        "value": "105000.00",
-        "note": ""
+        "value": "105000.00"
       },
       {
-        "house_id": "id-17",
+        "house_id": "id-18",
+        "note": "",
         "period": "2026",
-        "value": "110000.00",
-        "note": ""
+        "value": "110000.00"
       }
     ]
   },
+  "people": [
+    {
+      "id": "id-2",
+      "name": "Me",
+      "role": "adult"
+    }
+  ],
   "settings": {
     "currency": "EUR"
   },
   "transactions": [
     {
-      "id": "id-18",
-      "account_id": "id-19",
+      "id": "id-19",
+      "account_id": "id-20",
       "date": "2026-10-30",
       "amount": "-23.97",
       "counterparty_name": "Example Market Town",
@@ -390,8 +460,8 @@
       "manual": false
     },
     {
-      "id": "id-20",
-      "account_id": "id-19",
+      "id": "id-21",
+      "account_id": "id-20",
       "date": "2026-10-29",
       "amount": "-45.10",
       "counterparty_name": "Albert Heijn Example",
@@ -400,12 +470,12 @@
       "own_account": "NL00EXAM0000000001",
       "reference": "REF0000002",
       "payment_method": "Betaalautomaat",
-      "category_id": "id-21",
+      "category_id": "id-22",
       "manual": false
     },
     {
-      "id": "id-22",
-      "account_id": "id-19",
+      "id": "id-23",
+      "account_id": "id-20",
       "date": "2026-10-28",
       "amount": "2500.00",
       "counterparty_name": "Example Employer",
@@ -418,8 +488,8 @@
       "manual": false
     },
     {
-      "id": "id-23",
-      "account_id": "id-19",
+      "id": "id-24",
+      "account_id": "id-20",
       "date": "2026-10-27",
       "amount": "-13.99",
       "counterparty_name": "Netflix Example",
@@ -428,12 +498,12 @@
       "own_account": "NL00EXAM0000000001",
       "reference": "REF0000004",
       "payment_method": "Periodieke incasso",
-      "category_id": "id-24",
+      "category_id": "id-25",
       "manual": false
     },
     {
-      "id": "id-25",
-      "account_id": "id-19",
+      "id": "id-26",
+      "account_id": "id-20",
       "date": "2026-10-26",
       "amount": "-1000.00",
       "counterparty_name": "Example Landlord",
@@ -446,8 +516,8 @@
       "manual": false
     },
     {
-      "id": "id-26",
-      "account_id": "id-19",
+      "id": "id-27",
+      "account_id": "id-20",
       "date": "2026-10-26",
       "amount": "-200.00",
       "counterparty_name": "Example Savings",
@@ -460,8 +530,8 @@
       "manual": false
     },
     {
-      "id": "id-27",
-      "account_id": "id-19",
+      "id": "id-28",
+      "account_id": "id-20",
       "date": "2026-10-25",
       "amount": "15.50",
       "counterparty_name": "Example Friend",
@@ -470,12 +540,12 @@
       "own_account": "NL00EXAM0000000001",
       "reference": "REF0000007",
       "payment_method": "Ontvangen iDEAL",
-      "category_id": "id-28",
+      "category_id": "id-29",
       "manual": true
     },
     {
-      "id": "id-29",
-      "account_id": "id-19",
+      "id": "id-30",
+      "account_id": "id-20",
       "date": "2026-10-24",
       "amount": "-60.00",
       "counterparty_name": "",
@@ -490,149 +560,149 @@
   ],
   "transaction_accounts": [
     {
-      "id": "id-19",
+      "id": "id-20",
       "name": "Example Bank",
       "bank": "knab"
     }
   ],
   "transaction_categories": [
     {
-      "id": "id-30",
+      "id": "id-31",
       "name": "Salary"
     },
     {
-      "id": "id-21",
+      "id": "id-22",
       "name": "Groceries"
     },
     {
-      "id": "id-31",
+      "id": "id-32",
       "name": "Housing"
     },
     {
-      "id": "id-32",
+      "id": "id-33",
       "name": "Utilities"
     },
     {
-      "id": "id-33",
+      "id": "id-34",
       "name": "Insurance"
     },
     {
-      "id": "id-34",
+      "id": "id-35",
       "name": "Transport"
     },
     {
-      "id": "id-35",
+      "id": "id-36",
       "name": "Eating out"
     },
     {
-      "id": "id-36",
+      "id": "id-37",
       "name": "Shopping"
     },
     {
-      "id": "id-37",
+      "id": "id-38",
       "name": "Health"
     },
     {
-      "id": "id-38",
+      "id": "id-39",
       "name": "Leisure"
     },
     {
-      "id": "id-24",
+      "id": "id-25",
       "name": "Subscriptions"
     },
     {
-      "id": "id-39",
+      "id": "id-40",
       "name": "Savings & transfers"
     },
     {
-      "id": "id-40",
+      "id": "id-41",
       "name": "Taxes"
     },
     {
-      "id": "id-28",
+      "id": "id-29",
       "name": "Other"
     }
   ],
   "transaction_rules": [
     {
-      "id": "id-41",
-      "text": "Albert Heijn*",
-      "category_id": "id-21"
-    },
-    {
       "id": "id-42",
-      "text": "Jumbo*",
-      "category_id": "id-21"
+      "text": "Albert Heijn*",
+      "category_id": "id-22"
     },
     {
       "id": "id-43",
-      "text": "Lidl*",
-      "category_id": "id-21"
+      "text": "Jumbo*",
+      "category_id": "id-22"
     },
     {
       "id": "id-44",
-      "text": "Aldi*",
-      "category_id": "id-21"
+      "text": "Lidl*",
+      "category_id": "id-22"
     },
     {
       "id": "id-45",
-      "text": "Dirk van den Broek*",
-      "category_id": "id-21"
+      "text": "Aldi*",
+      "category_id": "id-22"
     },
     {
       "id": "id-46",
-      "text": "HEMA*",
-      "category_id": "id-36"
+      "text": "Dirk van den Broek*",
+      "category_id": "id-22"
     },
     {
       "id": "id-47",
-      "text": "bol.com*",
-      "category_id": "id-36"
+      "text": "HEMA*",
+      "category_id": "id-37"
     },
     {
       "id": "id-48",
-      "text": "Coolblue*",
-      "category_id": "id-36"
+      "text": "bol.com*",
+      "category_id": "id-37"
     },
     {
       "id": "id-49",
-      "text": "Kruidvat*",
+      "text": "Coolblue*",
       "category_id": "id-37"
     },
     {
       "id": "id-50",
-      "text": "NS Reizigers*",
-      "category_id": "id-34"
+      "text": "Kruidvat*",
+      "category_id": "id-38"
     },
     {
       "id": "id-51",
-      "text": "Shell*",
-      "category_id": "id-34"
+      "text": "NS Reizigers*",
+      "category_id": "id-35"
     },
     {
       "id": "id-52",
-      "text": "Thuisbezorgd*",
+      "text": "Shell*",
       "category_id": "id-35"
     },
     {
       "id": "id-53",
-      "text": "Netflix*",
-      "category_id": "id-24"
+      "text": "Thuisbezorgd*",
+      "category_id": "id-36"
     },
     {
       "id": "id-54",
-      "text": "Spotify*",
-      "category_id": "id-24"
+      "text": "Netflix*",
+      "category_id": "id-25"
     },
     {
       "id": "id-55",
+      "text": "Spotify*",
+      "category_id": "id-25"
+    },
+    {
+      "id": "id-56",
       "text": "Zilveren Kruis*",
-      "category_id": "id-33"
+      "category_id": "id-34"
     }
   ],
   "budgets": [
     {
-      "category_id": "id-21",
+      "category_id": "id-22",
       "from": [
         {
           "month": null,
@@ -642,7 +712,7 @@
       "only": []
     },
     {
-      "category_id": "id-24",
+      "category_id": "id-25",
       "from": [
         {
           "month": null,
@@ -657,7 +727,7 @@
       ]
     },
     {
-      "category_id": "id-31",
+      "category_id": "id-32",
       "from": [
         {
           "month": "2026-10",

@@ -3,9 +3,9 @@ id: CSD-009
 title: Bank accounts
 status: approved
 owner: Thijs Bardoel
-version: 2.4
-last_updated: 22/11/2026
-related: [CSD-000, CSD-002, CSD-003, CSD-005, CSD-010, CSD-025, CSD-035]
+version: 2.5
+last_updated: 20/12/2026
+related: [CSD-000, CSD-002, CSD-003, CSD-005, CSD-010, CSD-025, CSD-035, CSD-041]
 ---
 
 # CSD-009: Bank accounts
@@ -916,6 +916,40 @@ Scenario: A bank account without entries needs no confirmation
   Then the currency changes to "USD" without a confirmation
 ```
 
+**REQ-26: Owners of a bank account** *(event-driven)*
+When the project has more than one person and the user adds or edits a bank account, the app shall show the "Owners" block of CSD-041 REQ-7, save the shares so that they add up to 100.00%, and default a new bank account to 100.00% for the first adult. The project file holds the shares as `owners` (CSD-002 REQ-39).
+
+```gherkin
+@AC-26.1
+Scenario: Joint ownership
+  Given a project with "Me" and "Sam"
+  When the user adds the account "Example Current" with 50.00 for "Me" and 50.00 for "Sam"
+  Then it is saved with the shares 50.00% and 50.00%
+
+@AC-26.2
+Scenario: Shares that do not add up
+  Given a project with "Me" and "Sam"
+  When the user saves the account "Example Current" with 60.00 for "Me" and 30.00 for "Sam"
+  Then the app shows "The shares must add up to 100.00%." and saves nothing
+```
+
+**REQ-27: The page follows the person filter** *(state-driven)*
+While a person is selected in the person filter (CSD-041 REQ-10), the page Bank accounts shall list only the bank accounts in which that person has a share above 0.00%, show the person's share of every amount with the tag "Share <share>%", and total the shares.
+
+```gherkin
+@AC-27.1
+Scenario: A share is shown
+  Given "Sam" owns 50.00% of the account "Example Current", which has a latest amount of 10000.00
+  When "Sam" is selected
+  Then its row shows 5000.00 with the tag "Share 50.00%"
+
+@AC-27.2
+Scenario: No share, not listed
+  Given "Sam" owns 0.00% of the account "Example Current"
+  When "Sam" is selected
+  Then it is not listed
+```
+
 ## 5. Interfaces and contracts
 
 Periods: a monthly entry has period `YYYY-MM` and a yearly one `YYYY`, everywhere (UI, commands, project file). There is no earliest or latest date: a period in the future is valid. Months are shown to the user as `YYYY-MM` (CSD-000 CON-7).
@@ -975,6 +1009,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-2: Whether `docs/architecture.md` and the layout line of `CLAUDE.md` ("money, income, investments") get a bank accounts mention when this CSD is implemented. Owner: Thijs. Blocks: none.
 
 ## 9. Changelog
+- 2.5 (20/12/2026): Household (CSD-041, GitHub issue 18): bank accounts have owner shares (new REQ-26) and the page follows the person filter (new REQ-27). Back to `draft` until re-approved.
 - 2.4 (22/11/2026): NG-1 points to CSD-037 for budgets of bank transactions, which change no balance (GitHub issue 82). No behaviour change. Back to `draft` until re-approved.
 - 2.3 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 2.2 (12/11/2026): NG-1 points to CSD-032 for bank transactions, which stand apart from the balances recorded here (GitHub issue 70). Back to `draft` until re-approved.

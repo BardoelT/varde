@@ -3,9 +3,9 @@ id: CSD-005
 title: Investments
 status: approved
 owner: Thijs Bardoel
-version: 2.2
-last_updated: 18/11/2026
-related: [CSD-000, CSD-001, CSD-002, CSD-003, CSD-007, CSD-025, CSD-035]
+version: 2.3
+last_updated: 20/12/2026
+related: [CSD-000, CSD-001, CSD-002, CSD-003, CSD-007, CSD-025, CSD-035, CSD-041]
 ---
 
 # CSD-005: Investments
@@ -1208,6 +1208,40 @@ Scenario: Newest year first
   Then the rows are listed 2026, 2025, 2024
 ```
 
+**REQ-31: Owners of an investment account** *(event-driven)*
+When the project has more than one person and the user adds or edits an investment account, the app shall show the "Owners" block of CSD-041 REQ-7, save the shares so that they add up to 100.00%, and default a new an investment account to 100.00% for the first adult. The project file holds the shares as `owners` (CSD-002 REQ-39).
+
+```gherkin
+@AC-31.1
+Scenario: Joint ownership
+  Given a project with "Me" and "Sam"
+  When the user adds the account "Example Portfolio" with 50.00 for "Me" and 50.00 for "Sam"
+  Then it is saved with the shares 50.00% and 50.00%
+
+@AC-31.2
+Scenario: Shares that do not add up
+  Given a project with "Me" and "Sam"
+  When the user saves the account "Example Portfolio" with 60.00 for "Me" and 30.00 for "Sam"
+  Then the app shows "The shares must add up to 100.00%." and saves nothing
+```
+
+**REQ-32: The page follows the person filter** *(state-driven)*
+While a person is selected in the person filter (CSD-041 REQ-10), the page Investments shall list only the investment accounts in which that person has a share above 0.00%, show the person's share of every amount with the tag "Share <share>%", and total the shares.
+
+```gherkin
+@AC-32.1
+Scenario: A share is shown
+  Given "Sam" owns 50.00% of the account "Example Portfolio", which has a latest amount of 10000.00
+  When "Sam" is selected
+  Then its row shows 5000.00 with the tag "Share 50.00%"
+
+@AC-32.2
+Scenario: No share, not listed
+  Given "Sam" owns 0.00% of the account "Example Portfolio"
+  When "Sam" is selected
+  Then it is not listed
+```
+
 ## 5. Interfaces and contracts
 
 Periods: a monthly statement has period `YYYY-MM` and a yearly one `YYYY`, everywhere (UI, commands, project file). There is no earliest or latest date: a period in the future is valid. Months are shown to the user as `YYYY-MM` (CSD-000 CON-7). In the project file and in IPC the field that holds the period of a statement and the field that holds the period kind of an account (Monthly or Yearly) are both called `period`; "statement period" stays the term in the text.
@@ -1274,6 +1308,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-4: (resolved 03/11/2026) The Insights series of CSD-007 runs from the earliest year with a statement to the later of the current year and the latest year with a statement, so a statement after the current year gets a slot, and spans at most 50 years back from its last year. A statement older than that gets no slot but still counts in the yearly totals of REQ-26 and in every total and ratio (CSD-007 REQ-2).
 
 ## 9. Changelog
+- 2.3 (20/12/2026): Household (CSD-041, GitHub issue 18): investment accounts have owner shares (new REQ-31) and the page follows the person filter (new REQ-32). Back to `draft` until re-approved.
 - 2.2 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 2.1 (04/11/2026): Wording follows the UI; no behaviour change: period field label and placeholder (AC-14.1, AC-14.2), amounts grouped as in CSD-022 AC-10.1 and the dash written as "—" (AC-17.2, AC-17.8, AC-18.2). Back to `draft` until re-approved.
 - 2.0 (04/11/2026): A typed balance, net deposits or capital growth with more than two decimals is rounded half-up instead of rejected (CSD-000 CON-8 v4.0): new REQ-30 (AC-30.1 to AC-30.5), REQ-9, REQ-22 and REQ-25 apply to the rounded amount, the rows with more than two decimals of AC-9.1, AC-22.1 and AC-25.2 and the codes `INVESTMENT_BALANCE_PRECISION`, `INVESTMENT_NET_DEPOSITS_PRECISION` and `INVESTMENT_GROWTH_PRECISION` are removed, AC-22.3 and AC-25.4 use "abc" (`INVESTMENT_NET_DEPOSITS_INVALID`), CON-12 updated. Owner decision. Back to `draft` until re-approved.

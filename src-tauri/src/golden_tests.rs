@@ -353,6 +353,7 @@ pub(crate) fn read_everything(app: &Harness) -> Value {
         "get_settings",
         "list_jobs",
         "list_entries",
+        "list_pension_savings",
         "yearly_totals",
         "get_income_insights",
         "list_investment_accounts",
@@ -398,6 +399,21 @@ pub(crate) fn read_everything(app: &Harness) -> Value {
             key.to_owned(),
             app.ok("transaction_spending_shares", json!({ "period": period })),
         );
+    }
+    // Quick search (CSD-039): three queries over the example project, one with
+    // an expanded kind.
+    for (key, args) in [
+        ("search_example", json!({ "query": "example", "limit": 50 })),
+        (
+            "search_two_words",
+            json!({ "query": "salary 2026-10", "limit": 50 }),
+        ),
+        (
+            "search_kind",
+            json!({ "query": "e", "limit": 50, "kind": "transaction" }),
+        ),
+    ] {
+        out.insert(key.to_owned(), app.ok("search", args));
     }
     Value::Object(out)
 }

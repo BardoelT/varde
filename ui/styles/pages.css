@@ -124,3 +124,16 @@
 .budgets-header { flex-wrap: wrap; justify-content: flex-start; gap: 10px 16px; }
 .budgets-header .panel-title { flex: none; white-space: nowrap; }
 .budgets-header .segmented { flex: none; }
+
+/* Pension savings on the Income page (CSD-040). */
+/* The collapsible year rows look like the year blocks of the Transactions page. */
+.row-toggle { display: inline-flex; align-items: center; gap: 12px; padding: 0; font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+.row-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row-toggle[aria-expanded='true'] .year-chevron { transform: rotate(45deg); }
+.data-table .year-row { cursor: pointer; }
+.data-table .year-row:hover { background: var(--bg); }
+.data-table .person-row th { font-weight: 400; padding-left: 36px; }
+.what-if { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 12px 20px 0; }
+.what-if .field { margin: 0; }
+.what-if-result { margin: 0; padding-bottom: 6px; }
+.panel-note { padding: 8px 20px 12px; margin: 0; font-size: 12px; opacity: 0.7; }
