@@ -78,14 +78,14 @@ test('test_csd040_ac_9_1_and_9_2_the_current_year_is_open_and_closes', async () 
   assert.deepEqual(cells(app).map((row) => row[0]), ['2026', 'Alex', 'Sam']);
   assert.equal(cells(app)[0][4], '', 'the household row has no room');
   assert.equal(cells(app)[1][4], '9,117.00 at 37.56%');
-  await app.click(app.$('totals-rows').querySelector('.year-toggle'));
+  await app.click(app.$('totals-rows').querySelector('.row-toggle'));
   assert.deepEqual(cells(app).map((row) => row[0]), ['2026']);
   app.close();
 });
 
 test('test_csd040_ac_9_3_a_row_without_people_cannot_be_opened', async () => {
   const app = await incomePage({ totals: [yearRow()] });
-  assert.equal(app.$('totals-rows').querySelector('.year-toggle'), null);
+  assert.equal(app.$('totals-rows').querySelector('.row-toggle'), null);
   app.close();
 });
 
@@ -127,5 +127,12 @@ test('test_csd040_ac_3_1_deleting_a_saving_asks_first', async () => {
   assert.equal(app.textOf('confirm-message'), 'The pension saving of 15/03/2026 of Sam will be deleted.');
   await app.click(app.$('confirm-ok'));
   assert.deepEqual(app.callsOf('delete_pension_saving')[0].args, { savingId: 'id-20' });
+  app.close();
+});
+
+test('test_csd040_ac_9_2_a_click_anywhere_on_the_year_line_toggles_it', async () => {
+  const app = await incomePage();
+  await app.click(app.$('totals-rows').querySelector('.year-row td'));
+  assert.deepEqual(cells(app).map((row) => row[0]), ['2026']);
   app.close();
 });

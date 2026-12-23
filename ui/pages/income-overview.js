@@ -78,18 +78,21 @@ function yearRows(row) {
         'button',
         {
           type: 'button',
-          class: 'year-toggle',
+          class: 'row-toggle',
           'aria-expanded': String(open),
           onClick: () => {
             openYears.set(row.year, !open);
             renderTotals(totalRows);
-            $('totals-rows').querySelector(`[data-year="${year}"] .year-toggle`)?.focus();
+            $('totals-rows').querySelector(`[data-year="${year}"] .row-toggle`)?.focus();
           },
         },
+        h('span', { class: 'year-chevron', 'aria-hidden': 'true' }),
         year,
       )
     : year;
-  const main = h('tr', { 'data-year': year }, rowHeader(label), ...totalCells(row, row.tax_shown, household));
+  const main = h('tr', { 'data-year': year, class: household ? 'year-row' : 'year-row-plain' }, rowHeader(label), ...totalCells(row, row.tax_shown, household));
+  // As on the Transactions page, the whole year line opens and closes it; the button is the keyboard way in.
+  if (household) main.addEventListener('click', (event) => event.target.closest('button') || main.querySelector('.row-toggle').click());
   if (!open) return [main];
   return [main, ...row.people.map((person) => h('tr', { class: 'person-row' }, rowHeader(person.name), ...totalCells(person, row.tax_shown, false)))];
 }
