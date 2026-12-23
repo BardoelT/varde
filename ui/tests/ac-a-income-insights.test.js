@@ -395,7 +395,7 @@ test('test_csd006_ac_22_1_the_growth_label_is_the_same_in_both_views', async () 
   const { app, chart } = await openInsights();
   const labels = () => [...chart.querySelectorAll('.chart-percent')].map((node) => node.textContent);
   const before = labels();
-  assert.deepEqual(before, ['–', '+13.16%', '+11.86%', '–']);
+  assert.deepEqual(before, ['–', '+13.16%', '+11.86%', '-84.20%']);
   await selectJobs(app);
   assert.deepEqual(labels(), before);
   app.close();

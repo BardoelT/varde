@@ -10,7 +10,7 @@ use crate::domain::charts::{percent_label, stack_from_zero, ChartYear, Marker, P
 use crate::domain::common::ColourSlot;
 use crate::domain::money::percent_of;
 
-use super::{Income, IncomeYearlyTotal, Job, YearRow};
+use super::{Entry, Income, IncomeYearlyTotal, Job, YearRow};
 use crate::domain::common::{series_years, YearMonth};
 
 /// One year of the insights chart: sums over all jobs, whether the year is
@@ -129,8 +129,9 @@ impl Income {
     /// including the later of the current year and the latest entry, at most 50
     /// years back from it, oldest first (CSD-006 REQ-2). An older entry has no
     /// slot but still counts in the yearly totals. Years without entries are
-    /// zero. The current year is partial and, like a year without entries or
-    /// after one, has no growth; a year after the current year is not partial.
+    /// zero. The current year is partial and its growth is as REQ-29 says; a
+    /// year without entries or after one has no growth. A year after the
+    /// current year is not partial.
     #[must_use]
     pub fn insights(&self, today: YearMonth) -> Vec<IncomeInsightsYear> {
         let totals: BTreeMap<i32, IncomeYearlyTotal> = self
@@ -178,10 +179,15 @@ impl Income {
                     },
                 );
             let is_partial = year == today.year();
-            let growth_percent = match totals.get(&(year - 1)) {
-                Some(previous) if !is_partial && entry_count > 0 => total_gross
-                    .checked_sub(previous.total_gross)
-                    .and_then(|change| percent_of(change, previous.total_gross)),
+            let previous = if is_partial {
+                self.comparison_for_current_year(year)
+            } else {
+                totals.get(&(year - 1)).map(|t| t.total_gross)
+            };
+            let growth_percent = match previous {
+                Some(previous) if entry_count > 0 => total_gross
+                    .checked_sub(previous)
+                    .and_then(|change| percent_of(change, previous)),
                 _ => None,
             };
             let pieces = stack_from_zero([
@@ -208,6 +214,34 @@ impl Income {
             });
         }
         series
+    }
+
+    /// What the total gross of the current year is compared with (CSD-006
+    /// REQ-29). With paychecks only, that is the paychecks of the year before
+    /// up to the latest month paid this year; an annual statement in either
+    /// year cannot be split, so then it is the whole year before.
+    fn comparison_for_current_year(&self, year: i32) -> Option<Money> {
+        let before = year - 1;
+        let has_statement = self
+            .entries()
+            .any(|e| matches!(e, Entry::AnnualStatement(_)) && [year, before].contains(&e.year()));
+        let last_month = self
+            .paychecks
+            .iter()
+            .map(|p| p.month)
+            .filter(|month| month.year() == year)
+            .map(YearMonth::month)
+            .max();
+        self.entries()
+            .filter(|e| e.year() == before)
+            .filter(|e| match e {
+                Entry::Paycheck(p) if !has_statement => {
+                    last_month.is_some_and(|last| p.month.month() <= last)
+                }
+                _ => true,
+            })
+            .map(|e| e.amounts().total_gross())
+            .reduce(Money::saturating_add)
     }
 
     /// Jobs in the order of the job series: start date, oldest first, then

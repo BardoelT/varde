@@ -1533,11 +1533,70 @@ fn test_csd006_ac_6_1_first_year_has_no_growth() {
 }
 
 #[test]
-fn test_csd006_ac_6_2_current_year_has_no_growth() {
+fn test_csd006_ac_6_2_current_year_without_entries_has_no_growth() {
     let mut income = Income::default();
     let id = job_with(&mut income, "01/01/2025", "");
     add(&mut income, id, "2025-05", "34480.00");
-    add(&mut income, id, "2026-05", "28000.00");
+    assert_eq!(growth_of(&income.insights(today()), 2026), None);
+}
+
+fn add_months(
+    income: &mut Income,
+    job: JobId,
+    y: &str,
+    months: std::ops::RangeInclusive<u8>,
+    gross: &str,
+) {
+    for m in months {
+        add(income, job, &format!("{y}-{m:02}"), gross);
+    }
+}
+
+#[test]
+fn test_csd006_ac_29_1_paychecks_only_compare_the_same_months() {
+    let mut income = Income::default();
+    let id = job_with(&mut income, "01/01/2025", "");
+    add_months(&mut income, id, "2025", 1..=12, "3000.00");
+    add_months(&mut income, id, "2026", 1..=9, "3300.00");
+    assert_eq!(
+        growth_of(&income.insights(today()), 2026).as_deref(),
+        Some("10.00")
+    );
+}
+
+#[test]
+fn test_csd006_ac_29_2_an_annual_statement_compares_with_the_whole_year_before() {
+    let mut income = Income::default();
+    let yearly = yearly_job_named(&mut income, "Example Agency");
+    add_statement_of(&mut income, yearly, "2025", ["40000.00", "", ""]);
+    let id = job_with(&mut income, "01/01/2025", "");
+    add_months(&mut income, id, "2026", 1..=9, "3000.00");
+    assert_eq!(
+        growth_of(&income.insights(today()), 2026).as_deref(),
+        Some("-32.50")
+    );
+}
+
+#[test]
+fn test_csd006_ac_29_3_a_mix_compares_with_the_whole_year_before() {
+    let mut income = Income::default();
+    let yearly = yearly_job_named(&mut income, "Example Agency");
+    add_statement_of(&mut income, yearly, "2025", ["4000.00", "", ""]);
+    let id = job_with(&mut income, "01/01/2025", "");
+    add_months(&mut income, id, "2025", 1..=12, "3000.00");
+    add_months(&mut income, id, "2026", 1..=9, "3000.00");
+    assert_eq!(
+        growth_of(&income.insights(today()), 2026).as_deref(),
+        Some("-32.50")
+    );
+}
+
+#[test]
+fn test_csd006_ac_29_4_no_paycheck_in_the_same_months_gives_no_growth() {
+    let mut income = Income::default();
+    let id = job_with(&mut income, "01/01/2025", "");
+    add_months(&mut income, id, "2025", 10..=12, "3000.00");
+    add_months(&mut income, id, "2026", 1..=9, "3000.00");
     assert_eq!(growth_of(&income.insights(today()), 2026), None);
 }
 

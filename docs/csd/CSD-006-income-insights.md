@@ -3,7 +3,7 @@ id: CSD-006
 title: Income insights
 status: approved
 owner: Thijs Bardoel
-version: 1.6
+version: 1.7
 last_updated: 23/12/2026
 related: [CSD-000, CSD-001, CSD-002, CSD-003, CSD-004, CSD-007, CSD-025, CSD-035, CSD-040, CSD-041]
 ---
@@ -28,7 +28,7 @@ The Income page lists jobs, paychecks and a table of yearly totals, but a table 
 - NG-2: A job filter, and growth per job. (The breakdown per job is in scope from v1.5, REQ-19 to REQ-24.)
 - NG-8: A split of a job's segment into salary, holiday pay and bonus in the by-job view, and remembering the chosen view between visits.
 - NG-3: Summary growth figures such as the compound annual growth rate, and forecasts (CSD-001 NG-4).
-- NG-4: Like-for-like comparison of the current year to date with the same months of last year.
+- NG-4: (withdrawn in v1.7, see REQ-29.)
 - NG-5: Click-through, zooming, or exporting the chart.
 - NG-6: Charts on the Dashboard (CSD-004 NG-2 stays) or on the Net worth page, which has its own chart (CSD-017).
 - NG-7: A chart library or any other new dependency.
@@ -189,7 +189,7 @@ Scenario Outline: Growth per year
 ```
 
 **REQ-6: No growth available** *(unwanted behaviour)*
-If a year is the first in the series, is partial, has no entries, or follows a year with total gross 0.00, then the app shall give it no growth.
+If a year is the first in the series, has no entries, or has nothing to compare with (a total gross of 0.00 in the year before, or for the current year in the months compared, REQ-29), then the app shall give it no growth.
 
 ```gherkin
 @AC-6.1
@@ -200,9 +200,9 @@ Scenario: First year has no growth
   Then the year 2024 has no growth
 
 @AC-6.2
-Scenario: Current year has no growth
+Scenario: Current year without entries has no growth
   Given today is 26/10/2026
-  And the total gross of 2025 is 34480.00 and of 2026 so far 28000.00
+  And there are entries in 2025 and none in 2026
   When the insights are requested
   Then the year 2026 has no growth
 
@@ -212,6 +212,43 @@ Scenario: Year after a gap has no growth
   And there are entries in 2022 and 2024 but none in 2023
   When the insights are requested
   Then the years 2023 and 2024 have no growth
+```
+
+**REQ-29: Growth of the current year** *(state-driven)*
+While a year is the current year and has entries, the app shall calculate its growth as in REQ-5 over these amounts: if neither the current year nor the year before has an annual statement, the total gross of the current year against the total gross of the paychecks of the year before from January up to and including the latest month with a paycheck in the current year; otherwise the total gross of the current year against that of the whole year before. The entries are those of the persons shown (CSD-041), over all their jobs.
+
+```gherkin
+@AC-29.1
+Scenario: Paychecks only compare the same months
+  Given today is 26/10/2026
+  And 2025 has a paycheck of 3000.00 in every month
+  And 2026 has a paycheck of 3300.00 in January up to and including September
+  When the insights are requested
+  Then the growth of 2026 is 10.00
+
+@AC-29.2
+Scenario: An annual statement compares with the whole year before
+  Given today is 26/10/2026
+  And 2025 has an annual statement of 40000.00
+  And 2026 has a paycheck of 3000.00 in January up to and including September
+  When the insights are requested
+  Then the growth of 2026 is -32.50
+
+@AC-29.3
+Scenario: A mix compares with the whole year before
+  Given today is 26/10/2026
+  And 2025 has a paycheck of 3000.00 in every month and an annual statement of 4000.00 from another job
+  And 2026 has a paycheck of 3000.00 in January up to and including September
+  When the insights are requested
+  Then the growth of 2026 is -32.50
+
+@AC-29.4
+Scenario: No paycheck in the same months gives no growth
+  Given today is 26/10/2026
+  And 2025 has paychecks from October only
+  And 2026 has paychecks in January up to and including September
+  When the insights are requested
+  Then the year 2026 has no growth
 ```
 
 **REQ-7: Chart** *(ubiquitous)*
@@ -671,7 +708,7 @@ Command: `get_income_insights()` returns the series, oldest year first:
   "years": [
     { "year": 2024, "gross_salary": "30000.00", "holiday_pay": "2400.00", "bonus": "0.00", "total_gross": "32400.00", "entry_count": 12, "is_partial": false, "growth_percent": null },
     { "year": 2025, "gross_salary": "31000.00", "holiday_pay": "2480.00", "bonus": "1000.00", "total_gross": "34480.00", "entry_count": 12, "is_partial": false, "growth_percent": "6.42" },
-    { "year": 2026, "gross_salary": "26000.00", "holiday_pay": "0.00", "bonus": "0.00", "total_gross": "26000.00", "entry_count": 10, "is_partial": true, "growth_percent": null }
+    { "year": 2026, "gross_salary": "26000.00", "holiday_pay": "0.00", "bonus": "0.00", "total_gross": "26000.00", "entry_count": 10, "is_partial": true, "growth_percent": "-24.59" }
   ]
 }
 ```
@@ -723,6 +760,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 None. (The colour slot of a job is stored in the project file, owner decision of 11/12/2026: CSD-001 REQ-33, CSD-002 REQ-38.)
 
 ## 9. Changelog
+- 1.7 (23/12/2026): The current year gets a growth (GitHub issue 131): against the same months of last year when both years hold paychecks only, else against the whole of last year (new REQ-29, REQ-6 and AC-6.2 changed, NG-4 withdrawn). Approved by the owner.
 - 1.6 (23/12/2026): Gross after pension on the chart: a marker on every year with entries, a hanging "Pension saved" piece, legend and tooltip rows (new REQ-25 to REQ-28). The growth percentage moves under the year label, so it does not collide with the marker label (REQ-8, REQ-22; GitHub issue 133). Approved by the owner.
 - 1.5 (11/12/2026): The chart gets a toggle between the split by pay component and the split by job (GitHub issue 107): NG-2 narrowed, NG-8, REQ-19 to REQ-24, the job series in the command payload. A job's colour is a slot stored on the job (CSD-001 v2.3 REQ-33, CSD-002 v3.7 REQ-38, owner decision). Back to `draft` until re-approved.
 - 1.4 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
