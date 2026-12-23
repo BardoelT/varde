@@ -226,7 +226,7 @@ Scenario: Only spaces
 ```
 
 **REQ-7: Order and size of the results** *(ubiquitous)*
-The palette shall order the results into groups by kind in the order of the table in REQ-4, and inside a group put the results whose name starts with the first word of the query first and the others after them, each part sorted by name; it shall show at most 5 results per group and at most 50 in total, and under a group with more matches it shall show "N more" with the number of matches that are not shown.
+The palette shall order the results into groups by kind in the order of the table in REQ-4, and inside a group put the results whose name starts with the first word of the query first and the others after them, each part sorted by name and, for equal names, by detail; it shall show at most 5 results per group and at most 50 in total, and under a group with more matches it shall show "N more" with the number of matches that are not shown.
 
 ```gherkin
 @AC-7.1

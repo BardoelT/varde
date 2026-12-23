@@ -4437,17 +4437,17 @@
             "status": null
           },
           {
-            "detail": "Example Mortgage",
+            "detail": "Example Home Loan",
             "detail_is_label": false,
-            "id": "id-3|2026-04",
+            "id": "id-4|2026-04",
             "kind": "debt_statement",
             "name": "2026-04",
             "status": null
           },
           {
-            "detail": "Example Home Loan",
+            "detail": "Example Mortgage",
             "detail_is_label": false,
-            "id": "id-4|2026-04",
+            "id": "id-3|2026-04",
             "kind": "debt_statement",
             "name": "2026-04",
             "status": null

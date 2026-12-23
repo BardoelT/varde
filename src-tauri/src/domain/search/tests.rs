@@ -412,3 +412,37 @@ fn test_csd039_ac_4_3_the_ids_of_records_without_one_carry_their_period() {
         .unwrap();
     assert!(entry.results[0].id.ends_with("|2026-10"));
 }
+
+#[test]
+fn test_csd039_ac_7_1_records_with_the_same_name_are_ordered_by_their_detail() {
+    let mut data = ProjectData::default();
+    let loans = ["F", "B", "E", "A", "D", "C"];
+    for loan in loans {
+        let debt = data
+            .debts
+            .create_debt(&DebtInput {
+                name: format!("Example Loan {loan}"),
+                ..DebtInput::example()
+            })
+            .unwrap();
+        data.debts
+            .add_statement(
+                debt.id,
+                Period::parse("2026-10").unwrap(),
+                DebtBalance::new(900).unwrap(),
+                Note::default(),
+            )
+            .unwrap();
+    }
+    let answer = search(&data, "2026-10", 50, Some(Kind::DebtStatement));
+    let details: Vec<&str> = answer.groups[0]
+        .results
+        .iter()
+        .filter_map(|result| result.detail.as_deref())
+        .collect();
+    let expected: Vec<String> = "ABCDEF"
+        .chars()
+        .map(|l| format!("Example Loan {l}"))
+        .collect();
+    assert_eq!(details, expected);
+}

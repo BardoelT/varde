@@ -199,12 +199,19 @@ fn matches_all(entry: &Entry, words: &[String]) -> bool {
         .all(|word| entry.texts.iter().any(|text| text.contains(word.as_str())))
 }
 
-/// The sort key of a match: names that start with the first word first, then
-/// by folded name, then by id so the order never depends on the file (REQ-7).
-fn rank(entry: &Entry, words: &[String]) -> (u8, String, String) {
+/// The sort key of a match: names that start with the first word first, then by
+/// folded name. Equal names, such as the statements of one month, are ordered by
+/// their detail, because ids are random; the id only settles what is left so the
+/// order never depends on the file (REQ-7).
+fn rank(entry: &Entry, words: &[String]) -> (u8, String, String, String) {
     let name = fold(&entry.result.name);
     let starts = words
         .first()
         .is_some_and(|word| name.starts_with(word.as_str()));
-    (u8::from(!starts), name, entry.result.id.clone())
+    let detail = entry
+        .result
+        .detail
+        .as_deref()
+        .map_or_else(String::new, fold);
+    (u8::from(!starts), name, detail, entry.result.id.clone())
 }
