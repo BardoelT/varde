@@ -95,7 +95,7 @@ fn test_csd002_ac_38_2_the_first_save_writes_version_7_and_keeps_the_original() 
     );
     let saved: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(saved["format_version"], 8);
+    assert_eq!(saved["format_version"], 9);
     for job in saved["income"]["jobs"].as_array().unwrap() {
         assert!(job["colour_slot"].is_u64());
     }

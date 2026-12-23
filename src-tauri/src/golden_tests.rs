@@ -353,6 +353,7 @@ pub(crate) fn read_everything(app: &Harness) -> Value {
         "get_settings",
         "list_jobs",
         "list_entries",
+        "list_pension_savings",
         "yearly_totals",
         "get_income_insights",
         "list_investment_accounts",

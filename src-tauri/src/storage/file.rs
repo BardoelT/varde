@@ -15,7 +15,7 @@ use crate::domain::{
 };
 
 /// Version of the project file format this app writes and understands.
-pub const FORMAT_VERSION: u32 = 8;
+pub const FORMAT_VERSION: u32 = 9;
 
 /// The oldest version the app opens: it adds the sections the newer versions
 /// hold, empty, while reading (CSD-002 REQ-30).
@@ -288,6 +288,10 @@ pub(super) fn from_json(text: &str) -> Result<ProjectData, StorageError> {
     if version > u64::from(FORMAT_VERSION) {
         return Err(StorageError::FileNewer);
     }
+    // Pension savings came with version 9 (CSD-002 REQ-41).
+    if version < 9 && value.pointer("/income/pension_savings").is_some() {
+        return Err(StorageError::InvalidFile);
+    }
     if version < u64::from(FORMAT_VERSION) {
         upgrade_in_memory(&mut value, version)?;
     }
@@ -351,6 +355,11 @@ pub(super) fn from_json(text: &str) -> Result<ProjectData, StorageError> {
             .validate(&data.item_index())
             .map_err(|_| StorageError::InvalidFile)?;
         data.household = household;
+    }
+    for saving in data.income.pension_savings() {
+        data.household
+            .saver(saving.person)
+            .map_err(|_| StorageError::InvalidFile)?;
     }
     Ok(data)
 }

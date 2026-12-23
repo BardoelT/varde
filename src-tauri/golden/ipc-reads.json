@@ -3808,6 +3808,7 @@
       "title": null
     }
   ],
+  "list_pension_savings": [],
   "list_transaction_accounts": [
     {
       "bank": "knab",
@@ -4827,33 +4828,61 @@
   "yearly_totals": [
     {
       "bonus": "1000.00",
+      "current": true,
       "entry_count": 2,
       "gross_salary": "6600.00",
       "holiday_pay": "0.00",
+      "pension_saved": "0.00",
+      "people": [],
+      "room_amount": "7600.00",
+      "room_rate": "35.75",
+      "tax_saved": "0.00",
+      "tax_shown": true,
       "total_gross": "7600.00",
       "year": 2026
     },
     {
       "bonus": "2500.00",
+      "current": false,
       "entry_count": 2,
       "gross_salary": "43200.00",
       "holiday_pay": "2400.00",
+      "pension_saved": "0.00",
+      "people": [],
+      "room_amount": "9659.00",
+      "room_rate": "37.48",
+      "tax_saved": "0.00",
+      "tax_shown": true,
       "total_gross": "48100.00",
       "year": 2025
     },
     {
       "bonus": "2000.00",
+      "current": false,
       "entry_count": 2,
       "gross_salary": "41000.00",
       "holiday_pay": "0.00",
+      "pension_saved": "0.00",
+      "people": [],
+      "room_amount": "43000.00",
+      "room_rate": "36.97",
+      "tax_saved": "0.00",
+      "tax_shown": true,
       "total_gross": "43000.00",
       "year": 2024
     },
     {
       "bonus": "2000.00",
+      "current": false,
       "entry_count": 1,
       "gross_salary": "36000.00",
       "holiday_pay": "0.00",
+      "pension_saved": "0.00",
+      "people": [],
+      "room_amount": "38000.00",
+      "room_rate": "36.93",
+      "tax_saved": "0.00",
+      "tax_shown": true,
       "total_gross": "38000.00",
       "year": 2023
     }

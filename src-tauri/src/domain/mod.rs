@@ -40,8 +40,7 @@ pub use houses::{
     House, HouseId, HouseInsights, HouseValuation, HouseValuationPrefill, HouseYearlyValue, Houses,
 };
 pub use income::{
-    Entry, Income, IncomeInsightsYear, IncomeJobSeries, IncomeYearlyTotal, Job, JobId, JobInput,
-    PaycheckPrefill,
+    Entry, Income, IncomeInsightsYear, IncomeJobSeries, Job, JobId, JobInput, PaycheckPrefill,
 };
 pub use investments::{
     Balance, CalculationInput, InvestmentAccount, InvestmentAccountId, InvestmentAccountInput,

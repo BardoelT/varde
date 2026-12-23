@@ -50,6 +50,7 @@ pub enum Record {
     TransactionRule,
     Budget,
     Person,
+    PensionSaving,
 }
 
 /// The English name of a step, such as "Delete Bank Account". It labels the
@@ -127,6 +128,7 @@ impl fmt::Display for StepLabel {
             Record::TransactionRule => "Transaction Rule",
             Record::Budget => "Budget",
             Record::Person => "Person",
+            Record::PensionSaving => "Pension Saving",
         };
         write!(f, "{action} {record}")
     }

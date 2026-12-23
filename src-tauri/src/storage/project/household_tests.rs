@@ -285,7 +285,7 @@ fn test_csd041_the_household_survives_save_and_open() {
         )
         .unwrap();
     let (path, value) = saved(&mut project, &dir);
-    assert_eq!(value["format_version"], 8);
+    assert_eq!(value["format_version"], 9);
     assert_eq!(value["people"][1]["name"], "Sam");
     assert_eq!(
         value["bank_accounts"]["accounts"][0]["owners"][1]["share"],
@@ -331,7 +331,7 @@ fn test_csd002_ac_39_1_a_version_7_file_opens_with_one_owner() {
     opened.save().unwrap();
     let again: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(again["format_version"], 8);
+    assert_eq!(again["format_version"], 9);
     assert!(path.with_extension("varde.bak").exists());
 }
 

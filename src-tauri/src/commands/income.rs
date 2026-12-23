@@ -11,11 +11,16 @@ use super::household::view_data;
 use super::household::{checked_form_owners, save_owners, OwnerInput};
 use super::{typed_amount, AppState};
 use crate::domain::charts::Axis;
-use crate::domain::household::ItemKind;
+use crate::domain::household::{ItemKind, PersonId};
+use crate::domain::income::{
+    parse_saving_amount, what_if, yearly_rows, PensionSaving, PensionSavingId, PensionSavingInput,
+    WhatIf, YearRow,
+};
+use crate::domain::ProjectData;
 use crate::domain::{apply_filter, StatementFilter};
 use crate::domain::{
-    Amounts, Entry, Income, IncomeInsightsYear, IncomeJobSeries, IncomeYearlyTotal, Job, JobId,
-    JobInput, NumberFormat, PaycheckPrefill, Year, YearMonth,
+    Amounts, Entry, Income, IncomeInsightsYear, IncomeJobSeries, Job, JobId, JobInput,
+    NumberFormat, PaycheckPrefill, Year, YearMonth,
 };
 use crate::error::AppError;
 use crate::storage::{Preferences, Record, StepLabel};
@@ -292,15 +297,17 @@ pub fn copy_previous_entry(
         .prefill_from_latest(JobId::parse(&job_id)?)?)
 }
 
-/// Yearly totals summed over all jobs (CSD-001 REQ-11).
+/// Yearly totals with the pension figures (CSD-001 REQ-11, CSD-040 REQ-7).
 #[tauri::command]
 pub fn yearly_totals(
     state: State<'_, AppState>,
     person: Option<String>,
-) -> Result<Vec<IncomeYearlyTotal>, AppError> {
+) -> Result<Vec<YearRow>, AppError> {
+    let year = state.today_date().year();
     let project = state.project()?;
     let data = view_data(&project, person.as_deref())?;
-    Ok(data.income.yearly_totals())
+    let selected = person.as_deref().map(PersonId::parse).transpose()?;
+    Ok(yearly_rows(&data, selected, year))
 }
 
 /// The yearly chart of the Income page, over all jobs, from the project as it
@@ -330,4 +337,123 @@ pub struct IncomeInsights {
     /// The jobs of the view By job, in order (CSD-006 REQ-20).
     job_series: Vec<IncomeJobSeries>,
     years: Vec<IncomeInsightsYear>,
+}
+
+/// A pension saving with the name of its adult (CSD-040 REQ-1).
+#[derive(Serialize)]
+pub struct PensionSavingView {
+    #[serde(flatten)]
+    saving: PensionSaving,
+    name: String,
+}
+
+fn saving_view(data: &ProjectData, saving: PensionSaving) -> Result<PensionSavingView, AppError> {
+    let name = data.household.person(saving.person)?.name.clone();
+    Ok(PensionSavingView { saving, name })
+}
+
+/// The fields of the pension saving form.
+#[derive(Deserialize)]
+pub struct PensionSavingForm {
+    person_id: String,
+    #[serde(default)]
+    date: String,
+    #[serde(default)]
+    amount: String,
+    #[serde(default)]
+    note: String,
+}
+
+impl PensionSavingForm {
+    fn input(
+        &self,
+        data: &ProjectData,
+        format: NumberFormat,
+    ) -> Result<PensionSavingInput, AppError> {
+        let person = data.household.saver(PersonId::parse(&self.person_id)?)?.id;
+        Ok(PensionSavingInput {
+            person,
+            date: self.date.clone(),
+            amount: typed_amount(format, &self.amount),
+            note: self.note.clone(),
+        })
+    }
+}
+
+/// The pension savings that pass the filter, newest first. No saving passes a
+/// job filter (CSD-040 REQ-14).
+#[tauri::command]
+pub fn list_pension_savings(
+    state: State<'_, AppState>,
+    filter: Option<StatementFilter>,
+    person: Option<String>,
+) -> Result<Vec<PensionSavingView>, AppError> {
+    let project = state.project()?;
+    let data = view_data(&project, person.as_deref())?;
+    apply_filter(data.income.pension_savings(), filter.as_ref(), |saving| {
+        let month = YearMonth::parse(&format!(
+            "{:04}-{:02}",
+            saving.date.year(),
+            u8::from(saving.date.month())
+        ))
+        .ok();
+        (month, String::new())
+    })
+    .into_iter()
+    .map(|saving| saving_view(&data, saving.clone()))
+    .collect()
+}
+
+#[tauri::command]
+pub fn add_pension_saving(
+    state: State<'_, AppState>,
+    input: PensionSavingForm,
+    preferences: State<'_, Preferences>,
+) -> Result<PensionSavingView, AppError> {
+    let mut project = state.edit(StepLabel::add(Record::PensionSaving))?;
+    let input = input.input(project.data(), preferences.load_number_format())?;
+    let saving = project.income_mut().add_pension_saving(&input)?;
+    saving_view(project.data(), saving)
+}
+
+#[tauri::command]
+pub fn update_pension_saving(
+    state: State<'_, AppState>,
+    saving_id: String,
+    input: PensionSavingForm,
+    preferences: State<'_, Preferences>,
+) -> Result<PensionSavingView, AppError> {
+    let id = PensionSavingId::parse(&saving_id)?;
+    let mut project = state.edit(StepLabel::edit(Record::PensionSaving))?;
+    let input = input.input(project.data(), preferences.load_number_format())?;
+    let saving = project.income_mut().update_pension_saving(id, &input)?;
+    saving_view(project.data(), saving)
+}
+
+#[tauri::command]
+pub fn delete_pension_saving(
+    state: State<'_, AppState>,
+    saving_id: String,
+) -> Result<(), AppError> {
+    let id = PensionSavingId::parse(&saving_id)?;
+    let mut project = state.edit(StepLabel::delete(Record::PensionSaving))?;
+    project.income_mut().delete_pension_saving(id)?;
+    Ok(())
+}
+
+/// What an extra pension saving saves and costs; nothing is stored (CSD-040
+/// REQ-10).
+#[tauri::command]
+pub fn pension_what_if(
+    state: State<'_, AppState>,
+    year: i32,
+    person_id: String,
+    amount: String,
+    preferences: State<'_, Preferences>,
+) -> Result<WhatIf, AppError> {
+    let amount = parse_saving_amount(&typed_amount(preferences.load_number_format(), &amount))?;
+    let project = state.project()?;
+    let data = project.data();
+    let person = data.household.saver(PersonId::parse(&person_id)?)?.id;
+    Ok(what_if(data, year, person, amount)?)
 }

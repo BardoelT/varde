@@ -61,6 +61,12 @@ impl ProjectData {
         for debt in self.debts.debts() {
             items.push((ItemKey::new(ItemKind::Debt, debt.id), debt.name.clone()));
         }
-        ItemIndex::new(items)
+        ItemIndex::new(items).with_savers(
+            self.income
+                .pension_savings()
+                .iter()
+                .map(|saving| saving.person)
+                .collect(),
+        )
     }
 }

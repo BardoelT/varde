@@ -1,5 +1,5 @@
 {
-  "format_version": 8,
+  "format_version": 9,
   "income": {
     "jobs": [
       {
@@ -53,6 +53,7 @@
         "month": "2026-08"
       }
     ],
+    "pension_savings": [],
     "statements": [
       {
         "bonus": "2000.00",

@@ -14,13 +14,31 @@ use crate::domain::project_data::ProjectData;
 #[derive(Clone, Debug, Default)]
 pub struct ItemIndex {
     items: Vec<(ItemKey, String)>,
+    /// The people with a pension saving (CSD-040 REQ-4).
+    savers: Vec<PersonId>,
 }
 
 impl ItemIndex {
     /// An index of the given items.
     #[must_use]
     pub fn new(items: Vec<(ItemKey, String)>) -> Self {
-        Self { items }
+        Self {
+            items,
+            savers: Vec::new(),
+        }
+    }
+
+    /// The same index with the people who have a pension saving.
+    #[must_use]
+    pub fn with_savers(mut self, savers: Vec<PersonId>) -> Self {
+        self.savers = savers;
+        self
+    }
+
+    /// Whether `person` has a pension saving.
+    #[must_use]
+    pub fn has_savings(&self, person: PersonId) -> bool {
+        self.savers.contains(&person)
     }
 
     /// The items and their names.
@@ -161,6 +179,13 @@ pub fn person_view(data: &ProjectData, person: PersonId) -> Result<ProjectData, 
             .collect();
         keep_records(area, "paychecks", "job_id", &whole, &[]);
         keep_records(area, "statements", "job_id", &whole, &[]);
+        if let Some(savings) = area
+            .get_mut("pension_savings")
+            .and_then(Value::as_array_mut)
+        {
+            let own = person.to_string();
+            savings.retain(|saving| saving.get("person").and_then(Value::as_str) == Some(&own));
+        }
     })?;
     view.bank_accounts = roundtrip(&data.bank_accounts, |area| {
         let shares = keep_items(area, "accounts", &[], &share(ItemKind::BankAccount));

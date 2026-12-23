@@ -182,6 +182,14 @@ fn add_income(app: &Harness) {
             json!({ "jobId": id_of(&ended), "month": period(month), "amounts": { "gross_salary": "800.00", "holiday_pay": "", "bonus": "" } }),
         );
     }
+
+    let me = app.ok("get_household", json!({}))["people"][0]["id"].clone();
+    for (date, saved) in [("15/12/2025", "1500.00"), ("15/03/2026", "2000.00")] {
+        app.ok(
+            "add_pension_saving",
+            json!({ "input": { "person_id": me, "date": date, "amount": saved } }),
+        );
+    }
 }
 
 /// A monthly, a yearly and a sparse account.

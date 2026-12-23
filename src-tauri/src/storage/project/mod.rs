@@ -587,6 +587,8 @@ mod job_slots_tests;
 #[cfg(test)]
 mod opening_tests;
 #[cfg(test)]
+mod pension_tests;
+#[cfg(test)]
 mod recent_tests;
 #[cfg(test)]
 mod safety_tests;
@@ -603,6 +605,13 @@ pub(crate) fn without_household(value: &mut serde_json::Value) {
         return;
     };
     object.remove("people");
+    // Pension savings came with version 9.
+    if let Some(income) = object
+        .get_mut("income")
+        .and_then(serde_json::Value::as_object_mut)
+    {
+        income.remove("pension_savings");
+    }
     for (area, list) in [
         ("income", "jobs"),
         ("investments", "accounts"),

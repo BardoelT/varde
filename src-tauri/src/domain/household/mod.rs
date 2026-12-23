@@ -240,6 +240,9 @@ impl Household {
             {
                 return Err(DomainError::JobOwnerNotAdult);
             }
+            if index.has_savings(id) {
+                return Err(DomainError::PensionSavingOwnerNotAdult);
+            }
         }
         let person = self
             .people
@@ -249,6 +252,17 @@ impl Household {
         person.name = name;
         person.role = role;
         Ok(person.clone())
+    }
+
+    /// The person, if they can have a pension saving (CSD-040 REQ-2).
+    ///
+    /// # Errors
+    /// Returns `PensionSavingOwnerNotAdult` for a child or an unknown id.
+    pub fn saver(&self, id: PersonId) -> Result<&Person, DomainError> {
+        self.people
+            .iter()
+            .find(|person| person.id == id && person.role == Role::Adult)
+            .ok_or(DomainError::PensionSavingOwnerNotAdult)
     }
 
     /// Removes a person who owns nothing, and who is not the last adult
@@ -266,7 +280,7 @@ impl Household {
         {
             return Err(DomainError::LastAdult);
         }
-        if !self.items_of(id, index).is_empty() {
+        if !self.items_of(id, index).is_empty() || index.has_savings(id) {
             return Err(DomainError::PersonHasItems);
         }
         self.people.retain(|person| person.id != id);
