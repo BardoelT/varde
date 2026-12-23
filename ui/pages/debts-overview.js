@@ -281,7 +281,7 @@ function submitDebt() {
       if (editingDebt?.settlement && closingEmpty(form)) {
         const confirmed = await confirmAction({
           title: t('Undo the closing?'),
-          message: t('The settlement statement of this closing will be removed.'),
+          message: t('The settlement balance of this closing will be removed.'),
           confirmLabel: t('Undo closing'),
           danger: true,
         });
@@ -298,7 +298,7 @@ function submitDebt() {
 function deleteDebt(debt) {
   return deleteWithConfirm({
     title: t('Delete {name}?', { name: debt.name }),
-    message: t('This debt and all its statements will be deleted.'),
+    message: t('This debt and all its balances will be deleted.'),
     confirmLabel: t('Delete debt'),
     command: 'delete_debt',
     args: { debtId: debt.id },
@@ -319,7 +319,7 @@ const statementForm = createRecordForm({
   parents: () => debts,
   valueFields: ['balance', 'note'],
   focusField: 'balance',
-  titleText: (statement) => (statement ? t('Edit statement {period}', { period: statement.period }) : t('Add statement')),
+  titleText: (statement) => (statement ? t('Edit balance {period}', { period: statement.period }) : t('Add balance')),
 });
 
 function submitStatement() {
@@ -357,9 +357,9 @@ async function copyPrevious() {
 
 function deleteStatement(statement) {
   return deleteWithConfirm({
-    title: t('Delete the statement of {period}?', { period: statement.period }),
-    message: t('The statement of {period} of {name} and its note will be deleted.', { period: statement.period, name: statement.debt_name }),
-    confirmLabel: t('Delete statement'),
+    title: t('Delete the balance of {period}?', { period: statement.period }),
+    message: t('The balance of {period} of {name} and its note will be deleted.', { period: statement.period, name: statement.debt_name }),
+    confirmLabel: t('Delete balance'),
     command: 'delete_debt_statement',
     args: { debtId: statement.debt_id, period: statement.period },
     changed,

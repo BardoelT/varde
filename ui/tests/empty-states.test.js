@@ -8,10 +8,10 @@ import { TAB_PAGES } from './areas.js';
 /** Per area: the AC of its own CSD that names the Insights note, and the note. */
 const INSIGHTS_NOTES = {
   income: ['csd006_ac_10_1', 'No income yet. The chart appears once there is a paycheck or an annual statement.'],
-  investments: ['csd007_ac_12_1', 'No statements yet. The chart appears once there is a statement.'],
-  bank: ['csd010_ac_14_1', 'No entries yet. The chart appears once there is an entry.'],
+  investments: ['csd007_ac_12_1', 'No balances yet. The chart appears once there is a balance.'],
+  bank: ['csd010_ac_14_1', 'No balances yet. The chart appears once there is a balance.'],
   houses: ['csd016_ac_14_1', 'No valuations yet. The chart appears once there is a valuation.'],
-  debts: ['csd012_ac_14_1', 'No statements yet. The chart appears once there is a statement.'],
+  debts: ['csd012_ac_14_1', 'No balances yet. The chart appears once there is a balance.'],
   expenses: ['csd014_ac_12_1', 'No expenses yet. The chart appears once there is an expense.'],
 };
 
@@ -68,7 +68,7 @@ test('test_csd025_ac_16_2_the_last_figure_is_deleted', async () => {
 test('test_csd017_ac_12_1_empty_project_net_worth', async () => {
   const app = await openApp({ reads: emptyReads() });
   await app.click(app.item('net-worth'));
-  assert.equal(app.textOf('net-worth-insights-empty'), 'No data yet. The chart appears once there is a house, investment, bank account entry or debt.');
+  assert.equal(app.textOf('net-worth-insights-empty'), 'No data yet. The chart appears once there is a house, investment, bank balance or debt.');
   assert.equal(app.$('net-worth-insights-chart').children.length, 0, 'no chart is drawn');
   app.close();
 });
@@ -77,7 +77,7 @@ test('test_csd018_ac_11_1_empty_project_ratios', async () => {
   const app = await openApp({ reads: emptyReads() });
   await app.click(app.item('ratios'));
   assert.equal(app.isShown(app.$('ratios-empty')), true);
-  assert.equal(app.textOf('ratios-empty'), 'No data yet. The table appears once there is income, a house, an investment, a bank account entry, a debt or an expense.');
+  assert.equal(app.textOf('ratios-empty'), 'No data yet. The table appears once there is income, a house, an investment, a bank balance, a debt or an expense.');
   assert.equal(app.isShown(app.$('ratios-table')), false, 'no table is drawn');
   app.close();
 });

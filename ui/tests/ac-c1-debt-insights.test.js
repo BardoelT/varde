@@ -99,7 +99,7 @@ test('test_csd012_ac_1_1_the_first_tab_is_shown_first', async () => {
   assert.equal(app.$('debts-tab-debts').getAttribute('aria-selected'), 'true', 'the first tab is selected');
   assert.equal(app.$('debts-tab-insights').getAttribute('aria-selected'), 'false');
   const titles = app.overviewTitles('debts');
-  assert.deepEqual(titles, ['Debts', 'Yearly totals', 'Statements']);
+  assert.deepEqual(titles, ['Debts', 'Yearly totals', 'Balances']);
   assert.equal(app.isShown(app.$('debts-debts')), true);
   assert.equal(app.isShown(app.$('debts-insights')), false);
   app.close();
@@ -375,7 +375,7 @@ test('test_csd012_ac_10_4_a_partial_year_says_so_in_the_tooltip', async () => {
   const { app, chart } = await openChart(detailYear('1500.00', { partial: true }));
   await hover(app, groups(chart)[0]);
   assert.equal(app.text(tooltipOf(chart).querySelector('.tip-title')), '2026 YTD');
-  assert.equal(app.text(tooltipOf(chart).querySelector('.tip-note')), 'Partial year: statements so far');
+  assert.equal(app.text(tooltipOf(chart).querySelector('.tip-note')), 'Partial year: balances so far');
   app.close();
 });
 
@@ -399,9 +399,9 @@ test('test_csd012_ac_10_7_a_year_without_statements_shows_the_note_and_no_rows',
   await hover(app, groups(chart)[1]);
   const tooltip = tooltipOf(chart);
   assert.equal(app.text(tooltip.querySelector('.tip-title')), '2023');
-  assert.equal(app.text(tooltip.querySelector('.tip-note')), 'No statements', 'the note');
+  assert.equal(app.text(tooltip.querySelector('.tip-note')), 'No balances', 'the note');
   assert.equal(tooltip.querySelectorAll('dt').length, 0, 'no debt rows and no row with a number of statements');
-  assert.equal(groups(chart)[1].getAttribute('aria-label'), '2023: no statements');
+  assert.equal(groups(chart)[1].getAttribute('aria-label'), '2023: no balances');
   app.close();
 });
 
@@ -533,12 +533,12 @@ test('test_csd012_ac_13_4_every_segment_has_an_accessible_label', async () => {
   app.close();
 });
 
-// ---- REQ-14: no statements yet ----
+// ---- REQ-14: no balances yet ----
 
 test('test_csd012_ac_14_1_debts_without_statements_show_a_note_and_no_chart', async () => {
   const { app, chart } = await openChart({ axis: axisUpTo(1), debts: [], years: [] });
   assert.equal(app.isShown(app.$('debts-insights-empty')), true);
-  assert.equal(app.textOf('debts-insights-empty'), 'No statements yet. The chart appears once there is a statement.');
+  assert.equal(app.textOf('debts-insights-empty'), 'No balances yet. The chart appears once there is a balance.');
   assert.equal(app.isShown(app.$('debts-insights-scroll')), false);
   assert.equal(chart.querySelectorAll('svg').length, 0, 'no chart is drawn');
   app.close();

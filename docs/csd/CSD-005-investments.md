@@ -3,8 +3,8 @@ id: CSD-005
 title: Investments
 status: approved
 owner: Thijs Bardoel
-version: 2.3
-last_updated: 20/12/2026
+version: 2.4
+last_updated: 23/12/2026
 related: [CSD-000, CSD-001, CSD-002, CSD-003, CSD-007, CSD-025, CSD-035, CSD-041]
 ---
 
@@ -187,7 +187,7 @@ Scenario: Period change allowed again after deleting the last statement
 ```
 
 **REQ-5: Delete an account** *(event-driven)*
-When the user confirms deletion of an investment account, the app shall remove the account and all of its statements. The confirmation reads "This account and all its statements will be deleted.", the same whether or not the account has statements, and states no number.
+When the user confirms deletion of an investment account, the app shall remove the account and all of its statements. The confirmation reads "This account and all its balances will be deleted.", the same whether or not the account has statements, and states no number.
 
 ```gherkin
 @AC-5.1
@@ -207,7 +207,7 @@ Scenario: Cancelled deletion changes nothing
 Scenario Outline: The deletion confirmation states no count
   Given an account "Example Brokerage" with <statements> statements
   When the user starts deleting the account
-  Then the confirmation reads "This account and all its statements will be deleted."
+  Then the confirmation reads "This account and all its balances will be deleted."
   And it shows no number
 
   Examples:
@@ -678,7 +678,7 @@ Scenario: Notes are shown as plain text
 Scenario: Add buttons sit in the section headers
   Given an account
   Then the header of the Accounts section holds the button "Add account" at its right edge
-  And the header of the Statements section holds the button "Add statement" at its right edge
+  And the header of the Statements section holds the button "Add balance" at its right edge
   And the page title row holds no button
 
 @AC-17.8
@@ -699,7 +699,7 @@ Scenario: Yearly totals section
 ```
 
 **REQ-18: Empty states** *(state-driven)*
-While no investment accounts exist, the app shall show an "add your first investment account" prompt and no statement form, while an account has no statements, the app shall show "No statements yet" and a dash as its latest balance, and while no account has a statement, the app shall show "No totals yet. Totals appear once there is a statement." in the Yearly totals section, with no error.
+While no investment accounts exist, the app shall show an "add your first investment account" prompt and no statement form, while an account has no statements, the app shall show "No statements yet" and a dash as its latest balance, and while no account has a statement, the app shall show "No totals yet. Totals appear once there is a balance." in the Yearly totals section, with no error.
 
 ```gherkin
 @AC-18.1
@@ -718,7 +718,7 @@ Scenario: Account without statements
 @AC-18.3
 Scenario: No statements in any account
   Given an account with no statements
-  Then the Yearly totals section shows "No totals yet. Totals appear once there is a statement."
+  Then the Yearly totals section shows "No totals yet. Totals appear once there is a balance."
   And it shows no table and no error
 ```
 
@@ -729,14 +729,14 @@ The app shall show no currency in the Accounts, Yearly totals and Statements sec
 @AC-20.1
 Scenario: No currency in the sections
   Given a project in "EUR" with an account and a statement
-  Then the sections are titled "Accounts", "Yearly totals" and "Statements"
+  Then the sections are titled "Accounts", "Yearly totals" and "Balances"
   And the account rows, the yearly totals table and the statements table show no currency
 
 @AC-20.2
 Scenario: Changing the currency changes no title
   Given a project in "EUR" with an account and a statement
   When the user changes the project currency to "USD" and confirms
-  Then the sections are still titled "Accounts", "Yearly totals" and "Statements"
+  Then the sections are still titled "Accounts", "Yearly totals" and "Balances"
   And the balances are unchanged
 ```
 
@@ -1100,7 +1100,7 @@ Scenario: A typed balance in an edit is rounded
 ```
 
 **REQ-27: Note when there is no earlier statement** *(state-driven)*
-While the statement form has no statement of the chosen account before the chosen period, the form shall show the note "No earlier statement, so the account is taken to start at 0.00. Enter money that was already in the account as net deposits."
+While the statement form has no statement of the chosen account before the chosen period, the form shall show the note "No earlier balance, so the account is taken to start at 0.00. Enter money that was already in the account as net deposits."
 
 ```gherkin
 @AC-27.1
@@ -1302,12 +1302,13 @@ Not covered by a named test yet (0 of 131 ACs; no test carries the AC id): none.
 Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm test` pass.
 
 ## 8. Open questions
-- OQ-1: (resolved in v0.2) Investment statements count as entries for the currency confirmation: CSD-003 0.3 (REQ-5, AC-5.5, AC-5.6).
+- OQ-1: (resolved in v0.2) Investment balances count as entries for the currency confirmation: CSD-003 0.3 (REQ-5, AC-5.5, AC-5.6).
 - OQ-2: (resolved in v0.2) The Investments section titles show the project currency, "Accounts · EUR" and "Statements · EUR": REQ-20.
 - OQ-3: (resolved in v0.2) Deleting a statement asks for a confirmation, unlike CSD-001 REQ-8, on purpose: the note of a statement cannot be recreated by copying the previous period (REQ-13). CSD-001 is unchanged.
 - OQ-4: (resolved 03/11/2026) The Insights series of CSD-007 runs from the earliest year with a statement to the later of the current year and the latest year with a statement, so a statement after the current year gets a slot, and spans at most 50 years back from its last year. A statement older than that gets no slot but still counts in the yearly totals of REQ-26 and in every total and ratio (CSD-007 REQ-2).
 
 ## 9. Changelog
+- 2.4 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 2.3 (20/12/2026): Household (CSD-041, GitHub issue 18): investment accounts have owner shares (new REQ-31) and the page follows the person filter (new REQ-32). Back to `draft` until re-approved.
 - 2.2 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 2.1 (04/11/2026): Wording follows the UI; no behaviour change: period field label and placeholder (AC-14.1, AC-14.2), amounts grouped as in CSD-022 AC-10.1 and the dash written as "—" (AC-17.2, AC-17.8, AC-18.2). Back to `draft` until re-approved.

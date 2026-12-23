@@ -43,7 +43,7 @@ const panelTitles = (app) => app.overviewTitles('investments');
 test('test_csd005_ac_17_1_sections_in_order_and_an_item_in_the_left_pane', async () => {
   const app = await openInvestments();
   assert.notEqual(app.item('investments'), null, 'Investments is an item in the left pane');
-  assert.deepEqual(panelTitles(app), ['Accounts', 'Yearly totals', 'Statements']);
+  assert.deepEqual(panelTitles(app), ['Accounts', 'Yearly totals', 'Balances']);
   assert.equal(app.isShown(app.$('investments-content')), true);
   app.close();
 });
@@ -86,11 +86,11 @@ test('test_csd005_ac_17_6_a_note_is_shown_as_plain_text', async () => {
 test('test_csd005_ac_17_7_the_add_buttons_sit_in_the_section_headers', async () => {
   const app = await openInvestments();
   const accountsHeader = panelOf(app, 'Accounts').querySelector('.panel-header');
-  const statementsHeader = panelOf(app, 'Statements').querySelector('.panel-header');
+  const statementsHeader = panelOf(app, 'Balances').querySelector('.panel-header');
   assert.equal(accountsHeader.lastElementChild, app.$('account-add'), 'at the right edge of the Accounts header');
   assert.equal(app.text(app.$('account-add')), 'Add account');
   assert.equal(statementsHeader.lastElementChild, app.$('statement-add'), 'at the right edge of the Statements header');
-  assert.equal(app.text(app.$('statement-add')), 'Add statement');
+  assert.equal(app.text(app.$('statement-add')), 'Add balance');
   assert.equal(app.document.querySelectorAll('#investments > .section-header button').length, 0, 'the page title row holds no button');
   app.close();
 });
@@ -126,10 +126,10 @@ test('test_csd005_ac_18_2_an_account_without_statements_shows_a_dash', async () 
   const row = app.document.querySelector('#account-list .job-row');
   assert.equal(app.text(row.querySelector('.account-amount')), '—', 'a dash as latest balance');
   assert.equal(app.text(row.querySelector('.job-meta')), 'Monthly', 'only its period as meta');
-  assert.ok(!app.text(row).includes('No statements yet'));
+  assert.ok(!app.text(row).includes('No balances yet'));
   await app.click(app.$('investments-tab-statements'));
   assert.equal(app.isShown(app.$('statements-empty')), true);
-  assert.equal(app.textOf('statements-empty'), 'No statements yet.');
+  assert.equal(app.textOf('statements-empty'), 'No balances yet.');
   assert.equal(app.isShown(app.$('toast')), false, 'no error is shown');
   assert.deepEqual(app.errors, []);
   app.close();
@@ -146,7 +146,7 @@ test('test_csd005_ac_18_3_no_statements_in_any_account_shows_the_totals_note', a
   const app = await openInvestments({ reads });
   await app.click(app.$('investments-tab-totals'));
   assert.equal(app.isShown(app.$('investment-totals-empty')), true);
-  assert.equal(app.textOf('investment-totals-empty'), 'No totals yet. Totals appear once there is a statement.');
+  assert.equal(app.textOf('investment-totals-empty'), 'No totals yet. Totals appear once there is a balance.');
   assert.equal(app.isShown(app.$('investment-totals-table')), false, 'no table');
   assert.equal(app.isShown(app.$('toast')), false, 'no error');
   app.close();
@@ -155,7 +155,7 @@ test('test_csd005_ac_18_3_no_statements_in_any_account_shows_the_totals_note', a
 test('test_csd005_ac_20_1_no_currency_in_the_sections', async () => {
   const app = await openInvestments();
   assert.equal(app.$('setting-currency').value, 'EUR', 'the project is in EUR');
-  assert.deepEqual(panelTitles(app), ['Accounts', 'Yearly totals', 'Statements']);
+  assert.deepEqual(panelTitles(app), ['Accounts', 'Yearly totals', 'Balances']);
   const shown = app.overviewText('investments');
   for (const currency of ['EUR', 'USD', 'GBP', '€', '$', '£']) assert.ok(!shown.includes(currency), `no ${currency} on the page`);
   app.close();
@@ -175,7 +175,7 @@ test('test_csd005_ac_20_2_changing_the_currency_changes_no_title', async () => {
   assert.deepEqual(app.callsOf('set_currency').map((call) => call.args.currency), ['USD']);
 
   await app.click(app.item('investments'));
-  assert.deepEqual(panelTitles(app), ['Accounts', 'Yearly totals', 'Statements']);
+  assert.deepEqual(panelTitles(app), ['Accounts', 'Yearly totals', 'Balances']);
   assert.deepEqual(balances(), before, 'the balances are unchanged');
   app.close();
 });
@@ -200,7 +200,7 @@ for (const count of [0, 3]) {
     reads.list_investment_accounts.accounts[0].statement_count = count;
     const app = await openInvestments({ reads });
     await app.click(app.document.querySelector('[aria-label="Delete Example Brokerage"]'));
-    assert.equal(app.textOf('confirm-message'), 'This account and all its statements will be deleted.');
+    assert.equal(app.textOf('confirm-message'), 'This account and all its balances will be deleted.');
     assert.ok(!/\d/.test(app.textOf('confirm-message')), 'it shows no number');
     assert.ok(!/\d/.test(app.textOf('confirm-title')), 'not in the title either');
     app.close();
@@ -304,7 +304,7 @@ test('test_csd005_ac_27_1_an_account_without_statements_shows_the_start_note', a
   await app.click(app.$('statement-add'));
   assert.equal(app.$('statement-form').elements.account_id.value, BROKERAGE);
   assert.equal(app.isShown(app.$('statement-growth-hint')), true);
-  assert.match(app.textOf('statement-growth-hint'), /^No earlier statement, so the account is taken to start at 0\.00\./);
+  assert.match(app.textOf('statement-growth-hint'), /^No earlier balance, so the account is taken to start at 0\.00\./);
   app.close();
 });
 

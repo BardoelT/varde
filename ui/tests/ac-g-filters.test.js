@@ -102,7 +102,7 @@ test('test_csd028_ac_1_2_a_table_without_data_has_no_filter_buttons', async () =
   const app = await openBank({ reads });
   assert.equal(app.isShown(app.$(periodHost())), false);
   assert.equal(app.isShown(app.$(entityHost())), false);
-  assert.equal(app.text(app.$('bank-entries-empty')), 'No entries yet.');
+  assert.equal(app.text(app.$('bank-entries-empty')), 'No balances yet.');
   assert.ok(app.isShown(app.$('bank-entries-empty')));
   app.close();
 });
@@ -263,7 +263,7 @@ test('test_csd028_ac_8_1_a_filter_matching_nothing_keeps_the_header_and_has_its_
   await app.click(periodButton(app));
   await app.typeFilter(monthInputs(app)[0], '203001');
   assert.ok(app.isShown(app.$('bank-entries-nomatch')));
-  assert.equal(app.text(app.$('bank-entries-nomatch')), 'No entries match the filters.');
+  assert.equal(app.text(app.$('bank-entries-nomatch')), 'No balances match the filters.');
   assert.equal(app.isShown(app.$('bank-entries-empty')), false, 'not the note of an empty table');
   assert.ok(app.isShown(app.$('bank-entries-table')), 'the header row stays');
   assert.equal(entryPeriods(app).length, 0);
@@ -374,7 +374,7 @@ test('test_csd028_ac_13_3_nothing_is_sent_to_be_saved', async () => {
 });
 
 test('test_csd028_ac_14_2_undo_keeps_the_filter', async () => {
-  const app = await openBank({ handlers: { undo: { step: 'Delete Bank Entry', status: SAVED } } });
+  const app = await openBank({ handlers: { undo: { step: 'Delete Bank Balance', status: SAVED } } });
   await filterAccounts(app, 'id-1');
   const loads = app.callsOf('list_bank_entries').length;
   await undo(app);
@@ -398,7 +398,7 @@ test('test_csd028_ac_15_1_the_texts_in_dutch', async () => {
   await app.click(periodButton(app));
   await app.type(monthInputs(app)[0], '203001');
   assert.equal(labelOf(periodButton(app)), 'Filteren op periode (actief)');
-  assert.equal(app.text(app.$('bank-entries-nomatch')), 'Geen boekingen voldoen aan de filters.');
+  assert.equal(app.text(app.$('bank-entries-nomatch')), 'Geen saldi voldoen aan de filters.');
   app.close();
 });
 

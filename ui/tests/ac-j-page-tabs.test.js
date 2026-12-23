@@ -7,11 +7,11 @@ import { emptyReads, exampleReads } from './fixtures.js';
 
 /** page id, page title, tab labels left to right, ids of the tabs left to right, and the tab a page opens on. */
 const PAGES = [
-  ['income', 'Income', ['Jobs', 'Yearly totals', 'Paychecks and statements', 'Insights'], ['jobs', 'totals', 'paychecks', 'insights'], 'jobs'],
-  ['investments', 'Investments', ['Accounts', 'Yearly totals', 'Statements', 'Insights'], ['accounts', 'totals', 'statements', 'insights'], 'accounts'],
-  ['bank', 'Bank accounts', ['Accounts', 'Yearly totals', 'Entries', 'Insights'], ['accounts', 'totals', 'entries', 'insights'], 'accounts'],
+  ['income', 'Income', ['Jobs', 'Yearly totals', 'Entries', 'Insights'], ['jobs', 'totals', 'paychecks', 'insights'], 'jobs'],
+  ['investments', 'Investments', ['Accounts', 'Yearly totals', 'Balances', 'Insights'], ['accounts', 'totals', 'statements', 'insights'], 'accounts'],
+  ['bank', 'Bank accounts', ['Accounts', 'Yearly totals', 'Balances', 'Insights'], ['accounts', 'totals', 'entries', 'insights'], 'accounts'],
   ['houses', 'Houses', ['Houses', 'Yearly values', 'Valuations', 'Insights'], ['houses', 'totals', 'valuations', 'insights'], 'houses'],
-  ['debts', 'Debts', ['Debts', 'Yearly totals', 'Statements', 'Insights'], ['debts', 'totals', 'statements', 'insights'], 'debts'],
+  ['debts', 'Debts', ['Debts', 'Yearly totals', 'Balances', 'Insights'], ['debts', 'totals', 'statements', 'insights'], 'debts'],
   ['expenses', 'Expenses', ['Yearly totals', 'Expenses', 'Insights'], ['totals', 'expenses', 'insights'], 'totals'],
   [
     'transactions',
@@ -207,7 +207,7 @@ test('test_csd035_ac_7_1_dutch', async () => {
   const labels = tabsOf(app, 'income').map((tab) => app.text(tab));
   assert.equal(labels[0], 'Banen');
   assert.equal(labels[1], 'Jaartotalen');
-  assert.notEqual(labels[2], 'Paychecks and statements', 'translated');
+  assert.notEqual(labels[2], 'Entries', 'translated');
   assert.notEqual(labels[3], 'Insights', 'translated');
   for (const tab of tabsOf(app, 'income').slice(0, -1)) {
     assert.equal(app.text(app.$(tab.getAttribute('aria-controls')).querySelector('.panel-title')), app.text(tab), 'the label is the Dutch panel title');

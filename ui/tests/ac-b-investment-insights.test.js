@@ -37,7 +37,7 @@ test('test_csd007_ac_1_1_the_the_first_tab_is_shown_first', async () => {
   assert.equal(app.$('investments-tab-insights').getAttribute('aria-selected'), 'false');
   assert.equal(app.isShown(app.$('investments-accounts')), true);
   const titles = app.overviewTitles('investments');
-  assert.deepEqual(titles, ['Accounts', 'Yearly totals', 'Statements']);
+  assert.deepEqual(titles, ['Accounts', 'Yearly totals', 'Balances']);
   assert.equal(app.isShown(app.$('investments-insights')), false);
   app.close();
 });
@@ -212,7 +212,7 @@ test('test_csd007_ac_12_1_accounts_without_statements_show_the_note_and_no_chart
   reads.yearly_investment_totals = [];
   const { app, chart } = await openInsights({ axis: axisOf(0, 1), years: [] }, { reads });
   assert.equal(app.isShown(app.$('investments-insights-empty')), true);
-  assert.equal(app.textOf('investments-insights-empty'), 'No statements yet. The chart appears once there is a statement.');
+  assert.equal(app.textOf('investments-insights-empty'), 'No balances yet. The chart appears once there is a balance.');
   assert.equal(app.isShown(app.$('investments-insights-scroll')), false);
   assert.equal(chart.querySelector('svg'), null, 'no chart is drawn');
   app.close();
@@ -271,7 +271,7 @@ test('test_csd007_ac_13_2_deleting_the_last_statement_shows_the_note_again', asy
   assert.equal(app.callsOf('delete_investment_statement').length, 1);
 
   await app.click(app.$('investments-tab-insights'));
-  assert.equal(app.textOf('investments-insights-empty'), 'No statements yet. The chart appears once there is a statement.');
+  assert.equal(app.textOf('investments-insights-empty'), 'No balances yet. The chart appears once there is a balance.');
   assert.equal(app.isShown(app.$('investments-insights-empty')), true);
   assert.equal(app.$('investments-insights-chart').querySelector('svg'), null, 'no chart is drawn');
   app.close();
@@ -310,7 +310,7 @@ test('test_csd007_ac_14_6_a_year_without_a_bar_shows_the_note_and_no_rows_or_swa
   await hover(app, groupOf(chart, 2025));
   const tooltip = tooltipOf(chart);
   assert.equal(tooltip.classList.contains('is-open'), true);
-  assert.equal(app.text(tooltip.querySelector('.tip-note')), 'No statements');
+  assert.equal(app.text(tooltip.querySelector('.tip-note')), 'No balances');
   assert.equal(tooltip.querySelectorAll('dt').length, 0, 'no rows');
   assert.equal(tooltip.querySelectorAll('.swatch').length, 0, 'no swatch');
   app.close();

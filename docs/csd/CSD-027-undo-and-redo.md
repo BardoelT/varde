@@ -3,8 +3,8 @@ id: CSD-027
 title: Undo and redo
 status: approved
 owner: Thijs Bardoel
-version: 0.6
-last_updated: 20/12/2026
+version: 0.7
+last_updated: 23/12/2026
 related: [CSD-002, CSD-003, CSD-008, CSD-022, CSD-024, CSD-026, CSD-032, CSD-041]
 ---
 
@@ -322,9 +322,9 @@ Scenario: The filter is not a step
 | Area | Record names |
 |---|---|
 | Income | Job, Paycheck, Statement |
-| Investments | Investment Account, Investment Statement |
-| Bank accounts | Bank Account, Bank Entry |
-| Debts | Debt, Debt Statement |
+| Investments | Investment Account, Investment Balance |
+| Bank accounts | Bank Account, Bank Balance |
+| Debts | Debt, Debt Balance |
 | Houses | House, House Valuation |
 | Expenses | Expense |
 
@@ -354,6 +354,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-1: How does the Edit menu know a form is open or a text field has the focus (REQ-11)? The draft only fixes what the user sees: project undo does nothing in those states. Whether the item is also greyed out is left to the implementation. Owner: Thijs. Blocks: AC-11.2 only if greying out is required.
 
 ## 9. Changelog
+- 0.7 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 0.6 (20/12/2026): People and owner shares are steps; the person filter is not (new REQ-14, CSD-041, GitHub issue 18). Back to `draft` until re-approved.
 - 0.5 (18/11/2026): Autosave (CSD-002 v3.2, GitHub issue 71): NG-2 no longer excludes autosave, with autosave on an undo or redo writes the project file (REQ-9 extended, new AC-9.3); AC-9.1 and AC-9.2 describe autosave off. Back to `draft` until re-approved.
 - 0.4 (12/11/2026): The message after an undo or redo is yellow (#ffbb00, dark text) instead of orange (REQ-13, AC-13.1). Owner request. Back to `draft` until re-approved.

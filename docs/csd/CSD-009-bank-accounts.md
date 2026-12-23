@@ -3,8 +3,8 @@ id: CSD-009
 title: Bank accounts
 status: approved
 owner: Thijs Bardoel
-version: 2.5
-last_updated: 20/12/2026
+version: 2.6
+last_updated: 23/12/2026
 related: [CSD-000, CSD-002, CSD-003, CSD-005, CSD-010, CSD-025, CSD-035, CSD-041]
 ---
 
@@ -219,7 +219,7 @@ Scenario: Period change allowed again after deleting the last entry
 ```
 
 **REQ-6: Delete an account** *(event-driven)*
-When the user confirms deletion of a bank account, the app shall remove the account and all of its entries. The confirmation reads "This account and all its entries will be deleted.", the same whether or not the account has entries, and states no number.
+When the user confirms deletion of a bank account, the app shall remove the account and all of its entries. The confirmation reads "This account and all its balances will be deleted.", the same whether or not the account has entries, and states no number.
 
 ```gherkin
 @AC-6.1
@@ -239,7 +239,7 @@ Scenario: Cancelled deletion changes nothing
 Scenario Outline: The deletion confirmation states no count
   Given an account "Example Current Account" with <entries> entries
   When the user starts deleting the account
-  Then the confirmation reads "This account and all its entries will be deleted."
+  Then the confirmation reads "This account and all its balances will be deleted."
   And it shows no number
 
   Examples:
@@ -771,7 +771,7 @@ Scenario: Newest year first
 ```
 
 **REQ-20: Bank accounts view layout** *(ubiquitous)*
-The app shall offer Bank accounts as its own item in the left pane (CSD-024 REQ-1), and shall show the Overview tab as the sections Accounts, Yearly totals and Entries in that order, with the entry period (and no entry count), the latest balance with its period and the icon buttons Edit (pencil) and Delete (trash) (flush right) on each account row, the button "Add account" in the header of the Accounts section, the button "Add entry" in the header of the Entries section, the icon buttons Edit (pencil) and Delete (trash) flush right on each entry row, the total in a footer row of the Accounts section, the column Year and the column Closing balance, and no entries column and no actions, in the Yearly totals section, the columns Period, Account, Balance and Note in the Entries section, and no account selection that changes what the sections show. A note longer than one line is cut to one line in the table and shown in full when the entry is edited, and a negative balance is shown with a minus sign. The app shall display no count of entries anywhere on the page: not in the yearly totals, on the account rows, in a confirmation, in a chart tooltip or in the screen-reader description of a chart.
+The app shall offer Bank accounts as its own item in the left pane (CSD-024 REQ-1), and shall show the Overview tab as the sections Accounts, Yearly totals and Entries in that order, with the entry period (and no entry count), the latest balance with its period and the icon buttons Edit (pencil) and Delete (trash) (flush right) on each account row, the button "Add account" in the header of the Accounts section, the button "Add balance" in the header of the Entries section, the icon buttons Edit (pencil) and Delete (trash) flush right on each entry row, the total in a footer row of the Accounts section, the column Year and the column Closing balance, and no entries column and no actions, in the Yearly totals section, the columns Period, Account, Balance and Note in the Entries section, and no account selection that changes what the sections show. A note longer than one line is cut to one line in the table and shown in full when the entry is edited, and a negative balance is shown with a minus sign. The app shall display no count of entries anywhere on the page: not in the yearly totals, on the account rows, in a confirmation, in a chart tooltip or in the screen-reader description of a chart.
 
 ```gherkin
 @AC-20.1
@@ -819,7 +819,7 @@ Scenario: Notes are shown as plain text
 Scenario: Add buttons sit in the section headers
   Given an account
   Then the header of the Accounts section holds the button "Add account" at its right edge
-  And the header of the Entries section holds the button "Add entry" at its right edge
+  And the header of the Entries section holds the button "Add balance" at its right edge
   And the page title row holds no button
 
 @AC-20.8
@@ -837,7 +837,7 @@ Scenario: A negative balance
 ```
 
 **REQ-21: Empty states** *(state-driven)*
-While no bank accounts exist, the app shall show an "Add your first bank account" prompt and no entry form, while an account has no entries, the app shall show "No entries yet" and a dash as its latest balance, and while no account has an entry, the app shall show "No totals yet. Totals appear once there is an entry." in the Yearly totals section, with no error.
+While no bank accounts exist, the app shall show an "Add your first bank account" prompt and no entry form, while an account has no entries, the app shall show "No entries yet" and a dash as its latest balance, and while no account has an entry, the app shall show "No totals yet. Totals appear once there is a balance." in the Yearly totals section, with no error.
 
 ```gherkin
 @AC-21.1
@@ -856,7 +856,7 @@ Scenario: Account without entries
 @AC-21.3
 Scenario: No entries in any account
   Given an account with no entries
-  Then the Yearly totals section shows "No totals yet. Totals appear once there is an entry."
+  Then the Yearly totals section shows "No totals yet. Totals appear once there is a balance."
   And it shows no table and no error
 ```
 
@@ -867,7 +867,7 @@ The app shall show no currency in the Accounts, Yearly totals and Entries sectio
 @AC-22.1
 Scenario: No currency in the sections
   Given a project in "EUR" with an account and an entry
-  Then the sections are titled "Accounts", "Yearly totals" and "Entries"
+  Then the sections are titled "Accounts", "Yearly totals" and "Balances"
   And the account rows, the yearly totals table and the entries table show no currency
 ```
 
@@ -1009,6 +1009,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-2: Whether `docs/architecture.md` and the layout line of `CLAUDE.md` ("money, income, investments") get a bank accounts mention when this CSD is implemented. Owner: Thijs. Blocks: none.
 
 ## 9. Changelog
+- 2.6 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 2.5 (20/12/2026): Household (CSD-041, GitHub issue 18): bank accounts have owner shares (new REQ-26) and the page follows the person filter (new REQ-27). Back to `draft` until re-approved.
 - 2.4 (22/11/2026): NG-1 points to CSD-037 for budgets of bank transactions, which change no balance (GitHub issue 82). No behaviour change. Back to `draft` until re-approved.
 - 2.3 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.

@@ -169,7 +169,7 @@ function submitAccount() {
 function deleteAccount(account) {
   return deleteWithConfirm({
     title: t('Delete {name}?', { name: account.name }),
-    message: t('This account and all its statements will be deleted.'),
+    message: t('This account and all its balances will be deleted.'),
     confirmLabel: t('Delete account'),
     command: 'delete_investment_account',
     args: { accountId: account.id },
@@ -194,7 +194,7 @@ const statementForm = createRecordForm({
   parents: () => accounts,
   valueFields: ['balance', 'net_deposits', 'note'],
   focusField: 'balance',
-  titleText: (statement) => (statement ? t('Edit statement {period}', { period: statement.period }) : t('Add statement')),
+  titleText: (statement) => (statement ? t('Edit balance {period}', { period: statement.period }) : t('Add balance')),
   beforeFill() {
     typedField = 'balance';
     calculationRun += 1; // drop any calculation still under way
@@ -317,9 +317,9 @@ async function copyPrevious() {
 
 function deleteStatement(statement) {
   return deleteWithConfirm({
-    title: t('Delete the statement of {period}?', { period: statement.period }),
-    message: t('The statement of {period} of {account} and its note will be deleted.', { period: statement.period, account: statement.account_name }),
-    confirmLabel: t('Delete statement'),
+    title: t('Delete the balance of {period}?', { period: statement.period }),
+    message: t('The balance of {period} of {account} and its note will be deleted.', { period: statement.period, account: statement.account_name }),
+    confirmLabel: t('Delete balance'),
     command: 'delete_investment_statement',
     args: { accountId: statement.account_id, period: statement.period },
     changed,

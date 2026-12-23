@@ -11,7 +11,7 @@ import { createSeriesInsights } from '../shared/insights-page.js';
 const deltaText = (row) => (row.repaid === null ? '–' : formatAmount(row.repaid));
 
 function describe(row, nameOf) {
-  if (row.statement_count === 0) return t('{year}: no statements', { year: yearLabel(row) });
+  if (row.statement_count === 0) return t('{year}: no balances', { year: yearLabel(row) });
   const parts = row.segments.map((segment) => `${nameOf(segment)} ${formatAmount(segment.balance)}`);
   const delta = row.repaid === null
     ? t('repaid none')
@@ -32,8 +32,8 @@ const insights = createSeriesInsights({
   closing: 'closing_balance',
   chartLabel: () => t('Debts per year'),
   markerLabel: () => t('Total debt'),
-  partialNote: () => t('Partial year: statements so far'),
-  emptyNote: () => t('No statements'),
+  partialNote: () => t('Partial year: balances so far'),
+  emptyNote: () => t('No balances'),
   describe,
   extraRows: (row) =>
     tooltipRow(null, noSwatch(), t('Repaid'), deltaText(row), row.repaid !== null && isNegative(row.repaid) ? 'negative' : ''),

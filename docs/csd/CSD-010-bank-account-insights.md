@@ -3,8 +3,8 @@ id: CSD-010
 title: Bank account insights
 status: approved
 owner: Thijs Bardoel
-version: 1.4
-last_updated: 18/11/2026
+version: 1.5
+last_updated: 23/12/2026
 related: [CSD-007, CSD-009, CSD-025, CSD-035]
 ---
 
@@ -351,7 +351,7 @@ Scenario: A deleted bank leaves the legend
 ```
 
 **REQ-10: Details of a year** *(event-driven)*
-When the user hovers over or moves keyboard focus to a year, the Insights tab shall show a tooltip with the year, one row per segment with the bank's swatch, full name and balance in the order the bar shows them from top to bottom (the highest segment first, the segments below the zero line last), then the closing balance and, for the current year, that it is partial, placed as CSD-025 REQ-8 says, with the same values given to screen readers. The tooltip and the screen-reader description show no number of entries, and a year without entries shows the note "No entries".
+When the user hovers over or moves keyboard focus to a year, the Insights tab shall show a tooltip with the year, one row per segment with the bank's swatch, full name and balance in the order the bar shows them from top to bottom (the highest segment first, the segments below the zero line last), then the closing balance and, for the current year, that it is partial, placed as CSD-025 REQ-8 says, with the same values given to screen readers. The tooltip and the screen-reader description show no number of entries, and a year without entries shows the note "No balances".
 
 ```gherkin
 @AC-10.1
@@ -390,7 +390,7 @@ Scenario: Year without a bar
   When the user hovers over its slot
   Then the tooltip is centred over that slot
   And it shows no bank rows
-  And it shows the note "No entries"
+  And it shows the note "No balances"
 
 @AC-10.7
 Scenario: Rows follow the bar from top to bottom
@@ -436,7 +436,7 @@ While at least one account exists but no entry, the Insights tab shall show a no
 Scenario: Accounts without entries
   Given a project with one account and no entries
   When the user opens the Insights tab
-  Then the note "No entries yet. The chart appears once there is an entry." is shown
+  Then the note "No balances yet. The chart appears once there is a balance." is shown
   And no chart is drawn
 ```
 
@@ -518,6 +518,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-2: (resolved 03/11/2026) An entry after the current year extends the series to the latest year with an entry, so the closing balances equal the yearly totals of CSD-009 REQ-19 (REQ-2, AC-2.5, AC-5.5). The series spans at most 50 years back from its last year; an older entry gets no slot but still counts (AC-2.6). A future year is not marked partial (REQ-4, AC-4.3).
 
 ## 9. Changelog
+- 1.5 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 1.4 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 1.3 (03/11/2026): Verification (section 7) lists the real test filters and the ACs that no named test covers yet; claims of tests that do not exist are removed. The claim that display ACs have DOM tests is removed.
 - 1.2 (03/11/2026): The axis tick labels in AC-2.4 and the section 5 example are whole numbers ("0", "10k"), as CSD-025 REQ-17 says; markers keep 2 decimals. Back to `draft` until re-approved.

@@ -3,8 +3,8 @@ id: CSD-007
 title: Investment insights
 status: approved
 owner: Thijs Bardoel
-version: 1.6
-last_updated: 18/11/2026
+version: 1.7
+last_updated: 23/12/2026
 related: [CSD-000, CSD-003, CSD-005, CSD-006, CSD-025, CSD-035]
 ---
 
@@ -426,7 +426,7 @@ While at least one account exists but no statement, the Insights tab shall show 
 Scenario: Accounts without statements
   Given a project with one account and no statements
   When the user opens the Insights tab
-  Then the note "No statements yet. The chart appears once there is a statement." is shown
+  Then the note "No balances yet. The chart appears once there is a balance." is shown
   And no chart is drawn
 ```
 
@@ -452,7 +452,7 @@ Scenario: Last statement deleted
 ### 4.1 Legend and highlight
 
 **REQ-14: Legend with the selected year** *(event-driven)*
-When the user hovers over or moves keyboard focus to a year, the Insights tab shall show in the tooltip of that year the colour swatch of the legend on the rows of opening balance, net deposits, capital growth and closing balance, with, on the capital growth row, the swatch of a gain when the capital growth is not negative and the swatch of a loss when it is, and shall list the rows of the tooltip in the order the bar shows them, top to bottom: Capital growth, Net deposits, Opening balance, then Closing balance, then Growth, and shall place the tooltip beside the year's bar, to its right with its top aligned to the top of the bar, to its left when there is no room on the right, and inside the chart area, or centred over its slot when the year has no bar, where it shows the note "No statements" in place of the rows. The legend in the panel header stays.
+When the user hovers over or moves keyboard focus to a year, the Insights tab shall show in the tooltip of that year the colour swatch of the legend on the rows of opening balance, net deposits, capital growth and closing balance, with, on the capital growth row, the swatch of a gain when the capital growth is not negative and the swatch of a loss when it is, and shall list the rows of the tooltip in the order the bar shows them, top to bottom: Capital growth, Net deposits, Opening balance, then Closing balance, then Growth, and shall place the tooltip beside the year's bar, to its right with its top aligned to the top of the bar, to its left when there is no room on the right, and inside the chart area, or centred over its slot when the year has no bar, where it shows the note "No balances" in place of the rows. The legend in the panel header stays.
 
 ```gherkin
 @AC-14.1
@@ -502,7 +502,7 @@ Scenario: Year without a bar
   When the user hovers over its slot
   Then the tooltip is centred over that slot
   And it shows no swatch
-  And it shows the note "No statements" and no rows
+  And it shows the note "No balances" and no rows
 
 @AC-14.7
 Scenario: Header legend stays
@@ -610,6 +610,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 None.
 
 ## 9. Changelog
+- 1.7 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 1.6 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 1.5 (04/11/2026): Wording follows the UI; no behaviour change: the last tooltip row is called "Growth", not "Growth (%)" (REQ-14, AC-14.1, AC-14.9); its value carries the sign and the percent sign. Back to `draft` until re-approved.
 - 1.4 (04/11/2026): New AC-7.4: a year in which only new accounts have statements has an opening balance of 0.00 and therefore no growth percentage (REQ-7). The behaviour was already built and tested; the AC states it. Back to `draft` until re-approved.

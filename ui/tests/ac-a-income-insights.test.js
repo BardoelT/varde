@@ -64,7 +64,7 @@ test('test_csd006_ac_1_1_the_first_tab_is_shown_first', async () => {
   assert.equal(app.isShown(app.$('income-jobs')), true);
   assert.equal(app.isShown(app.$('income-insights')), false);
   const titles = app.overviewTitles('income');
-  assert.deepEqual(titles, ['Jobs', 'Yearly totals', 'Paychecks and statements']);
+  assert.deepEqual(titles, ['Jobs', 'Yearly totals', 'Entries']);
   app.close();
 });
 

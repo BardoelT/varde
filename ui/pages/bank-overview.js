@@ -146,7 +146,7 @@ function submitAccount() {
 function deleteAccount(account) {
   return deleteWithConfirm({
     title: t('Delete {name}?', { name: account.name }),
-    message: t('This account and all its entries will be deleted.'),
+    message: t('This account and all its balances will be deleted.'),
     confirmLabel: t('Delete account'),
     command: 'delete_bank_account',
     args: { accountId: account.id },
@@ -167,7 +167,7 @@ const entryForm = createRecordForm({
   parents: () => accounts,
   valueFields: ['balance', 'note'],
   focusField: 'balance',
-  titleText: (entry) => (entry ? t('Edit entry {period}', { period: entry.period }) : t('Add entry')),
+  titleText: (entry) => (entry ? t('Edit balance {period}', { period: entry.period }) : t('Add balance')),
 });
 
 function submitEntry() {
@@ -205,9 +205,9 @@ async function copyPrevious() {
 
 function deleteEntry(entry) {
   return deleteWithConfirm({
-    title: t('Delete the entry of {period}?', { period: entry.period }),
-    message: t('The entry of {period} of {account} and its note will be deleted.', { period: entry.period, account: entry.account_name }),
-    confirmLabel: t('Delete entry'),
+    title: t('Delete the balance of {period}?', { period: entry.period }),
+    message: t('The balance of {period} of {account} and its note will be deleted.', { period: entry.period, account: entry.account_name }),
+    confirmLabel: t('Delete balance'),
     command: 'delete_bank_entry',
     args: { accountId: entry.account_id, period: entry.period },
     changed,

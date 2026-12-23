@@ -45,7 +45,7 @@ test('test_csd009_ac_20_1_sections_in_order_and_an_item_in_the_left_pane', async
   const app = await openBank();
   assert.notEqual(app.item('bank'), null, 'Bank accounts is an item in the left pane');
   assert.equal(app.text(app.item('bank')), 'Bank accounts');
-  assert.deepEqual(panelTitles(app), ['Accounts', 'Yearly totals', 'Entries']);
+  assert.deepEqual(panelTitles(app), ['Accounts', 'Yearly totals', 'Balances']);
   app.close();
 });
 
@@ -133,8 +133,8 @@ test('test_csd009_ac_20_7_the_add_buttons_sit_in_the_section_headers', async () 
   const app = await openBank();
   assert.equal(panelOf(app, 'Accounts').querySelector('.panel-header').lastElementChild, app.$('bank-account-add'));
   assert.equal(app.text(app.$('bank-account-add')), 'Add account');
-  assert.equal(panelOf(app, 'Entries').querySelector('.panel-header').lastElementChild, app.$('bank-entry-add'));
-  assert.equal(app.text(app.$('bank-entry-add')), 'Add entry');
+  assert.equal(panelOf(app, 'Balances').querySelector('.panel-header').lastElementChild, app.$('bank-entry-add'));
+  assert.equal(app.text(app.$('bank-entry-add')), 'Add balance');
   assert.equal(app.document.querySelectorAll('#bank > .section-header button').length, 0, 'the page title row holds no button');
   app.close();
 });
@@ -172,10 +172,10 @@ test('test_csd009_ac_21_2_an_account_without_entries_shows_a_dash', async () => 
   const row = app.document.querySelector('#bank-account-list .job-row');
   assert.equal(app.text(row.querySelector('.account-amount')), '—');
   assert.equal(app.text(row.querySelector('.job-meta')), 'Monthly');
-  assert.ok(!app.text(row).includes('No entries yet'));
+  assert.ok(!app.text(row).includes('No balances yet'));
   await app.click(app.$('bank-tab-entries'));
   assert.equal(app.isShown(app.$('bank-entries-empty')), true);
-  assert.equal(app.textOf('bank-entries-empty'), 'No entries yet.');
+  assert.equal(app.textOf('bank-entries-empty'), 'No balances yet.');
   assert.equal(app.isShown(app.$('toast')), false, 'no error is shown');
   assert.deepEqual(app.errors, []);
   app.close();
@@ -185,7 +185,7 @@ test('test_csd009_ac_21_3_no_entries_in_any_account_shows_the_totals_note', asyn
   const app = await openBank({ reads: readsWithEmptyAccount() });
   await app.click(app.$('bank-tab-totals'));
   assert.equal(app.isShown(app.$('bank-totals-empty')), true);
-  assert.equal(app.textOf('bank-totals-empty'), 'No totals yet. Totals appear once there is an entry.');
+  assert.equal(app.textOf('bank-totals-empty'), 'No totals yet. Totals appear once there is a balance.');
   assert.equal(app.isShown(app.$('bank-totals-table')), false, 'no table');
   assert.equal(app.isShown(app.$('toast')), false, 'no error');
   app.close();
@@ -194,7 +194,7 @@ test('test_csd009_ac_21_3_no_entries_in_any_account_shows_the_totals_note', asyn
 test('test_csd009_ac_22_1_no_currency_in_the_sections', async () => {
   const app = await openBank();
   assert.equal(app.$('setting-currency').value, 'EUR', 'the project is in EUR');
-  assert.deepEqual(panelTitles(app), ['Accounts', 'Yearly totals', 'Entries']);
+  assert.deepEqual(panelTitles(app), ['Accounts', 'Yearly totals', 'Balances']);
   const shown = app.overviewText('bank');
   for (const currency of ['EUR', 'USD', 'GBP', '€', '$', '£']) assert.ok(!shown.includes(currency), `no ${currency} on the page`);
   app.close();
@@ -222,7 +222,7 @@ for (const count of [0, 3]) {
     reads.list_bank_accounts.accounts[0].entry_count = count;
     const app = await openBank({ reads });
     await app.click(app.document.querySelector('[aria-label="Delete Example Current Account"]'));
-    assert.equal(app.textOf('confirm-message'), 'This account and all its entries will be deleted.');
+    assert.equal(app.textOf('confirm-message'), 'This account and all its balances will be deleted.');
     assert.ok(!/\d/.test(app.textOf('confirm-message')), 'it shows no number');
     assert.ok(!/\d/.test(app.textOf('confirm-title')));
     app.close();

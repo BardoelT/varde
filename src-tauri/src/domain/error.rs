@@ -96,22 +96,20 @@ pub enum DomainError {
     /// Reported as: "Choose Monthly or Yearly."
     #[error("Choose Monthly or Yearly.")]
     InvestmentPeriodUnsupported,
-    /// Reported as: "The statement period cannot change once the account has statements."
-    #[error("The statement period cannot change once the account has statements.")]
+    /// Reported as: "The balance period cannot change once the account has balances."
+    #[error("The balance period cannot change once the account has balances.")]
     InvestmentPeriodLocked,
-    #[error(
-        "A monthly account has monthly statements and a yearly account has yearly statements."
-    )]
-    /// Reported as: "A monthly account has monthly statements and a yearly account has yearly statements."
+    #[error("A monthly account has monthly balances and a yearly account has yearly balances.")]
+    /// Reported as: "A monthly account has monthly balances and a yearly account has yearly balances."
     InvestmentPeriodMismatch,
     /// Reported as: "Enter the month as YYYY-MM or the year as YYYY."
     #[error("Enter the month as YYYY-MM or the year as YYYY.")]
     InvestmentStatementPeriodInvalid,
-    /// Reported as: "This account already has a statement for that period."
-    #[error("This account already has a statement for that period.")]
+    /// Reported as: "This account already has a balance for that period."
+    #[error("This account already has a balance for that period.")]
     InvestmentStatementDuplicate,
-    /// Reported as: "There is no statement for that period."
-    #[error("There is no statement for that period.")]
+    /// Reported as: "There is no balance for that period."
+    #[error("There is no balance for that period.")]
     InvestmentStatementNotFound,
     /// Reported as: "Enter the balance as a number such as 12500.00."
     #[error("Enter the balance as a number such as 12500.00.")]
@@ -155,20 +153,20 @@ pub enum DomainError {
     /// Reported as: "Choose Monthly or Yearly."
     #[error("Choose Monthly or Yearly.")]
     BankAccountPeriodUnsupported,
-    /// Reported as: "The entry period cannot change once the account has entries."
-    #[error("The entry period cannot change once the account has entries.")]
+    /// Reported as: "The balance period cannot change once the account has balances."
+    #[error("The balance period cannot change once the account has balances.")]
     BankAccountPeriodLocked,
-    /// Reported as: "A monthly account has monthly entries and a yearly account has yearly entries."
-    #[error("A monthly account has monthly entries and a yearly account has yearly entries.")]
+    /// Reported as: "A monthly account has monthly balances and a yearly account has yearly balances."
+    #[error("A monthly account has monthly balances and a yearly account has yearly balances.")]
     BankEntryPeriodMismatch,
     /// Reported as: "Enter the month as YYYY-MM or the year as YYYY."
     #[error("Enter the month as YYYY-MM or the year as YYYY.")]
     BankEntryPeriodInvalid,
-    /// Reported as: "This account already has an entry for that period."
-    #[error("This account already has an entry for that period.")]
+    /// Reported as: "This account already has a balance for that period."
+    #[error("This account already has a balance for that period.")]
     BankEntryDuplicate,
-    /// Reported as: "There is no entry for that period."
-    #[error("There is no entry for that period.")]
+    /// Reported as: "There is no balance for that period."
+    #[error("There is no balance for that period.")]
     BankEntryNotFound,
     /// Reported as: "Enter the balance as a number such as 2500.00 or -150.25."
     #[error("Enter the balance as a number such as 2500.00 or -150.25.")]
@@ -197,20 +195,20 @@ pub enum DomainError {
     /// Reported as: "Choose Monthly or Yearly."
     #[error("Choose Monthly or Yearly.")]
     DebtPeriodUnsupported,
-    /// Reported as: "The statement period cannot change once the debt has statements."
-    #[error("The statement period cannot change once the debt has statements.")]
+    /// Reported as: "The balance period cannot change once the debt has balances."
+    #[error("The balance period cannot change once the debt has balances.")]
     DebtPeriodLocked,
-    /// Reported as: "A monthly debt has monthly statements and a yearly debt has yearly statements."
-    #[error("A monthly debt has monthly statements and a yearly debt has yearly statements.")]
+    /// Reported as: "A monthly debt has monthly balances and a yearly debt has yearly balances."
+    #[error("A monthly debt has monthly balances and a yearly debt has yearly balances.")]
     DebtPeriodMismatch,
     /// Reported as: "Enter the month as YYYY-MM or the year as YYYY."
     #[error("Enter the month as YYYY-MM or the year as YYYY.")]
     DebtStatementPeriodInvalid,
-    /// Reported as: "This debt already has a statement for that period."
-    #[error("This debt already has a statement for that period.")]
+    /// Reported as: "This debt already has a balance for that period."
+    #[error("This debt already has a balance for that period.")]
     DebtStatementDuplicate,
-    /// Reported as: "There is no statement for that period."
-    #[error("There is no statement for that period.")]
+    /// Reported as: "There is no balance for that period."
+    #[error("There is no balance for that period.")]
     DebtStatementNotFound,
     /// Reported as: "Enter the balance as a number such as 150000.00."
     #[error("Enter the balance as a number such as 150000.00.")]
@@ -227,8 +225,8 @@ pub enum DomainError {
     /// Reported as: "The debt data is not consistent."
     #[error("The debt data is not consistent.")]
     DebtDataInvalid,
-    /// Reported as: "A linked debt has a statement after the month or year of the sale."
-    #[error("A linked debt has a statement after the month or year of the sale.")]
+    /// Reported as: "A linked debt has a balance after the month or year of the sale."
+    #[error("A linked debt has a balance after the month or year of the sale.")]
     DebtStatementAfterSale,
     /// Reported as: "This debt is closed, so it can no longer change from that period on."
     #[error("This debt is closed, so it can no longer change from that period on.")]
@@ -278,14 +276,14 @@ pub enum DomainError {
     /// Reported as: "The closing amount can be at most 1000000000.00."
     #[error("The closing amount can be at most 1000000000.00.")]
     DebtClosingAmountTooLarge,
-    /// Reported as: "A statement must be between the opening and the closing of the debt."
-    #[error("A statement must be between the opening and the closing of the debt.")]
+    /// Reported as: "A balance must be between the opening and the closing of the debt."
+    #[error("A balance must be between the opening and the closing of the debt.")]
     DebtStatementOutsideWindow,
-    /// Reported as: "These dates leave existing statements outside the opening and closing of the debt."
-    #[error("These dates leave existing statements outside the opening and closing of the debt.")]
+    /// Reported as: "These dates leave existing balances outside the opening and closing of the debt."
+    #[error("These dates leave existing balances outside the opening and closing of the debt.")]
     DebtDatesExcludeStatements,
-    /// Reported as: "Confirm that clearing the closing also removes its settlement statement."
-    #[error("Confirm that clearing the closing also removes its settlement statement.")]
+    /// Reported as: "Confirm that clearing the closing also removes its settlement balance."
+    #[error("Confirm that clearing the closing also removes its settlement balance.")]
     DebtClosingUndoUnconfirmed,
     /// Reported as: "Choose Repaid or Cancelled for every linked debt with an open balance."
     #[error("Choose Repaid or Cancelled for every linked debt with an open balance.")]

@@ -3,7 +3,7 @@ id: CSD-018
 title: Ratios
 status: approved
 owner: Thijs Bardoel
-version: 1.8
+version: 1.9
 last_updated: 23/12/2026
 related: [CSD-000, CSD-001, CSD-005, CSD-007, CSD-009, CSD-011, CSD-013, CSD-017, CSD-024, CSD-026, CSD-040, CSD-041]
 ---
@@ -357,7 +357,7 @@ Scenario: Many years
 ```
 
 **REQ-11: No data yet** *(state-driven)*
-While no area has a record, the app shall show the note "No data yet. The table appears once there is income, a house, an investment, a bank account entry, a debt or an expense." and no table.
+While no area has a record, the app shall show the note "No data yet. The table appears once there is income, a house, an investment, a bank balance, a debt or an expense." and no table.
 
 ```gherkin
 @AC-11.1
@@ -469,6 +469,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 None.
 
 ## 9. Changelog
+- 1.9 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 1.8 (23/12/2026): The title "Ratios per year" moves into the row of years; it stays above the note when there is no table (REQ-1, new AC-1.2, GitHub issue 134). Approved by the owner.
 - 1.7 (23/12/2026): NG-1 says that pension savings (CSD-040) do not enter the ratios. Back to `draft` until re-approved.
 - 1.6 (20/12/2026): The ratios follow the person filter (new REQ-14) and those that need expenses are not available for one person (new REQ-15, CSD-041, GitHub issue 18). Back to `draft` until re-approved.

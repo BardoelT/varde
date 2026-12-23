@@ -221,7 +221,7 @@
           <div class="tabs" role="tablist" aria-label="Income views">
             <button type="button" class="tab" role="tab" id="income-tab-jobs" aria-controls="income-jobs" aria-selected="true">Jobs</button>
             <button type="button" class="tab" role="tab" id="income-tab-totals" aria-controls="income-totals" aria-selected="false" tabindex="-1">Yearly totals</button>
-            <button type="button" class="tab" role="tab" id="income-tab-paychecks" aria-controls="income-paychecks" aria-selected="false" tabindex="-1">Paychecks and statements</button>
+            <button type="button" class="tab" role="tab" id="income-tab-paychecks" aria-controls="income-paychecks" aria-selected="false" tabindex="-1">Entries</button>
             <button type="button" class="tab" role="tab" id="income-tab-insights" aria-controls="income-insights" aria-selected="false" tabindex="-1">Insights</button>
           </div>
 
@@ -273,7 +273,7 @@
           <div id="income-paychecks" role="tabpanel" aria-labelledby="income-tab-paychecks" hidden>
             <div class="panel">
               <div class="panel-header">
-                <span class="panel-title">Paychecks and statements</span>
+                <span class="panel-title">Entries</span>
                 <button type="button" class="btn primary" id="paycheck-add">Add entry</button>
               </div>
               <p class="empty-note" id="paycheck-empty" hidden>No paychecks or annual statements yet.</p>
@@ -331,7 +331,7 @@
           <div class="tabs" role="tablist" aria-label="Investment views">
             <button type="button" class="tab" role="tab" id="investments-tab-accounts" aria-controls="investments-accounts" aria-selected="true">Accounts</button>
             <button type="button" class="tab" role="tab" id="investments-tab-totals" aria-controls="investments-totals" aria-selected="false" tabindex="-1">Yearly totals</button>
-            <button type="button" class="tab" role="tab" id="investments-tab-statements" aria-controls="investments-statements" aria-selected="false" tabindex="-1">Statements</button>
+            <button type="button" class="tab" role="tab" id="investments-tab-statements" aria-controls="investments-statements" aria-selected="false" tabindex="-1">Balances</button>
             <button type="button" class="tab" role="tab" id="investments-tab-insights" aria-controls="investments-insights" aria-selected="false" tabindex="-1">Insights</button>
           </div>
 
@@ -353,7 +353,7 @@
           <div id="investments-totals" role="tabpanel" aria-labelledby="investments-tab-totals" hidden>
             <div class="panel">
               <div class="panel-header"><span class="panel-title">Yearly totals</span></div>
-              <p class="empty-note" id="investment-totals-empty" hidden>No totals yet. Totals appear once there is a statement.</p>
+              <p class="empty-note" id="investment-totals-empty" hidden>No totals yet. Totals appear once there is a balance.</p>
               <div class="table-wrap">
                 <table class="data-table" id="investment-totals-table" hidden>
                   <thead>
@@ -373,11 +373,11 @@
           <div id="investments-statements" role="tabpanel" aria-labelledby="investments-tab-statements" hidden>
             <div class="panel">
               <div class="panel-header">
-                <span class="panel-title">Statements</span>
-                <button type="button" class="btn primary" id="statement-add">Add statement</button>
+                <span class="panel-title">Balances</span>
+                <button type="button" class="btn primary" id="statement-add">Add balance</button>
               </div>
-              <p class="empty-note" id="statements-empty" hidden>No statements yet.</p>
-              <p class="empty-note" id="statements-nomatch" hidden>No statements match the filters.</p>
+              <p class="empty-note" id="statements-empty" hidden>No balances yet.</p>
+              <p class="empty-note" id="statements-nomatch" hidden>No balances match the filters.</p>
               <div class="table-wrap">
                 <table class="data-table" id="statements-table" hidden>
                   <thead>
@@ -403,7 +403,7 @@
                 <span class="panel-title">Investments per year</span>
                 <ul class="legend" id="investments-insights-legend" aria-label="Legend"></ul>
               </div>
-              <p class="empty-note" id="investments-insights-empty" hidden>No statements yet. The chart appears once there is a statement.</p>
+              <p class="empty-note" id="investments-insights-empty" hidden>No balances yet. The chart appears once there is a balance.</p>
               <div class="chart-scroll" id="investments-insights-scroll" hidden>
                 <div class="chart-inner" id="investments-insights-chart"></div>
               </div>
@@ -427,7 +427,7 @@
           <div class="tabs" role="tablist" aria-label="Bank account views">
             <button type="button" class="tab" role="tab" id="bank-tab-accounts" aria-controls="bank-accounts" aria-selected="true">Accounts</button>
             <button type="button" class="tab" role="tab" id="bank-tab-totals" aria-controls="bank-totals" aria-selected="false" tabindex="-1">Yearly totals</button>
-            <button type="button" class="tab" role="tab" id="bank-tab-entries" aria-controls="bank-entries" aria-selected="false" tabindex="-1">Entries</button>
+            <button type="button" class="tab" role="tab" id="bank-tab-entries" aria-controls="bank-entries" aria-selected="false" tabindex="-1">Balances</button>
             <button type="button" class="tab" role="tab" id="bank-tab-insights" aria-controls="bank-insights" aria-selected="false" tabindex="-1">Insights</button>
           </div>
 
@@ -449,7 +449,7 @@
           <div id="bank-totals" role="tabpanel" aria-labelledby="bank-tab-totals" hidden>
             <div class="panel">
               <div class="panel-header"><span class="panel-title">Yearly totals</span></div>
-              <p class="empty-note" id="bank-totals-empty" hidden>No totals yet. Totals appear once there is an entry.</p>
+              <p class="empty-note" id="bank-totals-empty" hidden>No totals yet. Totals appear once there is a balance.</p>
               <div class="table-wrap">
                 <table class="data-table" id="bank-totals-table" hidden>
                   <thead>
@@ -467,11 +467,11 @@
           <div id="bank-entries" role="tabpanel" aria-labelledby="bank-tab-entries" hidden>
             <div class="panel">
               <div class="panel-header">
-                <span class="panel-title">Entries</span>
-                <button type="button" class="btn primary" id="bank-entry-add">Add entry</button>
+                <span class="panel-title">Balances</span>
+                <button type="button" class="btn primary" id="bank-entry-add">Add balance</button>
               </div>
-              <p class="empty-note" id="bank-entries-empty" hidden>No entries yet.</p>
-              <p class="empty-note" id="bank-entries-nomatch" hidden>No entries match the filters.</p>
+              <p class="empty-note" id="bank-entries-empty" hidden>No balances yet.</p>
+              <p class="empty-note" id="bank-entries-nomatch" hidden>No balances match the filters.</p>
               <div class="table-wrap">
                 <table class="data-table" id="bank-entries-table" hidden>
                   <thead>
@@ -495,7 +495,7 @@
                 <span class="panel-title">Bank accounts per year</span>
                 <ul class="legend" id="bank-insights-legend" aria-label="Legend"></ul>
               </div>
-              <p class="empty-note" id="bank-insights-empty" hidden>No entries yet. The chart appears once there is an entry.</p>
+              <p class="empty-note" id="bank-insights-empty" hidden>No balances yet. The chart appears once there is a balance.</p>
               <div class="chart-scroll" id="bank-insights-scroll" hidden>
                 <div class="chart-inner" id="bank-insights-chart"></div>
               </div>
@@ -613,7 +613,7 @@
           <div class="tabs" role="tablist" aria-label="Debt views">
             <button type="button" class="tab" role="tab" id="debts-tab-debts" aria-controls="debts-debts" aria-selected="true">Debts</button>
             <button type="button" class="tab" role="tab" id="debts-tab-totals" aria-controls="debts-totals" aria-selected="false" tabindex="-1">Yearly totals</button>
-            <button type="button" class="tab" role="tab" id="debts-tab-statements" aria-controls="debts-statements" aria-selected="false" tabindex="-1">Statements</button>
+            <button type="button" class="tab" role="tab" id="debts-tab-statements" aria-controls="debts-statements" aria-selected="false" tabindex="-1">Balances</button>
             <button type="button" class="tab" role="tab" id="debts-tab-insights" aria-controls="debts-insights" aria-selected="false" tabindex="-1">Insights</button>
           </div>
 
@@ -635,7 +635,7 @@
           <div id="debts-totals" role="tabpanel" aria-labelledby="debts-tab-totals" hidden>
             <div class="panel">
               <div class="panel-header"><span class="panel-title">Yearly totals</span></div>
-              <p class="empty-note" id="debt-totals-empty" hidden>No totals yet. Totals appear once there is a statement.</p>
+              <p class="empty-note" id="debt-totals-empty" hidden>No totals yet. Totals appear once there is a balance.</p>
               <div class="table-wrap">
                 <table class="data-table" id="debt-totals-table" hidden>
                   <thead>
@@ -654,8 +654,8 @@
           <div id="debts-statements" role="tabpanel" aria-labelledby="debts-tab-statements" hidden>
             <div class="panel">
               <div class="panel-header">
-                <span class="panel-title">Statements</span>
-                <button type="button" class="btn primary" id="debt-statement-add">Add statement</button>
+                <span class="panel-title">Balances</span>
+                <button type="button" class="btn primary" id="debt-statement-add">Add balance</button>
               </div>
               <div class="table-wrap">
                 <table class="data-table" id="debt-statements-table" hidden>
@@ -672,8 +672,8 @@
                   <tbody id="debt-statements-rows"></tbody>
                 </table>
               </div>
-              <p class="empty-note" id="debt-statements-empty" hidden>No statements yet.</p>
-              <p class="empty-note" id="debt-statements-nomatch" hidden>No statements match the filters.</p>
+              <p class="empty-note" id="debt-statements-empty" hidden>No balances yet.</p>
+              <p class="empty-note" id="debt-statements-nomatch" hidden>No balances match the filters.</p>
             </div>
           </div>
 
@@ -683,7 +683,7 @@
                 <span class="panel-title">Debts per year</span>
                 <ul class="legend" id="debts-insights-legend" aria-label="Legend"></ul>
               </div>
-              <p class="empty-note" id="debts-insights-empty" hidden>No statements yet. The chart appears once there is a statement.</p>
+              <p class="empty-note" id="debts-insights-empty" hidden>No balances yet. The chart appears once there is a balance.</p>
               <div class="chart-scroll" id="debts-insights-scroll" hidden>
                 <div class="chart-inner" id="debts-insights-chart"></div>
               </div>
@@ -1082,7 +1082,7 @@
               <span class="panel-title">Net worth per year</span>
               <ul class="legend" id="net-worth-insights-legend" aria-label="Legend"></ul>
             </div>
-            <p class="empty-note" id="net-worth-insights-empty" hidden>No data yet. The chart appears once there is a house, investment, bank account entry or debt.</p>
+            <p class="empty-note" id="net-worth-insights-empty" hidden>No data yet. The chart appears once there is a house, investment, bank balance or debt.</p>
             <div class="chart-scroll" id="net-worth-insights-scroll" hidden>
               <div class="chart-inner" id="net-worth-insights-chart"></div>
             </div>
@@ -1098,7 +1098,7 @@
 
         <div class="panel">
           <div class="panel-header" id="ratios-header" hidden><span class="panel-title">Ratios per year</span></div>
-          <p class="empty-note" id="ratios-empty" hidden>No data yet. The table appears once there is income, a house, an investment, a bank account entry, a debt or an expense.</p>
+          <p class="empty-note" id="ratios-empty" hidden>No data yet. The table appears once there is income, a house, an investment, a bank balance, a debt or an expense.</p>
           <div class="table-wrap">
             <table class="data-table ratios-table" id="ratios-table" hidden>
               <thead id="ratios-head"></thead>
@@ -1225,13 +1225,13 @@
       <label class="field">Account name
         <input type="text" name="name" maxlength="100" autocomplete="off" required>
       </label>
-      <label class="field">Statement period
+      <label class="field">Balance period
         <select name="period">
           <option value="Monthly">Monthly</option>
           <option value="Yearly">Yearly</option>
         </select>
       </label>
-      <p class="field-hint field-hint-attached" id="account-period-hint" data-describes="period" hidden>The statement period cannot change once the account has statements.</p>
+      <p class="field-hint field-hint-attached" id="account-period-hint" data-describes="period" hidden>The balance period cannot change once the account has balances.</p>
       <fieldset class="field owners-block" id="account-owners" hidden></fieldset>
       <p class="form-error" id="account-error" role="alert" hidden></p>
       <div class="dialog-actions">
@@ -1243,7 +1243,7 @@
 
   <dialog id="statement-dialog" aria-labelledby="statement-dialog-title">
     <form method="dialog" id="statement-form" novalidate>
-      <h2 id="statement-dialog-title">Add statement</h2>
+      <h2 id="statement-dialog-title">Add balance</h2>
       <label class="field">Account
         <select name="account_id"></select>
       </label>
@@ -1264,7 +1264,7 @@
           <input type="text" name="growth" aria-describedby="statement-hint" inputmode="decimal" placeholder="0.00" autocomplete="off">
         </label>
       </div>
-      <p class="field-hint" id="statement-growth-hint" data-describes="net_deposits growth" hidden>No earlier statement, so the account is taken to start at 0.00. Enter money that was already in the account as net deposits.</p>
+      <p class="field-hint" id="statement-growth-hint" data-describes="net_deposits growth" hidden>No earlier balance, so the account is taken to start at 0.00. Enter money that was already in the account as net deposits.</p>
       <label class="field">Note (optional)
         <textarea name="note" aria-describedby="statement-hint" rows="4" autocomplete="off"></textarea>
       </label>
@@ -1272,7 +1272,7 @@
       <p class="form-error" id="statement-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
-        <button type="submit" class="btn primary">Save statement</button>
+        <button type="submit" class="btn primary">Save balance</button>
       </div>
     </form>
   </dialog>
@@ -1283,13 +1283,13 @@
       <label class="field">Account name
         <input type="text" name="name" maxlength="100" autocomplete="off" required>
       </label>
-      <label class="field">Entry period
+      <label class="field">Balance period
         <select name="period">
           <option value="Monthly">Monthly</option>
           <option value="Yearly">Yearly</option>
         </select>
       </label>
-      <p class="field-hint field-hint-attached" id="bank-account-period-hint" data-describes="period" hidden>The entry period cannot change once the account has entries.</p>
+      <p class="field-hint field-hint-attached" id="bank-account-period-hint" data-describes="period" hidden>The balance period cannot change once the account has balances.</p>
       <fieldset class="field owners-block" id="bank-account-owners" hidden></fieldset>
       <p class="form-error" id="bank-account-error" role="alert" hidden></p>
       <div class="dialog-actions">
@@ -1301,7 +1301,7 @@
 
   <dialog id="bank-entry-dialog" aria-labelledby="bank-entry-dialog-title">
     <form method="dialog" id="bank-entry-form" novalidate>
-      <h2 id="bank-entry-dialog-title">Add entry</h2>
+      <h2 id="bank-entry-dialog-title">Add balance</h2>
       <label class="field">Account
         <select name="account_id"></select>
       </label>
@@ -1321,7 +1321,7 @@
       <p class="form-error" id="bank-entry-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
-        <button type="submit" class="btn primary">Save entry</button>
+        <button type="submit" class="btn primary">Save balance</button>
       </div>
     </form>
   </dialog>
@@ -1426,13 +1426,13 @@
       <label class="field">Debt name
         <input type="text" name="name" maxlength="100" autocomplete="off" required>
       </label>
-      <label class="field">Statement period
+      <label class="field">Balance period
         <select name="period">
           <option value="Monthly">Monthly</option>
           <option value="Yearly">Yearly</option>
         </select>
       </label>
-      <p class="field-hint field-hint-attached" id="debt-period-hint" data-describes="period" hidden>The statement period cannot change once the debt has statements.</p>
+      <p class="field-hint field-hint-attached" id="debt-period-hint" data-describes="period" hidden>The balance period cannot change once the debt has balances.</p>
       <label class="field">Category
         <select name="category">
           <option value="Other">Other</option>
@@ -1482,7 +1482,7 @@
 
   <dialog id="debt-statement-dialog" aria-labelledby="debt-statement-dialog-title">
     <form method="dialog" id="debt-statement-form" novalidate>
-      <h2 id="debt-statement-dialog-title">Add statement</h2>
+      <h2 id="debt-statement-dialog-title">Add balance</h2>
       <label class="field">Debt
         <select name="debt_id"></select>
       </label>
@@ -1502,7 +1502,7 @@
       <p class="form-error" id="debt-statement-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
-        <button type="submit" class="btn primary">Save statement</button>
+        <button type="submit" class="btn primary">Save balance</button>
       </div>
     </form>
   </dialog>

@@ -3,7 +3,7 @@ id: CSD-040
 title: Pension savings and the tax they save
 status: approved
 owner: Thijs Bardoel
-version: 0.6
+version: 0.7
 last_updated: 23/12/2026
 related: [CSD-000, CSD-001, CSD-002, CSD-003, CSD-022, CSD-028, CSD-029, CSD-030, CSD-039, CSD-041]
 ---
@@ -58,7 +58,7 @@ flowchart LR
 ```
 
 **REQ-1: Record a pension saving** *(event-driven)*
-When the user adds an entry of the type "Pension saving" in "Paychecks and statements", the app shall ask for an adult, a date (`dd/mm/yyyy`), an amount and an optional note, and save the record. With one adult the app shall not ask for the person. The button for adding entries shall be available when the project has a job or a pension saving.
+When the user adds an entry of the type "Pension saving" in "Entries", the app shall ask for an adult, a date (`dd/mm/yyyy`), an amount and an optional note, and save the record. With one adult the app shall not ask for the person. The button for adding entries shall be available when the project has a job or a pension saving.
 
 ```gherkin
 @AC-1.1
@@ -310,6 +310,7 @@ Scenario: No rates and no euros
 Amended with this CSD: CSD-001 (NG-1, REQ-11, REQ-23, REQ-31, REQ-35), CSD-002 (format 9), CSD-018 (NG-1), CSD-041 (REQ-5). CSD-039 follows if OQ-2 is yes.
 
 ## 9. Changelog
+- 0.7 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 0.6 (23/12/2026): "Gross after pension" column in "Yearly totals" and on the Income insights chart (scope, section 3, REQ-7, new REQ-15, GitHub issue 133). Approved by the owner.
 - 0.5 (23/12/2026): Approved by the owner.
 - 0.4 (23/12/2026): Rewritten from a second interview (GitHub issue 125). Pension savings are stored records, the figures sit in "Yearly totals" instead of a separate tab, years open to one row per adult, and a what-if line replaces the typed saving per row. Requirement IDs start again, as no earlier draft was committed.
