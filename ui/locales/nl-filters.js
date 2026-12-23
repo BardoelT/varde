@@ -17,8 +17,7 @@ export default {
   'To date': 'Tot en met datum',
   'Filtered total': 'Gefilterd totaal',
   'No paychecks or annual statements match the filters.': 'Geen salarisstroken of jaaroverzichten voldoen aan de filters.',
-  'No statements match the filters.': 'Geen overzichten voldoen aan de filters.',
-  'No entries match the filters.': 'Geen boekingen voldoen aan de filters.',
+  'No balances match the filters.': 'Geen saldi voldoen aan de filters.',
   'No valuations match the filters.': 'Geen taxaties voldoen aan de filters.',
   'No expenses match the filters.': 'Geen uitgaven voldoen aan de filters.',
 };

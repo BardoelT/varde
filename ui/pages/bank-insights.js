@@ -7,7 +7,7 @@ import { isNegative, yearLabel } from '../shared/yearly-chart.js';
 import { createSeriesInsights } from '../shared/insights-page.js';
 
 function describe(row, nameOf) {
-  if (row.entry_count === 0) return t('{year}: no entries', { year: yearLabel(row) });
+  if (row.entry_count === 0) return t('{year}: no balances', { year: yearLabel(row) });
   const parts = row.segments.map((segment) => {
     const amount = formatAmount(segment.balance);
     return `${nameOf(segment)} ${isNegative(segment.balance) ? t('{amount} (negative)', { amount }) : amount}`;
@@ -30,8 +30,8 @@ const insights = createSeriesInsights({
   closing: 'closing_balance',
   chartLabel: () => t('Bank accounts per year'),
   markerLabel: () => t('Closing balance'),
-  partialNote: () => t('Partial year: entries so far'),
-  emptyNote: () => t('No entries'),
+  partialNote: () => t('Partial year: balances so far'),
+  emptyNote: () => t('No balances'),
   flagNegative: true, // a balance can be negative (CSD-010 REQ-13)
   describe,
 });

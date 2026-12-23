@@ -53,7 +53,7 @@ test('test_csd011_ac_33_3_a_debt_without_statements_still_shows_its_opening_row'
   assert.equal(statementRows(app).length, 1);
   assert.equal(app.text(statementRows(app)[0].querySelector('.note-cell')), 'Opening');
   assert.equal(app.isShown(app.$('debt-statements-table')), true);
-  assert.equal(app.textOf('debt-statements-empty'), 'No statements yet.');
+  assert.equal(app.textOf('debt-statements-empty'), 'No balances yet.');
   assert.equal(app.isShown(app.$('debt-statements-empty')), true, 'one row is still no statement');
   app.close();
 });
@@ -64,7 +64,7 @@ test('test_csd011_ac_21_4_more_than_one_row_in_the_table', async () => {
   const app = await openDebts(reads([empty('id-1', 'Example Mortgage'), empty('id-2', 'Example Card')], rows));
   await app.click(app.$('debts-tab-statements'));
   assert.equal(statementRows(app).length, 2);
-  assert.equal(app.isShown(app.$('debt-statements-empty')), false, 'no "No statements yet."');
+  assert.equal(app.isShown(app.$('debt-statements-empty')), false, 'no "No balances yet."');
   app.close();
 });
 

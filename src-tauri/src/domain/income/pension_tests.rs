@@ -1,6 +1,8 @@
 use rust_decimal::Decimal;
 
-use super::{what_if, yearly_rows, PensionSavingInput, YearRow};
+use super::{add_pension, what_if, yearly_rows, IncomeInsightsYear, PensionSavingInput, YearRow};
+use crate::domain::charts::Marker;
+use crate::domain::common::YearMonth;
 use crate::domain::error::DomainError;
 use crate::domain::household::{person_view, ItemKey, ItemKind, Owner, PersonId};
 use crate::domain::money::{Amounts, Currency, Money};
@@ -215,4 +217,103 @@ fn test_csd040_ac_11_1_no_tax_figures_outside_euros() {
         what_if(&data, 2026, people[0], money("1")),
         Err(DomainError::PensionRatesUnavailable)
     );
+}
+
+#[test]
+fn test_csd040_ac_15_1_saving_more_than_the_gross_gives_zero() {
+    let (mut data, people) = project("2026", &["50000.00"]);
+    save(&mut data, people[0], "15/03/2026", "60000.00");
+    let rows = yearly_rows(&data, None, 2026);
+    assert_eq!(row(&rows, 2026).after_pension, Money::ZERO);
+}
+
+#[test]
+fn test_csd040_ac_15_2_an_excess_does_not_lower_another_adults_figure() {
+    let (mut data, people) = project("2026", &["50000.00", "20000.00"]);
+    save(&mut data, people[1], "15/03/2026", "30000.00");
+    let rows = yearly_rows(&data, None, 2026);
+    let year = row(&rows, 2026);
+    assert_eq!(year.after_pension, money("50000.00"));
+    assert_eq!(year.people[0].after_pension, money("50000.00"));
+    assert_eq!(year.people[1].after_pension, Money::ZERO);
+}
+
+#[test]
+fn test_csd040_ac_15_3_no_rates_and_no_euros_still_gives_the_figure() {
+    let (mut data, people) = project("2018", &["50000.00"]);
+    data.settings.currency = Currency::Usd;
+    save(&mut data, people[0], "15/03/2018", "5000.00");
+    let rows = yearly_rows(&data, None, 2026);
+    assert_eq!(row(&rows, 2018).after_pension, money("45000.00"));
+}
+
+fn december_2026() -> YearMonth {
+    YearMonth::parse("2026-12").unwrap()
+}
+
+fn chart(data: &ProjectData, selected: Option<PersonId>) -> Vec<IncomeInsightsYear> {
+    let mut years = data.income.insights(december_2026());
+    add_pension(&mut years, &yearly_rows(data, selected, 2026));
+    years
+}
+
+#[test]
+fn test_csd006_ac_25_1_the_marker_stands_at_gross_after_pension() {
+    let (mut data, people) = project("2026", &["50000.00"]);
+    save(&mut data, people[0], "15/03/2026", "5000.00");
+    let year = chart(&data, None).pop().unwrap();
+    assert_eq!(year.marker, Some(Marker::at(money("45000.00"))));
+    assert_eq!(year.pension_saved, money("5000.00"));
+    assert_eq!(year.after_pension, money("45000.00"));
+}
+
+#[test]
+fn test_csd006_ac_25_2_without_a_saving_the_marker_stands_at_the_total() {
+    let (data, _) = project("2025", &["40000.00"]);
+    let years = chart(&data, None);
+    assert_eq!(years[0].marker, Some(Marker::at(money("40000.00"))));
+    assert_eq!(years[1].marker, None, "2026 has no entries");
+}
+
+#[test]
+fn test_csd006_ac_25_3_a_year_without_entries_has_no_marker() {
+    let (mut data, people) = project("2025", &["40000.00"]);
+    save(&mut data, people[0], "15/03/2026", "1000.00");
+    let year = chart(&data, None).pop().unwrap();
+    assert_eq!(year.marker, None);
+    assert_eq!(year.pieces.len(), 0);
+}
+
+#[test]
+fn test_csd006_ac_26_1_pension_saved_hangs_from_the_top_in_both_views() {
+    let (mut data, people) = project("2026", &["50000.00"]);
+    save(&mut data, people[0], "15/03/2026", "5000.00");
+    let year = chart(&data, None).pop().unwrap();
+    for pieces in [&year.pieces, &year.job_pieces] {
+        let last = pieces.last().unwrap();
+        assert_eq!(last.series, "pension");
+        assert_eq!(
+            (last.low, last.high),
+            (money("45000.00"), money("50000.00"))
+        );
+        assert!(last.hangs);
+    }
+}
+
+#[test]
+fn test_csd006_ac_26_2_no_saving_no_piece() {
+    let (data, _) = project("2026", &["50000.00"]);
+    let year = chart(&data, None).pop().unwrap();
+    assert!(year.pieces.iter().all(|piece| piece.series != "pension"));
+}
+
+#[test]
+fn test_csd006_ac_28_1_a_selected_person_has_their_own_figures() {
+    let (mut data, people) = project("2026", &["50000.00", "50000.00"]);
+    save(&mut data, people[0], "15/03/2026", "2000.00");
+    save(&mut data, people[1], "15/03/2026", "5000.00");
+    let view = person_view(&data, people[1]).unwrap();
+    let year = chart(&view, Some(people[1])).pop().unwrap();
+    assert_eq!(year.pension_saved, money("5000.00"));
+    assert_eq!(year.after_pension, money("45000.00"));
 }

@@ -3,8 +3,8 @@ id: CSD-003
 title: Project settings
 status: approved
 owner: Thijs Bardoel
-version: 1.4
-last_updated: 22/11/2026
+version: 1.5
+last_updated: 23/12/2026
 related: [CSD-001, CSD-002, CSD-005, CSD-008, CSD-009, CSD-011, CSD-013, CSD-015, CSD-019, CSD-032, CSD-037]
 ---
 
@@ -298,7 +298,7 @@ The app shall show the project currency only on the Settings page, and shall sho
 @AC-8.1
 Scenario: Other views show no currency
   Given a project in "USD" with a job and a paycheck
-  Then the sections are titled "Yearly totals" and "Paychecks and statements"
+  Then the sections are titled "Yearly totals" and "Entries"
   And the Jobs section and the paychecks table show no currency
   And only the Settings page shows "USD"
 ```
@@ -338,6 +338,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 None.
 
 ## 9. Changelog
+- 1.5 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 1.4 (22/11/2026): Budgets (CSD-037) also count as entries for the currency confirmation: REQ-5 and the `entry_count` wording (CSD-037 AC-13.1, GitHub issue 82). Back to `draft` until re-approved.
 - 1.3 (12/11/2026): Transactions (CSD-032) also count as entries for the currency confirmation: REQ-5 and the `entry_count` wording (CSD-032 AC-18.1). Back to `draft` until re-approved.
 - 1.2 (09/11/2026): REQ-1 and AC-1.1 no longer mention the project status indicator, which left the left pane (CSD-024 v0.5, GitHub issue 20). No behaviour change for Settings. Back to `draft` until re-approved.

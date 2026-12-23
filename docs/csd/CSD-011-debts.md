@@ -3,8 +3,8 @@ id: CSD-011
 title: Debts
 status: approved
 owner: Thijs Bardoel
-version: 3.5
-last_updated: 20/12/2026
+version: 3.6
+last_updated: 23/12/2026
 related: [CSD-000, CSD-002, CSD-003, CSD-004, CSD-005, CSD-009, CSD-012, CSD-018, CSD-020, CSD-024, CSD-026, CSD-035, CSD-041]
 ---
 
@@ -252,7 +252,7 @@ Scenario: Period change allowed again after deleting the last statement
 ```
 
 **REQ-6: Delete a debt** *(event-driven)*
-When the user confirms deletion of a debt, the app shall remove the debt and all of its statements. The confirmation reads "This debt and all its statements will be deleted.", the same whether or not the debt has statements, and states no number of statements.
+When the user confirms deletion of a debt, the app shall remove the debt and all of its statements. The confirmation reads "This debt and all its balances will be deleted.", the same whether or not the debt has statements, and states no number of statements.
 
 ```gherkin
 @AC-6.1
@@ -278,7 +278,7 @@ Scenario: A debt at 0.00 is deleted like any other
 Scenario Outline: The confirmation states no count
   Given a debt "Example Mortgage" with <statements>
   When the user starts deleting the debt
-  Then the confirmation reads "This debt and all its statements will be deleted."
+  Then the confirmation reads "This debt and all its balances will be deleted."
   And it states no number of statements
 
   Examples:
@@ -925,7 +925,7 @@ Scenario: A Repaid debt counts in full
 ```
 
 **REQ-20: Debts view layout** *(ubiquitous)*
-The app shall offer Debts as its own item in the left pane (CSD-024), and shall show the Overview tab as the sections Debts, Yearly totals and Statements in that order, with the statement period, the latest balance with its period and the icon buttons Edit (pencil) and Delete (trash) (flush right) on each debt row, the button "Add debt" in the header of the Debts section, the button "Add statement" in the header of the Statements section, the icon buttons Edit (pencil) and Delete (trash) flush right on each statement row, the total debt in a footer row of the Debts section labelled "Total debt", the columns Year, Closing balance and Repaid and no actions in the Yearly totals section, and no count of statements anywhere in the view, the columns Period, Debt, Balance, Change and Note in the Statements section with the Opening row of REQ-33, and no debt selection that changes what the sections show. A note longer than one line is cut to one line in the table and shown in full when the statement is edited. A change of none and a repaid of none are shown as a dash.
+The app shall offer Debts as its own item in the left pane (CSD-024), and shall show the Overview tab as the sections Debts, Yearly totals and Statements in that order, with the statement period, the latest balance with its period and the icon buttons Edit (pencil) and Delete (trash) (flush right) on each debt row, the button "Add debt" in the header of the Debts section, the button "Add balance" in the header of the Statements section, the icon buttons Edit (pencil) and Delete (trash) flush right on each statement row, the total debt in a footer row of the Debts section labelled "Total debt", the columns Year, Closing balance and Repaid and no actions in the Yearly totals section, and no count of statements anywhere in the view, the columns Period, Debt, Balance, Change and Note in the Statements section with the Opening row of REQ-33, and no debt selection that changes what the sections show. A note longer than one line is cut to one line in the table and shown in full when the statement is edited. A change of none and a repaid of none are shown as a dash.
 
 ```gherkin
 @AC-20.1
@@ -972,7 +972,7 @@ Scenario: Notes are shown as plain text
 Scenario: Add buttons sit in the section headers
   Given a debt
   Then the header of the Debts section holds the button "Add debt" at its right edge
-  And the header of the Statements section holds the button "Add statement" at its right edge
+  And the header of the Statements section holds the button "Add balance" at its right edge
   And the page title row holds no button
 
 @AC-20.8
@@ -986,7 +986,7 @@ Scenario: Yearly totals section
 ```
 
 **REQ-21: Empty states** *(state-driven)*
-While no debts exist, the app shall show an "Add your first debt" prompt and no statement form, while a debt has no statements, the app shall show a dash as its latest balance and no count or "No statements yet" on its row, while the Statements table holds at most one row, the app shall show "No statements yet." below it (an Opening row counts as an entry of the table, REQ-33), and while no debt has a statement, the app shall show "No totals yet. Totals appear once there is a statement." in the Yearly totals section, with no error.
+While no debts exist, the app shall show an "Add your first debt" prompt and no statement form, while a debt has no statements, the app shall show a dash as its latest balance and no count or "No statements yet" on its row, while the Statements table holds at most one row, the app shall show "No balances yet." below it (an Opening row counts as an entry of the table, REQ-33), and while no debt has a statement, the app shall show "No totals yet. Totals appear once there is a balance." in the Yearly totals section, with no error.
 
 ```gherkin
 @AC-21.1
@@ -1000,19 +1000,19 @@ Scenario: Debt without statements
   Given a debt with no statements
   Then its row shows a dash ("—") as latest balance
   And its row shows its statement period and no "No statements yet"
-  And the Statements table shows only the Opening row of the debt, and below it "No statements yet."
+  And the Statements table shows only the Opening row of the debt, and below it "No balances yet."
   And no error is shown
 
 @AC-21.4
 Scenario: More than one row in the table
   Given two debts with no statements
   Then the Statements table shows the two Opening rows
-  And it shows no "No statements yet."
+  And it shows no "No balances yet."
 
 @AC-21.3
 Scenario: No statements in any debt
   Given a debt with no statements
-  Then the Yearly totals section shows "No totals yet. Totals appear once there is a statement."
+  Then the Yearly totals section shows "No totals yet. Totals appear once there is a balance."
   And it shows no table and no error
 ```
 
@@ -1023,7 +1023,7 @@ The app shall show no currency in the Debts, Yearly totals and Statements sectio
 @AC-22.1
 Scenario: No currency in the sections
   Given a project in "EUR" with a debt and a statement
-  Then the sections are titled "Debts", "Yearly totals" and "Statements"
+  Then the sections are titled "Debts", "Yearly totals" and "Balances"
   And the debt rows, the yearly totals table and the statements table show no currency
 ```
 
@@ -1351,7 +1351,7 @@ Scenario: A debt without statements still shows its Opening row
   Given the debt "Example Card" with opening 01/01/2026 and 0.00 and no statements
   When the user opens the Debts overview
   Then the Statements table shows the Opening row of "Example Card"
-  And below the row it shows "No statements yet." because the table holds one row (REQ-21)
+  And below the row it shows "No balances yet." because the table holds one row (REQ-21)
 
 @AC-33.4
 Scenario: The Opening row is not a statement
@@ -1500,9 +1500,10 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 ## 8. Open questions
 - OQ-1: (resolved 04/11/2026) A typed closing amount is not checked against the statements (NG-15). The closing carries the choice Repaid or Cancelled, which decides how the debt counts (CSD-026 REQ-9, REQ-10, REQ-11): Repaid counts in full, Cancelled nets to zero through the closing amount as the settled amount.
 - OQ-2: (resolved 04/11/2026, reversed in v3.2) A debt with a house link could not be closed by hand. Since v3.2 it can, because a mortgage or a loan can be repaid or cancelled without the house being sold; the closing keeps the link (REQ-34, CSD-026 REQ-15).
-- OQ-3: (resolved 04/11/2026) The Opening rows are listed in the Statements table below the statements, and count as entries of the table: "No statements yet." shows only while the table holds at most one row (REQ-21, REQ-33).
+- OQ-3: (resolved 04/11/2026) The Opening rows are listed in the Statements table below the statements, and count as entries of the table: "No balances yet." shows only while the table holds at most one row (REQ-21, REQ-33).
 
 ## 9. Changelog
+- 3.6 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 3.5 (20/12/2026): Household (CSD-041, GitHub issue 18): debts have owner shares (new REQ-35) and the page follows the person filter (new REQ-36). Back to `draft` until re-approved.
 - 3.4 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 3.3 (04/11/2026): The opening amount is the balance before the first statement: the change of a first statement is the opening amount minus its balance (REQ-25, new AC-25.7 to AC-25.10; AC-25.1, AC-25.3, AC-25.4 give 0.00 instead of none under the new shorthand), and a debt with no earlier statement has its opening amount as its opening balance of a year, so it adds to the repaid amount of the yearly totals, the insights and the ratios in its first year (definitions, REQ-19, AC-19.1, AC-19.3, AC-19.5, AC-19.6 changed, AC-19.8 reworded, new AC-19.14; AC-30.4 and AC-33.4 reworded). NG-15 and CON-12 narrowed: the closing amount is still not used, except as the settled amount of a Cancelled debt. The shorthand opening amount is now the balance of the first statement of the scenario, so unchanged scenarios keep their results; it also governs CSD-012, CSD-018 and CSD-026. Total debt, balances and net worth are unchanged. Owner decisions of 04/11/2026. Back to `draft` until re-approved.

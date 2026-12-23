@@ -3,7 +3,7 @@ id: CSD-040
 title: Pension savings and the tax they save
 status: approved
 owner: Thijs Bardoel
-version: 0.5
+version: 0.7
 last_updated: 23/12/2026
 related: [CSD-000, CSD-001, CSD-002, CSD-003, CSD-022, CSD-028, CSD-029, CSD-030, CSD-039, CSD-041]
 ---
@@ -16,7 +16,8 @@ Putting money into a pension lowers the taxable income of that year, and the gai
 ## 2. Scope
 ### 2.1 In scope
 - A new entry type "Pension saving" on the Income page: person, date, amount and an optional note.
-- Three more columns in "Yearly totals": pension saved, tax saved and room in the top bracket.
+- Four more columns in "Yearly totals": pension saved, gross after pension, tax saved and room in the top bracket.
+- Gross after pension on the Income insights chart (CSD-006 REQ-25 to REQ-28).
 - A year that opens to one row per adult when the household has several adults.
 - A what-if line under "Yearly totals".
 - The box 1 rates of 2019 to 2027 for people below AOW age.
@@ -37,6 +38,7 @@ Putting money into a pension lowers the taxable income of that year, and the gai
 | **Pension saving** | A record of money an adult put into a pension themselves. It counts in the calendar year of its date. |
 | **Gross** | The total gross of one person's jobs in one year (CSD-001 REQ-11). |
 | **Saved amount** | The sum of one person's pension savings in one year. |
+| **Gross after pension** | The total gross of a year minus, for each person, their saved amount up to their own gross. It is never below 0.00. For one adult it equals the taxable income. |
 | **Taxable income** | Gross minus saved amount, never below 0.00. |
 | **Tax** | The sum over the brackets of rate times the part of the taxable income in that bracket, rounded once (CSD-000 CON-8). A bracket limit belongs to the bracket below it. |
 | **Tax saved** | The tax on the gross minus the tax on the taxable income, both rounded. |
@@ -56,7 +58,7 @@ flowchart LR
 ```
 
 **REQ-1: Record a pension saving** *(event-driven)*
-When the user adds an entry of the type "Pension saving" in "Paychecks and statements", the app shall ask for an adult, a date (`dd/mm/yyyy`), an amount and an optional note, and save the record. With one adult the app shall not ask for the person. The button for adding entries shall be available when the project has a job or a pension saving.
+When the user adds an entry of the type "Pension saving" in "Entries", the app shall ask for an adult, a date (`dd/mm/yyyy`), an amount and an optional note, and save the record. With one adult the app shall not ask for the person. The button for adding entries shall be available when the project has a job or a pension saving.
 
 ```gherkin
 @AC-1.1
@@ -161,19 +163,19 @@ Scenario Outline: Tax saved and room
 ```
 
 **REQ-7: Yearly totals columns** *(ubiquitous)*
-"Yearly totals" shall show, after "Total gross", the columns "Pension saved", "Tax saved" and "Room in top bracket" (amount and rate). A year with a pension saving and no income shall have a row, with tax saved and room 0.00.
+"Yearly totals" shall show, after "Total gross", the columns "Pension saved", "Gross after pension", "Tax saved" and "Room in top bracket" (amount and rate). A year with a pension saving and no income shall have a row, with gross after pension, tax saved and room 0.00.
 
 ```gherkin
 @AC-7.1
 Scenario: The columns
   Given one adult with a gross of 50000.00 and a saved amount of 5000.00 in 2026
   When the user opens "Yearly totals"
-  Then the row 2026 shows pension saved 5000.00, tax saved 1878.00 and room "6117.00 at 37.56%"
+  Then the row 2026 shows pension saved 5000.00, gross after pension 45000.00, tax saved 1878.00 and room "6117.00 at 37.56%"
 
 @AC-7.2
 Scenario: A record without income
   Given a pension saving of 1000.00 in 2025 and no income in 2025
-  Then there is a row 2025 with pension saved 1000.00 and tax saved 0.00
+  Then there is a row 2025 with pension saved 1000.00, gross after pension 0.00 and tax saved 0.00
 ```
 
 **REQ-8: A year without rates** *(unwanted behaviour)*
@@ -259,9 +261,30 @@ Scenario: An older file
 **REQ-14: Display rules** *(ubiquitous)*
 Amounts shall follow the number format (CSD-029) and discrete mode (CSD-030), every text shall have a Dutch version (CSD-022), and pension savings shall follow the period filter of the entries table (CSD-028). While a job is selected in the job filter, no pension saving is listed.
 
+**REQ-15: Gross after pension** *(ubiquitous)*
+The app shall show gross after pension (section 3) for every year of "Yearly totals", whatever the currency and whether or not the year has rates. A year without a pension saving shows the total gross. With several adults, each adult row shows that adult's figure, and the household row the total gross minus what is taken off for each adult.
+
+```gherkin
+@AC-15.1
+Scenario: Saving more than the gross
+  Given an adult with a gross of 50000.00 and a saved amount of 60000.00 in 2026
+  Then the row 2026 shows gross after pension 0.00
+
+@AC-15.2
+Scenario: One adult's excess does not lower another's figure
+  Given "Alex" has a gross of 50000.00 and saved 0.00 in 2026
+  And "Sam" has a gross of 20000.00 and saved 30000.00 in 2026
+  Then the row 2026 shows gross after pension 50000.00
+
+@AC-15.3
+Scenario: No rates and no euros
+  Given a project in USD with a gross of 50000.00 and a saved amount of 5000.00 in 2018
+  Then the row 2018 shows gross after pension 45000.00
+```
+
 ## 5. Interfaces and contracts
 - `add_pension_saving(person_id, date, amount, note)`, `update_pension_saving(id, person_id, date, amount, note)`, `delete_pension_saving(id)`, `list_pension_savings(filter?, person?)`.
-- `yearly_totals(person?)` also returns per year `pension_saved`, `tax_shown` (false outside euros), `current`, `tax_saved`, `room_amount`, `room_rate` (null for a year without rates) and, for several adults, `people` with the same figures per adult.
+- `yearly_totals(person?)` also returns per year `pension_saved`, `after_pension`, `tax_shown` (false outside euros), `current`, `tax_saved`, `room_amount`, `room_rate` (null for a year without rates) and, for several adults, `people` with the same figures per adult.
 - `pension_what_if(year, person_id, amount)` returns `saves` and `costs`.
 - Error codes: `PENSION_SAVING_AMOUNT_INVALID`, `PENSION_SAVING_DATE_INVALID`, `PENSION_SAVING_OWNER_NOT_ADULT`, `PENSION_SAVING_NOT_FOUND`.
 - Project file: `income.pension_savings`, a list of `{ id, person, date, amount, note }`, the date in ISO 8601.
@@ -287,6 +310,8 @@ Amounts shall follow the number format (CSD-029) and discrete mode (CSD-030), ev
 Amended with this CSD: CSD-001 (NG-1, REQ-11, REQ-23, REQ-31, REQ-35), CSD-002 (format 9), CSD-018 (NG-1), CSD-041 (REQ-5). CSD-039 follows if OQ-2 is yes.
 
 ## 9. Changelog
+- 0.7 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
+- 0.6 (23/12/2026): "Gross after pension" column in "Yearly totals" and on the Income insights chart (scope, section 3, REQ-7, new REQ-15, GitHub issue 133). Approved by the owner.
 - 0.5 (23/12/2026): Approved by the owner.
 - 0.4 (23/12/2026): Rewritten from a second interview (GitHub issue 125). Pension savings are stored records, the figures sit in "Yearly totals" instead of a separate tab, years open to one row per adult, and a what-if line replaces the typed saving per row. Requirement IDs start again, as no earlier draft was committed.
 - 0.1 to 0.3 (20/12/2026): Drafts of an "Income tax" tab, not committed.

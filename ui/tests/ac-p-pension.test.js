@@ -11,7 +11,7 @@ const kim = { id: 'id-3', name: 'Kim', role: 'child' };
 
 const figures = (over) => ({
   year: 2026, entry_count: 1, gross_salary: '50000.00', holiday_pay: '0.00', bonus: '0.00', total_gross: '50000.00',
-  pension_saved: '5000.00', tax_saved: '1878.00', room_amount: '6117.00', room_rate: '37.56', ...over,
+  pension_saved: '5000.00', after_pension: '45000.00', tax_saved: '1878.00', room_amount: '6117.00', room_rate: '37.56', ...over,
 });
 const yearRow = (over) => ({ ...figures(), tax_shown: true, current: true, people: [], ...over });
 const household = yearRow({
@@ -62,22 +62,22 @@ test('test_csd040_ac_1_2_only_adults_can_be_chosen', async () => {
 
 test('test_csd040_ac_7_1_the_columns', async () => {
   const app = await incomePage({ people: [sam], totals: [yearRow()] });
-  assert.deepEqual(cells(app), [['2026', '50,000.00', '5,000.00', '1,878.00', '6,117.00 at 37.56%']]);
+  assert.deepEqual(cells(app), [['2026', '50,000.00', '5,000.00', '45,000.00', '1,878.00', '6,117.00 at 37.56%']]);
   assert.equal(app.$('totals-note').hidden, false);
   app.close();
 });
 
 test('test_csd040_ac_8_1_a_year_without_rates_shows_a_dash', async () => {
   const app = await incomePage({ people: [sam], totals: [yearRow({ year: 2018, current: false, tax_saved: null, room_amount: null, room_rate: null })] });
-  assert.deepEqual(cells(app)[0].slice(3), ['—', '—']);
+  assert.deepEqual(cells(app)[0].slice(4), ['—', '—']);
   app.close();
 });
 
 test('test_csd040_ac_9_1_and_9_2_the_current_year_is_open_and_closes', async () => {
   const app = await incomePage();
   assert.deepEqual(cells(app).map((row) => row[0]), ['2026', 'Alex', 'Sam']);
-  assert.equal(cells(app)[0][4], '', 'the household row has no room');
-  assert.equal(cells(app)[1][4], '9,117.00 at 37.56%');
+  assert.equal(cells(app)[0][5], '', 'the household row has no room');
+  assert.equal(cells(app)[1][5], '9,117.00 at 37.56%');
   await app.click(app.$('totals-rows').querySelector('.row-toggle'));
   assert.deepEqual(cells(app).map((row) => row[0]), ['2026']);
   app.close();
@@ -99,7 +99,7 @@ test('test_csd040_ac_10_1_the_what_if_line', async () => {
 
 test('test_csd040_ac_11_1_no_tax_columns_or_what_if_outside_euros', async () => {
   const app = await incomePage({ totals: [yearRow({ tax_shown: false, tax_saved: null, room_amount: null, room_rate: null })] });
-  assert.equal(cells(app)[0].length, 3);
+  assert.equal(cells(app)[0].length, 4);
   assert.ok([...app.$('totals-table').querySelectorAll('th.tax-col')].every((cell) => cell.hidden));
   assert.equal(app.$('what-if').hidden, true);
   app.close();
@@ -134,5 +134,13 @@ test('test_csd040_ac_9_2_a_click_anywhere_on_the_year_line_toggles_it', async ()
   const app = await incomePage();
   await app.click(app.$('totals-rows').querySelector('.year-row td'));
   assert.deepEqual(cells(app).map((row) => row[0]), ['2026']);
+  app.close();
+});
+
+test('test_csd040_ac_15_gross_after_pension_stands_after_pension_saved', async () => {
+  const app = await incomePage({ totals: [yearRow({ after_pension: '45000.00' })] });
+  const headers = [...app.$('totals-table').querySelectorAll('thead th')].map((th) => app.text(th));
+  assert.deepEqual(headers, ['Year', 'Total gross', 'Pension saved', 'Gross after pension', 'Tax saved', 'Room in top bracket']);
+  assert.deepEqual(cells(app)[0].slice(0, 4), ['2026', '50,000.00', '5,000.00', '45,000.00']);
   app.close();
 });

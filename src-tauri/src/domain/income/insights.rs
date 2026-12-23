@@ -6,11 +6,11 @@ use crate::domain::money::Money;
 use rust_decimal::Decimal;
 use serde::Serialize;
 
-use crate::domain::charts::{percent_label, stack_from_zero, ChartYear, Marker, Piece};
+use crate::domain::charts::{percent_label, stack_from_zero, ChartYear, Marker, Piece, Rounding};
 use crate::domain::common::ColourSlot;
 use crate::domain::money::percent_of;
 
-use super::{Income, IncomeYearlyTotal, Job};
+use super::{Entry, Income, IncomeYearlyTotal, Job, YearRow};
 use crate::domain::common::{series_years, YearMonth};
 
 /// One year of the insights chart: sums over all jobs, whether the year is
@@ -38,7 +38,11 @@ pub struct IncomeInsightsYear {
     pub growth_label: String,
     /// The stacked pieces of the bar, bottom to top (CSD-025 section 5).
     pub pieces: Vec<Piece>,
-    /// Income has no marker; always `None`.
+    /// The pension savings of the year (CSD-006 REQ-27).
+    pub pension_saved: Money,
+    /// The total gross minus those savings (CSD-040 REQ-15).
+    pub after_pension: Money,
+    /// The line at gross after pension, in a year with entries (CSD-006 REQ-25).
     pub marker: Option<Marker>,
     /// The stacked pieces of the bar in the view By job, one per job with a
     /// total gross other than 0.00, in the order of the job series (CSD-006 REQ-21).
@@ -83,13 +87,51 @@ impl ChartYear for IncomeInsightsYear {
     }
 }
 
+/// Takes the pension savings of `rows` (the yearly totals of the same persons)
+/// off the chart: the marker moves to gross after pension, and what was taken
+/// off hangs from the top of the bar in both views (CSD-006 REQ-25, REQ-26).
+pub fn add_pension(years: &mut [IncomeInsightsYear], rows: &[YearRow]) {
+    for year in years {
+        let Some(row) = rows.iter().find(|row| row.totals.year == year.year) else {
+            continue;
+        };
+        year.pension_saved = row.pension_saved;
+        if year.entry_count == 0 {
+            continue;
+        }
+        let taken_off = row
+            .totals
+            .total_gross
+            .checked_sub(row.after_pension)
+            .unwrap_or(Money::ZERO);
+        let after = year
+            .total_gross
+            .checked_sub(taken_off)
+            .map_or(Money::ZERO, |rest| rest.max(Money::ZERO));
+        year.after_pension = after;
+        year.marker = Some(Marker::at(after));
+        if after < year.total_gross {
+            let piece = Piece {
+                series: "pension".to_owned(),
+                low: after,
+                high: year.total_gross,
+                hangs: true,
+                rounding: Rounding::Top,
+            };
+            year.pieces.push(piece.clone());
+            year.job_pieces.push(piece);
+        }
+    }
+}
+
 impl Income {
     /// One figure set per calendar year from the first entry up to and
     /// including the later of the current year and the latest entry, at most 50
     /// years back from it, oldest first (CSD-006 REQ-2). An older entry has no
     /// slot but still counts in the yearly totals. Years without entries are
-    /// zero. The current year is partial and, like a year without entries or
-    /// after one, has no growth; a year after the current year is not partial.
+    /// zero. The current year is partial and its growth is as REQ-29 says; a
+    /// year without entries or after one has no growth. A year after the
+    /// current year is not partial.
     #[must_use]
     pub fn insights(&self, today: YearMonth) -> Vec<IncomeInsightsYear> {
         let totals: BTreeMap<i32, IncomeYearlyTotal> = self
@@ -137,10 +179,15 @@ impl Income {
                     },
                 );
             let is_partial = year == today.year();
-            let growth_percent = match totals.get(&(year - 1)) {
-                Some(previous) if !is_partial && entry_count > 0 => total_gross
-                    .checked_sub(previous.total_gross)
-                    .and_then(|change| percent_of(change, previous.total_gross)),
+            let previous = if is_partial {
+                self.comparison_for_current_year(year)
+            } else {
+                totals.get(&(year - 1)).map(|t| t.total_gross)
+            };
+            let growth_percent = match previous {
+                Some(previous) if entry_count > 0 => total_gross
+                    .checked_sub(previous)
+                    .and_then(|change| percent_of(change, previous)),
                 _ => None,
             };
             let pieces = stack_from_zero([
@@ -159,12 +206,42 @@ impl Income {
                 growth_percent,
                 growth_label: percent_label(growth_percent),
                 pieces,
-                marker: None,
+                pension_saved: Money::ZERO,
+                after_pension: total_gross,
+                marker: (entry_count > 0).then(|| Marker::at(total_gross)),
                 job_pieces,
                 job_totals,
             });
         }
         series
+    }
+
+    /// What the total gross of the current year is compared with (CSD-006
+    /// REQ-29). With paychecks only, that is the paychecks of the year before
+    /// up to the latest month paid this year; an annual statement in either
+    /// year cannot be split, so then it is the whole year before.
+    fn comparison_for_current_year(&self, year: i32) -> Option<Money> {
+        let before = year - 1;
+        let has_statement = self
+            .entries()
+            .any(|e| matches!(e, Entry::AnnualStatement(_)) && [year, before].contains(&e.year()));
+        let last_month = self
+            .paychecks
+            .iter()
+            .map(|p| p.month)
+            .filter(|month| month.year() == year)
+            .map(YearMonth::month)
+            .max();
+        self.entries()
+            .filter(|e| e.year() == before)
+            .filter(|e| match e {
+                Entry::Paycheck(p) if !has_statement => {
+                    last_month.is_some_and(|last| p.month.month() <= last)
+                }
+                _ => true,
+            })
+            .map(|e| e.amounts().total_gross())
+            .reduce(Money::saturating_add)
     }
 
     /// Jobs in the order of the job series: start date, oldest first, then

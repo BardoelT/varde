@@ -3,8 +3,8 @@ id: CSD-017
 title: Net worth insights
 status: approved
 owner: Thijs Bardoel
-version: 1.4
-last_updated: 20/12/2026
+version: 1.5
+last_updated: 23/12/2026
 related: [CSD-000, CSD-007, CSD-010, CSD-012, CSD-016, CSD-019, CSD-024, CSD-025, CSD-041]
 ---
 
@@ -281,7 +281,7 @@ Scenario: Screen reader
 ```
 
 **REQ-12: No records yet** *(state-driven)*
-While no area has a record, the app shall show the note "No data yet. The chart appears once there is a house, investment, bank account entry or debt." and no chart. While only some areas have records, the others shall contribute 0.00 and stay in the legend.
+While no area has a record, the app shall show the note "No data yet. The chart appears once there is a house, investment, bank balance or debt." and no chart. While only some areas have records, the others shall contribute 0.00 and stay in the legend.
 
 ```gherkin
 @AC-12.1
@@ -410,6 +410,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-1: (resolved 03/11/2026) A record dated in a year after the current year is accepted and the series extends to the latest year with a record, at most 50 years back from that year (REQ-2, REQ-15). A year after the current year is not marked partial.
 
 ## 9. Changelog
+- 1.5 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 1.4 (20/12/2026): The page follows the person filter (new REQ-16, CSD-041, GitHub issue 18). Back to `draft` until re-approved.
 - 1.3 (04/11/2026): Live references follow the split of the former CSD-020: the held-at-year-end rule and the sale proceeds are CSD-019 REQ-10 and REQ-11 (definition of Houses, the net-worth dip requirement); no behaviour change. Back to `draft` until re-approved.
 - 1.2 (03/11/2026): Verification (section 7) lists the real test filters and the ACs that no named test covers yet; claims of tests that do not exist are removed.

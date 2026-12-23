@@ -3,8 +3,8 @@ id: CSD-035
 title: Page tabs
 status: approved
 owner: Thijs Bardoel
-version: 0.5
-last_updated: 20/12/2026
+version: 0.6
+last_updated: 23/12/2026
 related: [CSD-000, CSD-001, CSD-005, CSD-009, CSD-011, CSD-013, CSD-015, CSD-022, CSD-024, CSD-025, CSD-028, CSD-032, CSD-034, CSD-037, CSD-041]
 ---
 
@@ -52,11 +52,11 @@ Each of the pages below shall have exactly the tabs listed, left to right, each 
 
 | Page | Tabs, left to right |
 |---|---|
-| Income | Jobs, Yearly totals, Paychecks and statements, Insights |
-| Investments | Accounts, Yearly totals, Statements, Insights |
-| Bank accounts | Accounts, Yearly totals, Entries, Insights |
+| Income | Jobs, Yearly totals, Entries, Insights |
+| Investments | Accounts, Yearly totals, Balances, Insights |
+| Bank accounts | Accounts, Yearly totals, Balances, Insights |
 | Houses | Houses, Yearly values, Valuations, Insights |
-| Debts | Debts, Yearly totals, Statements, Insights |
+| Debts | Debts, Yearly totals, Balances, Insights |
 | Expenses | Yearly totals, Expenses, Insights |
 | Transactions | Accounts, Categories, Rules, Yearly totals, Transactions, Insights, Budgets |
 
@@ -70,11 +70,11 @@ Scenario Outline: The tabs of a page
 
   Examples:
     | page          | tabs                                                                    |
-    | Income        | "Jobs", "Yearly totals", "Paychecks and statements", "Insights"         |
-    | Investments   | "Accounts", "Yearly totals", "Statements", "Insights"                   |
-    | Bank accounts | "Accounts", "Yearly totals", "Entries", "Insights"                      |
+    | Income        | "Jobs", "Yearly totals", "Entries", "Insights"         |
+    | Investments   | "Accounts", "Yearly totals", "Balances", "Insights"                   |
+    | Bank accounts | "Accounts", "Yearly totals", "Balances", "Insights"                      |
     | Houses        | "Houses", "Yearly values", "Valuations", "Insights"                     |
-    | Debts         | "Debts", "Yearly totals", "Statements", "Insights"                      |
+    | Debts         | "Debts", "Yearly totals", "Balances", "Insights"                      |
     | Expenses      | "Yearly totals", "Expenses", "Insights"                                 |
     | Transactions  | "Accounts", "Categories", "Rules", "Yearly totals", "Transactions", "Insights", "Budgets" |
 
@@ -83,7 +83,7 @@ Scenario: One panel per tab
   Given the Income page with the job "Example Employer" and a paycheck for 2026-10
   When the user selects the tab "Yearly totals"
   Then only the panel "Yearly totals" is shown
-  And the panels "Jobs" and "Paychecks and statements" are not shown
+  And the panels "Jobs" and "Entries" are not shown
 
 @AC-1.3
 Scenario: Pages without tabs stay as they are
@@ -96,7 +96,7 @@ Each panel shall keep its title, header button, empty notes, columns, filters an
 ```gherkin
 @AC-2.1
 Scenario: Buttons stay in their panel
-  When the user opens the tab "Paychecks and statements" of Income
+  When the user opens the tab "Entries" of Income
   Then the header of its panel shows the button "Add entry"
   When the user opens the tab "Jobs"
   Then the header of its panel shows the button "Add job"
@@ -104,7 +104,7 @@ Scenario: Buttons stay in their panel
 @AC-2.2
 Scenario: Filters stay with their table
   Given a filter on the column Job of the paychecks table
-  When the user selects the tab "Jobs" and back to "Paychecks and statements"
+  When the user selects the tab "Jobs" and back to "Entries"
   Then the filter is still set (CSD-028 REQ-13)
 
 @AC-2.3
@@ -149,16 +149,16 @@ While a project is open, the app shall keep the selected tab of each page when t
 ```gherkin
 @AC-4.1
 Scenario: Adding an entry keeps the tab
-  Given the Income page with the tab "Paychecks and statements" selected
+  Given the Income page with the tab "Entries" selected
   When the user adds a paycheck of 3000.00 for 2026-10
-  Then the tab "Paychecks and statements" is still selected
+  Then the tab "Entries" is still selected
   And the new paycheck is listed
 
 @AC-4.2
 Scenario: Switching pages keeps the tab
-  Given the tab "Statements" is selected on Debts
+  Given the tab "Balances" is selected on Debts
   When the user opens "Bank accounts" and then "Debts"
-  Then the tab "Statements" is selected on Debts
+  Then the tab "Balances" is selected on Debts
 
 @AC-4.3
 Scenario: Nothing is stored
@@ -196,8 +196,8 @@ When the user selects a tab with the mouse, or moves between the tabs with the l
 ```gherkin
 @AC-6.1
 Scenario: Mouse
-  When the user clicks the tab "Entries" on Bank accounts
-  Then the tab "Entries" is selected, its panel is shown and the panels "Accounts" and "Yearly totals" are hidden
+  When the user clicks the tab "Balances" on Bank accounts
+  Then the tab "Balances" is selected, its panel is shown and the panels "Accounts" and "Yearly totals" are hidden
 
 @AC-6.2
 Scenario: Arrow keys wrap around
@@ -207,7 +207,7 @@ Scenario: Arrow keys wrap around
 
 @AC-6.3
 Scenario: Insights shows fresh figures
-  Given the user changed the 2026 balance of a statement on the tab "Statements"
+  Given the user changed the 2026 balance of a statement on the tab "Balances"
   When the user selects the tab "Insights"
   Then the chart shows the changed figure (CSD-025 AC-15.3)
 
@@ -224,7 +224,7 @@ The label of a tab shall be the title of its panel, so the tabs need no text of 
 Scenario: Dutch
   Given the language is Dutch
   When the user opens Income
-  Then the tab labels are the Dutch titles of the panels "Jobs", "Yearly totals" and "Paychecks and statements" and of "Insights"
+  Then the tab labels are the Dutch titles of the panels "Jobs", "Yearly totals" and "Entries" and of "Insights"
 ```
 
 ## 5. Interfaces and contracts
@@ -246,6 +246,7 @@ No Rust command, IPC payload or project file field changes (NG-1, NG-3); Rust st
 - None.
 
 ## 9. Changelog
+- 0.6 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 0.5 (20/12/2026): The page Household has no tabs (AC-1.3, CSD-041, GitHub issue 18). Back to `draft` until re-approved.
 - 0.4 (22/11/2026): The Transactions page has a seventh tab "Budgets", right of "Insights" (REQ-1, AC-1.1, AC-5.3; CSD-037 REQ-1, GitHub issue 82). Back to `draft` until re-approved.
 - 0.3 (22/11/2026): The tab "Categories" of Transactions also holds the panel "Spending per category" of CSD-032 REQ-35 above the Categories panel (REQ-2, AC-2.3), following CSD-032 v0.47. GitHub issue 78, owner request. Back to `draft` until re-approved.

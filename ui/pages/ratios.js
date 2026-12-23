@@ -78,7 +78,7 @@ function infoButton(label, text) {
 function renderTable(years, { expensesUnavailable = false } = {}) {
   closeInfo();
   $('ratios-head').replaceChildren(
-    h('tr', {}, h('th', { scope: 'col' }, ''), ...years.map((row) => h('th', { scope: 'col', class: 'num' }, yearLabel(row)))),
+    h('tr', {}, h('th', { scope: 'col' }, h('span', { class: 'panel-title' }, t('Ratios per year'))), ...years.map((row) => h('th', { scope: 'col', class: 'num' }, yearLabel(row)))),
   );
   const rows = GROUPS.flatMap(([title, items]) => [
     // The title is its own sticky cell; one spanning cell would scroll away with the years.
@@ -103,6 +103,8 @@ function renderTable(years, { expensesUnavailable = false } = {}) {
 /** Loads the figures from Rust and shows them, or the note when there is nothing yet. */
 export async function reloadRatios() {
   const { years, expenses_unavailable: expensesUnavailable = false } = await invoke('get_ratios');
+  // The title is in the row of years; above the note only when there is no table (CSD-018 REQ-1).
+  $('ratios-header').hidden = years.length > 0;
   $('ratios-empty').hidden = years.length > 0;
   $('ratios-table').hidden = years.length === 0;
   if (years.length > 0) renderTable(years, { expensesUnavailable });

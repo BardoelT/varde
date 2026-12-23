@@ -1051,7 +1051,8 @@ fn test_csd006_income_insights_over_ipc() {
     assert_eq!(years.last().unwrap()["is_partial"], true);
     // CSD-025 section 5: the axis, the pieces and the labels come with the series.
     assert_eq!(years[0]["growth_label"], "–");
-    assert_eq!(years[0]["marker"], Value::Null);
+    assert_eq!(years[0]["marker"]["value"], "4000.00");
+    assert_eq!(years[0]["after_pension"], "4000.00");
     // CSD-006 REQ-20 to REQ-23: the job series come with the years.
     let series = insights["job_series"].as_array().unwrap();
     assert_eq!(series.len(), 1);

@@ -3,8 +3,8 @@ id: CSD-028
 title: Filters in the statement tables
 status: approved
 owner: Thijs Bardoel
-version: 0.10
-last_updated: 07/12/2026
+version: 0.11
+last_updated: 23/12/2026
 related: [CSD-001, CSD-005, CSD-009, CSD-011, CSD-013, CSD-015, CSD-022, CSD-024, CSD-027]
 ---
 
@@ -42,9 +42,9 @@ Every area keeps a growing table of records: paychecks, investment statements, b
 | Page | Statement table | Entity filter |
 |---|---|---|
 | Income | Paychecks | Job |
-| Investments | Investment statements | Account |
-| Bank accounts | Bank entries | Account |
-| Debts | Debt statements | Debt |
+| Investments | Investment balances | Account |
+| Bank accounts | Bank balances | Account |
+| Debts | Debt balances | Debt |
 | Houses | House valuations | House |
 | Expenses | Expenses | Category |
 
@@ -465,6 +465,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-3 (resolved in v0.1): Live or explicit apply? Answer: live, with no Apply button (REQ-2).
 
 ## 9. Changelog
+- 0.11 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 0.10 (07/12/2026): the Rules table of CSD-032 REQ-36 reuses the filter button, panel and "no matches" state without being a statement table (NG-0b); nothing else changes. GitHub issue 109. Back to `draft` until re-approved.
 - 0.9 (17/11/2026): Typed filter fields are applied after a short pause in the typing and only when the request changed (REQ-2); nothing else changes. Back to `draft` until re-approved.
 - 0.8 (16/11/2026): the Transactions list also filters on the text of the counterparty and the description (NG-2, CSD-032 REQ-15). Owner request. Back to `draft` until re-approved.

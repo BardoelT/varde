@@ -1455,6 +1455,7 @@
     ],
     "years": [
       {
+        "after_pension": "38000.00",
         "bonus": "2000.00",
         "entry_count": 1,
         "gross_salary": "36000.00",
@@ -1477,7 +1478,11 @@
             "total_gross": "38000.00"
           }
         ],
-        "marker": null,
+        "marker": {
+          "label": "38.00k",
+          "value": "38000.00"
+        },
+        "pension_saved": "0.00",
         "pieces": [
           {
             "hangs": false,
@@ -1498,6 +1503,7 @@
         "year": 2023
       },
       {
+        "after_pension": "43000.00",
         "bonus": "2000.00",
         "entry_count": 2,
         "gross_salary": "41000.00",
@@ -1531,7 +1537,11 @@
             "total_gross": "3000.00"
           }
         ],
-        "marker": null,
+        "marker": {
+          "label": "43.00k",
+          "value": "43000.00"
+        },
+        "pension_saved": "0.00",
         "pieces": [
           {
             "hangs": false,
@@ -1552,6 +1562,7 @@
         "year": 2024
       },
       {
+        "after_pension": "48100.00",
         "bonus": "2500.00",
         "entry_count": 2,
         "gross_salary": "43200.00",
@@ -1585,7 +1596,11 @@
             "total_gross": "6100.00"
           }
         ],
-        "marker": null,
+        "marker": {
+          "label": "48.10k",
+          "value": "48100.00"
+        },
+        "pension_saved": "0.00",
         "pieces": [
           {
             "hangs": false,
@@ -1613,11 +1628,12 @@
         "year": 2025
       },
       {
+        "after_pension": "7600.00",
         "bonus": "1000.00",
         "entry_count": 2,
         "gross_salary": "6600.00",
-        "growth_label": "–",
-        "growth_percent": null,
+        "growth_label": "-84.20%",
+        "growth_percent": "-84.20",
         "holiday_pay": "0.00",
         "is_partial": true,
         "job_pieces": [
@@ -1635,7 +1651,11 @@
             "total_gross": "7600.00"
           }
         ],
-        "marker": null,
+        "marker": {
+          "label": "7.60k",
+          "value": "7600.00"
+        },
+        "pension_saved": "0.00",
         "pieces": [
           {
             "hangs": false,
@@ -4827,6 +4847,7 @@
   ],
   "yearly_totals": [
     {
+      "after_pension": "7600.00",
       "bonus": "1000.00",
       "current": true,
       "entry_count": 2,
@@ -4842,6 +4863,7 @@
       "year": 2026
     },
     {
+      "after_pension": "48100.00",
       "bonus": "2500.00",
       "current": false,
       "entry_count": 2,
@@ -4857,6 +4879,7 @@
       "year": 2025
     },
     {
+      "after_pension": "43000.00",
       "bonus": "2000.00",
       "current": false,
       "entry_count": 2,
@@ -4872,6 +4895,7 @@
       "year": 2024
     },
     {
+      "after_pension": "38000.00",
       "bonus": "2000.00",
       "current": false,
       "entry_count": 1,

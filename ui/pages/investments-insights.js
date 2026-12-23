@@ -19,7 +19,7 @@ const legendItems = () => [
 ];
 
 function describe(row) {
-  if (row.statement_count === 0) return t('{year}: no statements', { year: yearLabel(row) });
+  if (row.statement_count === 0) return t('{year}: no balances', { year: yearLabel(row) });
   const amount = formatAmount(row.capital_growth);
   const growth = isNegative(row.capital_growth) ? t('{amount} (negative)', { amount }) : amount;
   return t('{year}: opening balance {opening}, net deposits {deposits}, capital growth {growth}, growth {percent}, closing balance {closing}', {
@@ -47,7 +47,7 @@ function tooltipContent(row) {
         ];
   return [
     h('div', { class: 'tip-title' }, yearLabel(row)),
-    row.statement_count === 0 ? h('div', { class: 'tip-note' }, t('No statements')) : null,
+    row.statement_count === 0 ? h('div', { class: 'tip-note' }, t('No balances')) : null,
     h('dl', {}, ...rows),
   ].filter(Boolean);
 }

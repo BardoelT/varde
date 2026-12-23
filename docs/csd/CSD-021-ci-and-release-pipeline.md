@@ -3,8 +3,8 @@ id: CSD-021
 title: CI and release pipeline
 status: approved
 owner: Thijs Bardoel
-version: 0.16
-last_updated: 15/12/2026
+version: 0.18
+last_updated: 23/12/2026
 related: [CSD-000, CSD-023, CSD-038]
 ---
 
@@ -30,7 +30,7 @@ The pipeline and the toolchain it uses also go out of date: the release run of 2
 - NG-4: (removed in v0.7) Updating from inside the app is now CSD-023. Key rotation for the update signature, release channels and `tauri-action` stay out.
 - NG-5: Releases from pre-release tags such as `v0.1.0-rc1`.
 - NG-6: (removed in v0.5) The strict CSP is set in `src-tauri/tauri.conf.json` (OQ-1 resolved). It is not a requirement of this pipeline.
-- NG-7: Checks on pull requests or on pushes to any branch. The owner runs them locally before tagging, and the release run repeats them. Dependabot pull requests get no check run either; the owner runs the checks locally before merging them.
+- NG-7: Checks on pull requests or on pushes to any branch. The owner runs them locally before tagging, and the release run repeats them. Dependabot pull requests get no check run either; the owner runs the checks locally before merging them. GitHub's CodeQL code scanning is not one of these checks: it is a repository setting (GitHub issue 122) and does run on pull requests and on `main`.
 - NG-8: Merging anything into `main` automatically, and raising the pinned Rust or Node version automatically. The dependency check merges only into `maintenance` (REQ-21); the owner merges `maintenance` into `main`. The toolchain check only reports.
 
 ## 3. Definitions
@@ -43,7 +43,7 @@ The pipeline and the toolchain it uses also go out of date: the release run of 2
 | **Dependency check** | The weekly run of Dependabot (`.github/dependabot.yml`) over three ecosystems: `github-actions`, `cargo` and `npm`. |
 | **Maintenance flow** | The workflow `.github/workflows/maintenance-flow.yml`: it merges Dependabot pull requests into `maintenance`, keeps one pull request from `maintenance` into `main` open, and merges `main` into `maintenance` whenever `main` moves. |
 | **Toolchain check** | The workflow `.github/workflows/toolchain-check.yml`, which compares the pinned Rust version (`rust-toolchain.toml`) and the pinned Node version (`release.yml`) with the latest stable Rust release and the latest Node LTS release. |
-| **Updater key** | The minisign key pair that signs the update archive. The public key is in `tauri.conf.json` (CSD-023 CON-3), the private key and its password are the Actions secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. It is separate from Apple signing. |
+| **Updater key** | The minisign key pair that signs the update archive. The public key is in `tauri.conf.json` (CSD-023 CON-3), the private key and its password are the secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` of the release environment (REQ-24). It is separate from Apple signing. |
 
 ## 4. Requirements
 
@@ -258,7 +258,7 @@ The pipeline shall use no secret other than the token GitHub provides to the wor
 ```gherkin
 @AC-10.1
 Scenario: A run with the updater key secrets completes
-  Given a repository whose only Actions secrets are "TAURI_SIGNING_PRIVATE_KEY" and "TAURI_SIGNING_PRIVATE_KEY_PASSWORD"
+  Given a repository whose only secrets are "TAURI_SIGNING_PRIVATE_KEY" and "TAURI_SIGNING_PRIVATE_KEY_PASSWORD" of the environment "release"
   When a release run starts
   Then it completes without a missing-secret error
 
@@ -493,6 +493,23 @@ Scenario: The merge cannot be made
   And "maintenance" is as it was
 ```
 
+**REQ-24: The updater key is in the release environment** *(ubiquitous)*
+The repository shall keep the two updater key secrets only in the environment `release`, which only tags matching `v*` can use and whose jobs wait until the owner approves them. Every job that reads the key shall run in that environment (GitHub issue 122).
+
+```gherkin
+@AC-24.1
+Scenario: Only a release tag reaches the key
+  Given a workflow run for a branch with a job in the environment "release"
+  When the run reaches that job
+  Then the job is refused and reads no secret
+
+@AC-24.2
+Scenario: A release waits for the owner
+  Given a release tag is pushed
+  When the run reaches a job in the environment "release"
+  Then the job does not start until the owner approves it
+```
+
 ## 5. Interfaces and contracts
 - `.github/workflows/release.yml`: the release workflow. It runs on tags matching `v[0-9]+.[0-9]+.[0-9]+` and holds the check jobs and the release job. There is no workflow for pull requests or pushes.
 - `.github/dependabot.yml`: one weekly entry (Sunday) each for `github-actions`, `cargo` (`/`, where `Cargo.lock` lives) and `npm` (`/`). Each entry has one group for all its updates and `target-branch: maintenance`. Dependabot is a GitHub service, not a workflow, so it is not run on a runner.
@@ -503,6 +520,7 @@ Scenario: The merge cannot be made
 - `deny.toml`: the allowed licences for `cargo deny`, checked for the two macOS targets only.
 - `src-tauri/tauri.conf.json`: `bundle.active` is `true`, the targets are `dmg` and `app`, `bundle.createUpdaterArtifacts` is `true`, and `plugins.updater` holds the public key and the endpoint (CSD-023 section 5).
 - The build runs `cargo tauri build --target universal-apple-darwin --bundles dmg,app -- --locked` with the two updater key secrets in its environment. A `jq` step writes `latest.json`: `{ "version", "notes": "", "pub_date", "platforms": { "darwin-aarch64": { "signature", "url" }, "darwin-x86_64": { "signature", "url" } } }`. `tauri-action` is not used.
+- The jobs `guard`, `build-macos` and `build-windows` name `environment: release`. The owner approves them in two steps: the guard, then both builds (REQ-24). The environment, its tag rule, its reviewer and its secrets are repository settings, not files.
 - GitHub serves `releases/latest/download/` only for a published release, so a draft is invisible to installed apps until the owner publishes it.
 
 ## 6. Constraints
@@ -527,6 +545,7 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 | AC-4.1, AC-7.1, AC-8.1, AC-9.1 | Push the first real tag. Open the draft release, check the file names (dmg, archive, `.sig`, `latest.json`), run `lipo -archs` on the app binary, push the tag again. |
 | AC-8.2, AC-11.1, AC-12.1 | On the first real tag: read `latest.json` in the draft, verify the `.sig` with the public key (`minisign -V`), and after publishing fetch the endpoint URL. The CSD-023 checklist covers the install itself. |
 | AC-10.1, AC-10.2 | Confirm the repository has only the two updater key secrets, the run completes, and read the log for the key and the password. |
+| AC-24.1, AC-24.2 | Read the environment's settings. On the first tag: check that the run waits for approval. |
 | AC-13.1 | Push a throwaway tag on a scratch fork without one of the secrets and read the run. |
 
 | AC-14.1, AC-14.2, AC-14.3, AC-15.1, AC-17.1 | Merge the config, start "Check for updates" for each ecosystem on GitHub and read the pull requests, their target branch and the `uses:` lines. Wait one Sunday for the scheduled run. |
@@ -543,6 +562,8 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 - OQ-4: (resolved 02/12/2026) The toolchain check compares the Node pin with the latest LTS release, not the latest Current, so an odd-numbered release never triggers an issue.
 
 ## 9. Changelog
+- 0.18 (23/12/2026): The updater key moves from the repository's secrets to the `release` environment, limited to `v*` tags and approved by the owner (new REQ-24, AC-24.1, AC-24.2; definition, AC-10.1, sections 5 and 7). GitHub issue 122. Requested by the owner.
+- 0.17 (23/12/2026): NG-7 says that CodeQL code scanning, turned on as a repository setting (GitHub issue 122), is not one of the checks it excludes. Approved by the owner.
 - 0.16 (15/12/2026): The weekly dependency check runs on Sunday instead of Monday (dependabot.yml, flow, AC-14.1 to AC-14.3 wording, section 5, section 7). The toolchain check keeps its Monday 06:00 UTC schedule. Requested by the owner, who approved the change.
 - 0.15 (15/12/2026): REQ-23 and section 5 now say how `maintenance` follows `main`: a fast-forward when it holds nothing of its own, because the merges API made an empty merge commit in the first run, which left `maintenance` one commit ahead of `main` with the same content. Requested by the owner, who approved the change.
 - 0.14 (15/12/2026): `maintenance` follows `main`: the maintenance flow merges `main` into `maintenance` on every push to `main` (new REQ-23, AC-23.1 to AC-23.3, definition, flow, section 5, section 7). A `maintenance` branch that lagged behind a release built dependency updates, and a project file saved by the newer release could not be opened with it. The flow runs with the token it already has, so a merge that conflicts or changes a workflow file fails visibly and stays for the owner. Requested by the owner, who approved the change.

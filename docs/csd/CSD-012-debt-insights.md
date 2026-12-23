@@ -3,8 +3,8 @@ id: CSD-012
 title: Debt insights
 status: approved
 owner: Thijs Bardoel
-version: 1.6
-last_updated: 18/11/2026
+version: 1.7
+last_updated: 23/12/2026
 related: [CSD-000, CSD-010, CSD-011, CSD-025, CSD-026, CSD-035]
 ---
 
@@ -359,7 +359,7 @@ Scenario: A deleted debt leaves the legend
 ```
 
 **REQ-10: Details of a year** *(event-driven)*
-When the user hovers over or moves keyboard focus to a year, the Insights tab shall show a tooltip with the year, its rows in the order the bar shows them, top to bottom (one row per segment with the debt's swatch, full name and balance, the highest segment first, which is the last in stacking order, then the Total debt row, then the Repaid row, a dash for none), no number of statements, for the current year that it is partial and for a year without statements the note "No statements", beside the year's bar as CSD-025 places a tooltip, and shall give the same values to screen readers, also without a number of statements.
+When the user hovers over or moves keyboard focus to a year, the Insights tab shall show a tooltip with the year, its rows in the order the bar shows them, top to bottom (one row per segment with the debt's swatch, full name and balance, the highest segment first, which is the last in stacking order, then the Total debt row, then the Repaid row, a dash for none), no number of statements, for the current year that it is partial and for a year without statements the note "No balances", beside the year's bar as CSD-025 places a tooltip, and shall give the same values to screen readers, also without a number of statements.
 
 ```gherkin
 @AC-10.1
@@ -408,7 +408,7 @@ Scenario: Year without a bar
   Given the year 2023 has no statements
   When the user hovers over its slot
   Then the tooltip is centred over that slot
-  And it shows the note "No statements" and no debt rows
+  And it shows the note "No balances" and no debt rows
   And it shows no row with a number of statements
 
 @AC-10.8
@@ -508,7 +508,7 @@ While at least one debt exists but no statement, the Insights tab shall show a n
 Scenario: Debts without statements
   Given a project with one debt and no statements
   When the user opens the Insights tab
-  Then the note "No statements yet. The chart appears once there is a statement." is shown
+  Then the note "No balances yet. The chart appears once there is a balance." is shown
   And no chart is drawn
 ```
 
@@ -584,6 +584,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 None.
 
 ## 9. Changelog
+- 1.7 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 1.6 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 1.5 (04/11/2026): The repaid amount follows CSD-011 v3.3: a debt with no earlier statement starts from its opening amount, so a year with statements always has a repaid amount (the example in section 5 shows 0.00 for 2025); only a year without statements has repaid none (REQ-5). The scenarios use the shorthand of CSD-011 and keep their figures. Back to `draft` until re-approved.
 - 1.4 (04/11/2026): Wording follows the UI; no behaviour change: the tooltip dash for repaid none is "–" (en dash). Back to `draft` until re-approved.

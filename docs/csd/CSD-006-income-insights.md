@@ -3,9 +3,9 @@ id: CSD-006
 title: Income insights
 status: approved
 owner: Thijs Bardoel
-version: 1.5
-last_updated: 11/12/2026
-related: [CSD-000, CSD-001, CSD-002, CSD-003, CSD-004, CSD-007, CSD-025, CSD-035]
+version: 1.7
+last_updated: 23/12/2026
+related: [CSD-000, CSD-001, CSD-002, CSD-003, CSD-004, CSD-007, CSD-025, CSD-035, CSD-040, CSD-041]
 ---
 
 # CSD-006: Income insights
@@ -21,13 +21,14 @@ The Income page lists jobs, paychecks and a table of yearly totals, but a table 
 - A yearly stacked bar chart over all jobs, with growth per year and a tooltip.
 - A toggle on that chart between the split by pay component and the split by job (REQ-19 to REQ-24).
 - Its empty states.
+- Gross after pension on the chart, in both views (REQ-25 to REQ-28, CSD-040).
 
 ### 2.2 Non-goals
 - NG-1: A monthly view, or any granularity other than a calendar year.
 - NG-2: A job filter, and growth per job. (The breakdown per job is in scope from v1.5, REQ-19 to REQ-24.)
 - NG-8: A split of a job's segment into salary, holiday pay and bonus in the by-job view, and remembering the chosen view between visits.
 - NG-3: Summary growth figures such as the compound annual growth rate, and forecasts (CSD-001 NG-4).
-- NG-4: Like-for-like comparison of the current year to date with the same months of last year.
+- NG-4: (withdrawn in v1.7, see REQ-29.)
 - NG-5: Click-through, zooming, or exporting the chart.
 - NG-6: Charts on the Dashboard (CSD-004 NG-2 stays) or on the Net worth page, which has its own chart (CSD-017).
 - NG-7: A chart library or any other new dependency.
@@ -40,6 +41,7 @@ The Income page lists jobs, paychecks and a table of yearly totals, but a table 
 | **Growth** | The change in total gross of a year against the year before, in percent, with two decimals (CSD-000 CON-8). |
 | **Job series** | The pieces of one job in the by-job view: its total gross per year. Its name is the employer, or "Employer (Title)" when another job with an entry has the same employer, or "Employer (dd/mm/yyyy)" with the start date when the title is the same too (REQ-20). |
 | **View** | What the stacked bars are split into: **By pay component** (gross salary, holiday pay, bonus; the default) or **By job**. |
+| **Saved amount, gross after pension** | As in CSD-040 section 3, for the persons shown (CSD-041). |
 | **Entry** | A paycheck of a monthly job or an annual statement of a yearly job (CSD-001). |
 
 ## 4. Requirements
@@ -187,7 +189,7 @@ Scenario Outline: Growth per year
 ```
 
 **REQ-6: No growth available** *(unwanted behaviour)*
-If a year is the first in the series, is partial, has no entries, or follows a year with total gross 0.00, then the app shall give it no growth.
+If a year is the first in the series, has no entries, or has nothing to compare with (a total gross of 0.00 in the year before, or for the current year in the months compared, REQ-29), then the app shall give it no growth.
 
 ```gherkin
 @AC-6.1
@@ -198,9 +200,9 @@ Scenario: First year has no growth
   Then the year 2024 has no growth
 
 @AC-6.2
-Scenario: Current year has no growth
+Scenario: Current year without entries has no growth
   Given today is 26/10/2026
-  And the total gross of 2025 is 34480.00 and of 2026 so far 28000.00
+  And there are entries in 2025 and none in 2026
   When the insights are requested
   Then the year 2026 has no growth
 
@@ -210,6 +212,43 @@ Scenario: Year after a gap has no growth
   And there are entries in 2022 and 2024 but none in 2023
   When the insights are requested
   Then the years 2023 and 2024 have no growth
+```
+
+**REQ-29: Growth of the current year** *(state-driven)*
+While a year is the current year and has entries, the app shall calculate its growth as in REQ-5 over these amounts: if neither the current year nor the year before has an annual statement, the total gross of the current year against the total gross of the paychecks of the year before from January up to and including the latest month with a paycheck in the current year; otherwise the total gross of the current year against that of the whole year before. The entries are those of the persons shown (CSD-041), over all their jobs.
+
+```gherkin
+@AC-29.1
+Scenario: Paychecks only compare the same months
+  Given today is 26/10/2026
+  And 2025 has a paycheck of 3000.00 in every month
+  And 2026 has a paycheck of 3300.00 in January up to and including September
+  When the insights are requested
+  Then the growth of 2026 is 10.00
+
+@AC-29.2
+Scenario: An annual statement compares with the whole year before
+  Given today is 26/10/2026
+  And 2025 has an annual statement of 40000.00
+  And 2026 has a paycheck of 3000.00 in January up to and including September
+  When the insights are requested
+  Then the growth of 2026 is -32.50
+
+@AC-29.3
+Scenario: A mix compares with the whole year before
+  Given today is 26/10/2026
+  And 2025 has a paycheck of 3000.00 in every month and an annual statement of 4000.00 from another job
+  And 2026 has a paycheck of 3000.00 in January up to and including September
+  When the insights are requested
+  Then the growth of 2026 is -32.50
+
+@AC-29.4
+Scenario: No paycheck in the same months gives no growth
+  Given today is 26/10/2026
+  And 2025 has paychecks from October only
+  And 2026 has paychecks in January up to and including September
+  When the insights are requested
+  Then the year 2026 has no growth
 ```
 
 **REQ-7: Chart** *(ubiquitous)*
@@ -246,7 +285,7 @@ Scenario: Current year is marked
 ```
 
 **REQ-8: Growth labels** *(ubiquitous)*
-The Insights tab shall show the growth of each year with a growth value next to its bar as "+x.xx%" or "-x.xx%", "0.00%" for no change (also for a decrease that rounds to 0.00, without a sign) and "–" for no growth, using the negative colour only for decreases.
+The Insights tab shall show the growth of each year with a growth value as a second line under its year label, as "+x.xx%" or "-x.xx%", "0.00%" for no change (also for a decrease that rounds to 0.00, without a sign) and "–" for no growth, using the negative colour only for decreases.
 
 ```gherkin
 @AC-8.1
@@ -533,7 +572,7 @@ Scenario: The name is plain text
 ```
 
 **REQ-22: Growth in the by-job view** *(ubiquitous)*
-In the view By job the Insights tab shall show the growth of each year above its bar exactly as REQ-5, REQ-6 and REQ-8 give it for the total gross. There is no growth per job.
+In the view By job the Insights tab shall show the growth of each year under its year label exactly as REQ-5, REQ-6 and REQ-8 give it for the total gross. There is no growth per job.
 
 ```gherkin
 @AC-22.1
@@ -590,6 +629,76 @@ Scenario: Deleting a job does not recolour the others
   Then "Example Agency" still has the colour of slot 1
 ```
 
+**REQ-25: Marker at gross after pension** *(ubiquitous)*
+In both views the Insights tab shall draw for every year with entries the marker of CSD-025 REQ-7 at the year's gross after pension, so at the total gross in a year without a pension saving. A year without entries has no marker, also when it has a pension saving. The growth percentage stays that of the total gross (REQ-5).
+
+```gherkin
+@AC-25.1
+Scenario: A year with a saving
+  Given 2025 has total gross 50000.00 and a saved amount of 5000.00
+  When the user opens the Insights tab
+  Then the 2025 bar has a marker at 45000.00 with the short label of 45000.00
+
+@AC-25.2
+Scenario: A year without a saving
+  Given 2024 has total gross 40000.00 and no pension saving
+  When the user opens the Insights tab
+  Then the 2024 bar has a marker at 40000.00
+
+@AC-25.3
+Scenario: A year without entries
+  Given 2023 has no entries and a pension saving of 1000.00
+  Then 2023 has no marker
+
+@AC-25.4
+Scenario: Both views
+  When the user switches to "By job"
+  Then the markers stay where they are
+```
+
+**REQ-26: Pension saved hangs from the top** *(event-driven)*
+When a year with entries has a gross after pension below its total gross, the Insights tab shall draw in both views one piece that hangs from the total gross down to the marker, in the negative colour, as a capital loss does on the Investments chart (CSD-007 REQ-7). It is not divided over the pay components or the jobs.
+
+```gherkin
+@AC-26.1
+Scenario: Hanging piece
+  Given 2025 has total gross 50000.00 and a saved amount of 5000.00
+  When the user opens the Insights tab
+  Then a piece hangs from 50000.00 down to 45000.00 in the negative colour
+
+@AC-26.2
+Scenario: No saving, no piece
+  Given 2024 has no pension saving
+  Then the 2024 bar has no hanging piece
+```
+
+**REQ-27: Legend and tooltip** *(ubiquitous)*
+The legend shall have the item "Gross after pension" for the marker, and the item "Pension saved" only when a year of the series has a hanging piece. The tooltip of a year with entries shall show, after "Total gross", the row "Pension saved" (only in a year with a saved amount, with the whole saved amount) and the row "Gross after pension", and then "Growth". The accessible label of the year shall name the same figures.
+
+```gherkin
+@AC-27.1
+Scenario: Tooltip rows
+  Given 2025 has total gross 50000.00 and a saved amount of 5000.00
+  When the user hovers over the 2025 bar
+  Then after "Total gross" the rows are "Pension saved" 5000.00, "Gross after pension" 45000.00 and "Growth"
+
+@AC-27.2
+Scenario: A project without pension savings
+  Given no pension saving
+  Then the legend has "Gross after pension" and no "Pension saved"
+```
+
+**REQ-28: Whose figures** *(state-driven)*
+While the person filter is "Household", the saved amounts and the gross after pension shall be summed as CSD-040 REQ-15 does, and while one person is selected they shall be that person's.
+
+```gherkin
+@AC-28.1
+Scenario: One person selected
+  Given "Alex" saved 2000.00 and "Sam" saved 5000.00 in 2026
+  When the user selects "Sam"
+  Then "Pension saved" of 2026 is 5000.00
+```
+
 ## 5. Interfaces and contracts
 
 Command: `get_income_insights()` returns the series, oldest year first:
@@ -599,7 +708,7 @@ Command: `get_income_insights()` returns the series, oldest year first:
   "years": [
     { "year": 2024, "gross_salary": "30000.00", "holiday_pay": "2400.00", "bonus": "0.00", "total_gross": "32400.00", "entry_count": 12, "is_partial": false, "growth_percent": null },
     { "year": 2025, "gross_salary": "31000.00", "holiday_pay": "2480.00", "bonus": "1000.00", "total_gross": "34480.00", "entry_count": 12, "is_partial": false, "growth_percent": "6.42" },
-    { "year": 2026, "gross_salary": "26000.00", "holiday_pay": "0.00", "bonus": "0.00", "total_gross": "26000.00", "entry_count": 10, "is_partial": true, "growth_percent": null }
+    { "year": 2026, "gross_salary": "26000.00", "holiday_pay": "0.00", "bonus": "0.00", "total_gross": "26000.00", "entry_count": 10, "is_partial": true, "growth_percent": "-24.59" }
   ]
 }
 ```
@@ -619,6 +728,8 @@ The same command also returns `job_series` and, per year, the pieces and amounts
 ```
 
 The job series appear in the order of REQ-20, `job_pieces` use the piece format of CSD-025 section 5, and `job_totals` carry the amounts for the tooltip.
+
+From v1.6 each year also carries `pension_saved`, `after_pension` and, in a year with entries, `marker` (`{ "value", "label" }`, CSD-025 section 5). The hanging piece is the last of `pieces` and of `job_pieces`, with the series `pension` and `hangs` true. The axis ticks include the markers (CSD-025 REQ-3).
 
 `entry_count` stays in the payload (Rust-side use and tests) but the frontend does not display it, not in the tooltip and not elsewhere. `years` is empty when there are no entries. `growth_percent` is a decimal string with two decimals or `null`. Amounts are decimal strings. The text of the short axis labels is built by Rust and delivered with the series, and the frontend only displays it (format: CSD-025). Rust decides "today" (local time), the years, the partial flag and the growth, and the frontend only displays what it receives.
 
@@ -649,6 +760,8 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 None. (The colour slot of a job is stored in the project file, owner decision of 11/12/2026: CSD-001 REQ-33, CSD-002 REQ-38.)
 
 ## 9. Changelog
+- 1.7 (23/12/2026): The current year gets a growth (GitHub issue 131): against the same months of last year when both years hold paychecks only, else against the whole of last year (new REQ-29, REQ-6 and AC-6.2 changed, NG-4 withdrawn). Approved by the owner.
+- 1.6 (23/12/2026): Gross after pension on the chart: a marker on every year with entries, a hanging "Pension saved" piece, legend and tooltip rows (new REQ-25 to REQ-28). The growth percentage moves under the year label, so it does not collide with the marker label (REQ-8, REQ-22; GitHub issue 133). Approved by the owner.
 - 1.5 (11/12/2026): The chart gets a toggle between the split by pay component and the split by job (GitHub issue 107): NG-2 narrowed, NG-8, REQ-19 to REQ-24, the job series in the command payload. A job's colour is a slot stored on the job (CSD-001 v2.3 REQ-33, CSD-002 v3.7 REQ-38, owner decision). Back to `draft` until re-approved.
 - 1.4 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 1.3 (03/11/2026): The copies of the look, size and motion text are gone; this CSD points to CSD-025 (REQ-13 to REQ-15 removed in favour of CSD-025 REQ-9 and REQ-10, REQ-16 and REQ-17 reduced to the pointer and the legend items, AC-16.x and AC-17.1, 17.2 removed). Back to `draft` until re-approved.

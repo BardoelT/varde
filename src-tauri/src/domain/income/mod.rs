@@ -19,7 +19,7 @@ mod pension_tests;
 mod tests;
 
 pub use entry::{AnnualStatement, Entry, Paycheck, PaycheckPrefill};
-pub use insights::{IncomeInsightsYear, IncomeJobSeries};
+pub use insights::{add_pension, IncomeInsightsYear, IncomeJobSeries};
 pub use job::{Job, JobId, JobInput};
 pub use pension::{parse_saving_amount, PensionSaving, PensionSavingId, PensionSavingInput};
 pub use pension_totals::{what_if, yearly_rows, WhatIf, YearRow};

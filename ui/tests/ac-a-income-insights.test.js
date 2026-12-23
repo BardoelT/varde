@@ -64,7 +64,7 @@ test('test_csd006_ac_1_1_the_first_tab_is_shown_first', async () => {
   assert.equal(app.isShown(app.$('income-jobs')), true);
   assert.equal(app.isShown(app.$('income-insights')), false);
   const titles = app.overviewTitles('income');
-  assert.deepEqual(titles, ['Jobs', 'Yearly totals', 'Paychecks and statements']);
+  assert.deepEqual(titles, ['Jobs', 'Yearly totals', 'Entries']);
   app.close();
 });
 
@@ -105,7 +105,7 @@ test('test_csd006_ac_7_1_stacked_bars_per_year', async () => {
     assert.deepEqual(pieces(group).map((piece) => piece.dataset.legend), data.years[index].pieces.map((p) => p.series), `${data.years[index].year}: stacked from the pieces received`);
   });
   assert.deepEqual(pieces(drawn[2]).map((piece) => piece.dataset.legend), ['salary', 'holiday', 'bonus'], 'gross salary, holiday pay and bonus, bottom to top');
-  assert.deepEqual([...legend.querySelectorAll('li')].map((item) => app.text(item)), ['Gross salary', 'Holiday pay', 'Bonus']);
+  assert.deepEqual([...legend.querySelectorAll('li')].map((item) => app.text(item)), ['Gross salary', 'Holiday pay', 'Bonus', 'Gross after pension']);
   app.close();
 });
 
@@ -156,7 +156,7 @@ test('test_csd006_ac_8_2_only_decreases_are_red', async () => {
     ],
   };
   const { app, chart } = await openInsights(series);
-  const [, decrease, increase] = [...chart.querySelectorAll('.chart-year-group')].map((group) => group.querySelector('.chart-growth'));
+  const [, decrease, increase] = [...chart.querySelectorAll('.chart-year-group')].map((group) => group.querySelector('.chart-percent'));
   assert.equal(decrease.textContent, '-2.50%');
   assert.ok(decrease.classList.contains('negative'), 'the label of 2023 uses the negative colour');
   assert.equal(increase.textContent, '+6.42%');
@@ -176,6 +176,7 @@ test('test_csd006_ac_9_1_the_tooltip_shows_the_amounts_and_the_growth_without_a_
     ['Holiday pay', '2,400.00'],
     ['Gross salary', '43,200.00'],
     ['Total gross', '48,100.00'],
+    ['Gross after pension', '48,100.00'],
     ['Growth', '+11.86%'],
   ]);
   assert.equal(tooltip(chart).querySelectorAll('.tip-note').length, 0, 'no note and no count of entries');
@@ -201,7 +202,7 @@ test('test_csd006_ac_9_2_the_tooltip_follows_keyboard_focus', async () => {
   group.dispatchEvent(new app.window.Event('focus'));
   assert.equal(tooltip(chart).classList.contains('is-open'), true);
   assert.equal(app.text(tooltip(chart).querySelector('.tip-title')), '2025');
-  assert.equal(rows(app, chart).length, 5, 'the same rows as on hover');
+  assert.equal(rows(app, chart).length, 6, 'the same rows as on hover');
   group.dispatchEvent(new app.window.Event('blur'));
   await sleep(150);
   assert.equal(tooltip(chart).classList.contains('is-open'), false, 'it disappears when focus leaves the bar');
@@ -212,7 +213,7 @@ test('test_csd006_ac_9_3_the_bar_has_an_accessible_label', async () => {
   const { app, chart } = await openInsights();
   assert.equal(
     y2025(chart).getAttribute('aria-label'),
-    '2025: gross salary 43,200.00, holiday pay 2,400.00, bonus 2,500.00, total gross 48,100.00, growth +11.86%',
+    '2025: gross salary 43,200.00, holiday pay 2,400.00, bonus 2,500.00, total gross 48,100.00, growth +11.86%, gross after pension 48,100.00',
   );
   app.close();
 });
@@ -267,7 +268,7 @@ test('test_csd006_ac_12_5_the_header_legend_stays_while_hovering', async () => {
   const { app, chart, legend } = await openInsights();
   await hover(app, y2025(chart));
   assert.equal(app.isShown(legend), true);
-  assert.equal(legend.querySelectorAll('li').length, 3);
+  assert.equal(legend.querySelectorAll('li').length, 4);
   app.close();
 });
 
@@ -286,15 +287,15 @@ test('test_csd006_ac_12_6_keyboard_focus_shows_the_same_tooltip_with_the_same_sw
 test('test_csd006_ac_17_3_the_legend_lists_the_series_with_their_swatches', async () => {
   const { app, legend } = await openInsights();
   const items = [...legend.querySelectorAll('li')];
-  assert.deepEqual(items.map((item) => app.text(item)), ['Gross salary', 'Holiday pay', 'Bonus']);
-  assert.deepEqual(items.map((item) => item.querySelector('.swatch').className), ['swatch salary', 'swatch holiday', 'swatch bonus']);
+  assert.deepEqual(items.map((item) => app.text(item)), ['Gross salary', 'Holiday pay', 'Bonus', 'Gross after pension']);
+  assert.deepEqual(items.map((item) => item.querySelector('.swatch').className), ['swatch salary', 'swatch holiday', 'swatch bonus', 'swatch marker']);
   app.close();
 });
 
 test('test_csd006_ac_18_1_the_rows_read_like_the_bar', async () => {
   const { app, chart } = await openInsights();
   await hover(app, y2025(chart));
-  assert.deepEqual(rows(app, chart).map(([label]) => label), ['Bonus', 'Holiday pay', 'Gross salary', 'Total gross', 'Growth']);
+  assert.deepEqual(rows(app, chart).map(([label]) => label), ['Bonus', 'Holiday pay', 'Gross salary', 'Total gross', 'Gross after pension', 'Growth']);
   app.close();
 });
 
@@ -315,7 +316,7 @@ test('test_csd006_ac_19_1_the_chart_opens_on_the_pay_components', async () => {
   assert.equal(app.isShown(app.$('income-insights-view')), true);
   assert.equal(pressed(app, 'component'), 'true');
   assert.equal(pressed(app, 'job'), 'false');
-  assert.deepEqual(legendNames(app, legend), ['Gross salary', 'Holiday pay', 'Bonus']);
+  assert.deepEqual(legendNames(app, legend), ['Gross salary', 'Holiday pay', 'Bonus', 'Gross after pension']);
   app.close();
 });
 
@@ -326,7 +327,7 @@ test('test_csd006_ac_19_2_switching_to_jobs_stacks_the_bars_per_job_and_names_th
   assert.equal(pressed(app, 'job'), 'true');
   assert.equal(pressed(app, 'component'), 'false');
   assert.deepEqual(jobKeys(groups(chart)[2]), ['job-id-8', 'job-id-9']);
-  assert.deepEqual(legendNames(app, legend), ['Example Consultancy', 'Example Employer']);
+  assert.deepEqual(legendNames(app, legend), ['Example Consultancy', 'Example Employer', 'Gross after pension']);
   assert.equal(app.callsOf('get_income_insights').length, calls, 'Rust is not asked again');
   app.close();
 });
@@ -337,7 +338,7 @@ test('test_csd006_ac_19_3_the_view_resets_when_the_tab_is_opened_again', async (
   await app.click(app.$('income-tab-jobs'));
   await app.click(app.$('income-tab-insights'));
   assert.equal(pressed(app, 'component'), 'true');
-  assert.deepEqual(legendNames(app, legend), ['Gross salary', 'Holiday pay', 'Bonus']);
+  assert.deepEqual(legendNames(app, legend), ['Gross salary', 'Holiday pay', 'Bonus', 'Gross after pension']);
   app.close();
 });
 
@@ -355,7 +356,7 @@ test('test_csd006_ac_21_1_pieces_per_job_with_the_legend_swatches', async () => 
   assert.deepEqual(jobKeys(bar), ['job-id-8', 'job-id-9'], 'in the order received, bottom to top');
   assert.deepEqual(
     [...legend.querySelectorAll('li .swatch')].map((swatch) => swatch.className),
-    ['swatch slot-1', 'swatch slot-0'],
+    ['swatch slot-1', 'swatch slot-0', 'swatch marker'],
   );
   app.close();
 });
@@ -392,9 +393,9 @@ test('test_csd006_ac_21_4_a_job_name_is_plain_text', async () => {
 
 test('test_csd006_ac_22_1_the_growth_label_is_the_same_in_both_views', async () => {
   const { app, chart } = await openInsights();
-  const labels = () => [...chart.querySelectorAll('.chart-growth')].map((node) => node.textContent);
+  const labels = () => [...chart.querySelectorAll('.chart-percent')].map((node) => node.textContent);
   const before = labels();
-  assert.deepEqual(before, ['–', '+13.16%', '+11.86%', '–']);
+  assert.deepEqual(before, ['–', '+13.16%', '+11.86%', '-84.20%']);
   await selectJobs(app);
   assert.deepEqual(labels(), before);
   app.close();
@@ -408,10 +409,11 @@ test('test_csd006_ac_23_1_the_tooltip_lists_the_jobs_like_the_bar', async () => 
     ['Example Employer', '6,100.00'],
     ['Example Consultancy', '42,000.00'],
     ['Total gross', '48,100.00'],
+    ['Gross after pension', '48,100.00'],
     ['Growth', '+11.86%'],
   ]);
   const swatches = [...tooltip(chart).querySelectorAll('dt .swatch')].map((swatch) => swatch.className);
-  assert.deepEqual(swatches, ['swatch slot-0', 'swatch slot-1'], 'the job rows have the swatch of their legend item; the others have none');
+  assert.deepEqual(swatches, ['swatch slot-0', 'swatch slot-1', 'swatch marker'], 'the job rows and the marker row have the swatch of their legend item; the others have none');
   app.close();
 });
 
@@ -464,6 +466,53 @@ test('test_csd006_ac_24_3_the_colour_does_not_follow_the_position', async () => 
   const payload = { ...data, job_series: [data.job_series[1]], years: data.years.map((row) => ({ ...row, job_pieces: row.job_pieces.filter((p) => p.series === 'job-id-9'), job_totals: row.job_totals.filter((p) => p.series === 'job-id-9') })) };
   const { app, legend } = await openInsights(payload);
   await selectJobs(app);
-  assert.deepEqual([...legend.querySelectorAll('li .swatch')].map((swatch) => swatch.className), ['swatch slot-0']);
+  assert.deepEqual([...legend.querySelectorAll('li .swatch')].map((swatch) => swatch.className), ['swatch slot-0', 'swatch marker']);
+  app.close();
+});
+
+// ---- REQ-25 to REQ-27: gross after pension ----
+
+/** 2025 with 50,000 of salary and 5,000 saved, and 2024 without a saving. */
+function withPension() {
+  const plain = { ...year(2024, ['40000.00', '0.00', '0.00']), pension_saved: '0.00', after_pension: '40000.00', marker: { value: '40000.00', label: '40.00k' } };
+  const saved = { ...year(2025, ['50000.00', '0.00', '0.00']), pension_saved: '5000.00', after_pension: '45000.00', marker: { value: '45000.00', label: '45.00k' } };
+  saved.pieces.push({ series: 'pension', low: '45000.00', high: '50000.00', hangs: true, rounding: 'top' });
+  return { axis, job_series: [], years: [plain, saved] };
+}
+
+test('test_csd006_ac_25_1_every_year_with_entries_has_a_marker_with_its_label', async () => {
+  const { app, chart } = await openInsights(withPension());
+  assert.deepEqual([...chart.querySelectorAll('.chart-marker-label')].map((node) => node.textContent), ['40.00k', '45.00k']);
+  app.close();
+});
+
+test('test_csd006_ac_26_1_pension_saved_is_a_piece_only_in_a_year_with_a_saving', async () => {
+  const { app, chart } = await openInsights(withPension());
+  const [plain, saved] = groups(chart);
+  assert.equal(plain.querySelectorAll('.bar-pension').length, 0);
+  assert.equal(saved.querySelectorAll('.bar-pension').length, 1);
+  app.close();
+});
+
+test('test_csd006_ac_27_1_the_tooltip_shows_the_saving_and_what_is_left', async () => {
+  const { app, chart } = await openInsights(withPension());
+  await hover(app, groups(chart)[1]);
+  assert.deepEqual(rows(app, chart).slice(-4), [
+    ['Total gross', '50,000.00'],
+    ['Pension saved', '5,000.00'],
+    ['Gross after pension', '45,000.00'],
+    ['Growth', '–'],
+  ]);
+  assert.match(groups(chart)[1].getAttribute('aria-label'), /pension saved 5,000\.00, gross after pension 45,000\.00/);
+  app.close();
+});
+
+test('test_csd006_ac_27_2_the_legend_names_pension_saved_only_with_a_saving', async () => {
+  const items = (app, legend) => [...legend.querySelectorAll('li')].map((li) => app.text(li));
+  let { app, legend } = await openInsights(withPension());
+  assert.deepEqual(items(app, legend), ['Gross salary', 'Holiday pay', 'Bonus', 'Pension saved', 'Gross after pension']);
+  app.close();
+  ({ app, legend } = await openInsights());
+  assert.deepEqual(items(app, legend), ['Gross salary', 'Holiday pay', 'Bonus', 'Gross after pension']);
   app.close();
 });

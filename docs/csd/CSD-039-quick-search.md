@@ -3,8 +3,8 @@ id: CSD-039
 title: Quick search and jump (⌘K)
 status: approved
 owner: Thijs Bardoel
-version: 0.4
-last_updated: 20/12/2026
+version: 0.5
+last_updated: 23/12/2026
 related: [CSD-000, CSD-022, CSD-024, CSD-028, CSD-030, CSD-032, CSD-034, CSD-035, CSD-038, CSD-041]
 ---
 
@@ -131,15 +131,15 @@ The palette shall find the pages and the records below, matching on the texts in
 | Page | the name in the left pane (Dashboard, Household, Income, Expenses, Transactions, Bank accounts, Investments, Houses, Debts, Net worth, Ratios, Settings) | its group, such as "Wealth" | that page |
 | Person | name | role (Adult or Child) | Household, the person highlighted |
 | Job | employer, title | title, if any | Income, tab "Jobs" |
-| Paycheck, annual statement | employer, month (`YYYY-MM`) or year | employer | Income, tab "Paychecks and statements" |
+| Paycheck, annual statement | employer, month (`YYYY-MM`) or year | employer | Income, tab "Entries" |
 | Investment account | name | none | Investments, tab "Accounts" |
-| Investment statement | account name, month | account | Investments, tab "Statements" |
+| Investment balance | account name, month | account | Investments, tab "Balances" |
 | Bank account | name | none | Bank accounts, tab "Accounts" |
-| Bank entry | account name, month | account | Bank accounts, tab "Entries" |
+| Bank balance | account name, month | account | Bank accounts, tab "Balances" |
 | House | name | none | Houses, tab "Houses" |
 | House valuation | house name, month | house | Houses, tab "Valuations" |
 | Debt | name, name of the linked house | linked house, if any | Debts, tab "Debts" |
-| Debt statement | debt name, month | debt | Debts, tab "Statements" |
+| Debt balance | debt name, month | debt | Debts, tab "Balances" |
 | Expense | name, category, date | category | Expenses, tab "Expenses" |
 | Transaction account | name, bank (Knab, ABN AMRO) | none | Transactions, tab "Accounts" |
 | Category | name | none | Transactions, tab "Categories" |
@@ -561,6 +561,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-2: (resolved 20/12/2026) No account can be closed today, so only "Sold" and "Settled" exist (REQ-8).
 
 ## 9. Changelog
+- 0.5 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 0.4 (20/12/2026): People are found by name and open the page Household (REQ-4, CSD-041 REQ-16, GitHub issue 18).
 - 0.3 (20/12/2026): REQ-22, a search field at the top right of the page header that opens the palette, so the search can be found without knowing ⌘K.
 - 0.2 (20/12/2026): built. REQ-4 follows the fields the app really has (an account has only a name, a job has an employer and a title, a transaction account has a bank; no provider, address or lender), REQ-8 has no "Closed" label, CON-3 says the frontend matches the page names, OQ-1 and OQ-2 resolved, and the Budgets row is explained under REQ-4. `search` takes an optional `kind` (section 5).

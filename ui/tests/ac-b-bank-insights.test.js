@@ -62,7 +62,7 @@ test('test_csd010_ac_1_1_the_the_first_tab_is_shown_first', async () => {
   assert.equal(app.$('bank-tab-accounts').getAttribute('aria-selected'), 'true');
   assert.equal(app.isShown(app.$('bank-accounts')), true);
   const titles = app.overviewTitles('bank');
-  assert.deepEqual(titles, ['Accounts', 'Yearly totals', 'Entries']);
+  assert.deepEqual(titles, ['Accounts', 'Yearly totals', 'Balances']);
   assert.equal(app.isShown(app.$('bank-insights')), false);
   app.close();
 });
@@ -301,7 +301,7 @@ test('test_csd010_ac_10_4_a_partial_year_says_so_in_the_tooltip', async () => {
   const { app, chart } = await openInsights(data);
   await hover(app, groupOf(chart, 2026));
   assert.equal(app.text(tooltipOf(chart).querySelector('.tip-title')), '2026 YTD');
-  assert.equal(app.text(tooltipOf(chart).querySelector('.tip-note')), 'Partial year: entries so far');
+  assert.equal(app.text(tooltipOf(chart).querySelector('.tip-note')), 'Partial year: balances so far');
   await hover(app, groupOf(chart, 2025));
   assert.equal(tooltipOf(chart).querySelector('.tip-note'), null, 'a full year has no such note');
   app.close();
@@ -314,7 +314,7 @@ test('test_csd010_ac_10_6_a_year_without_a_bar_shows_the_note_and_no_bank_rows',
   const tooltip = tooltipOf(chart);
   assert.equal(tooltip.classList.contains('is-open'), true);
   assert.equal(tooltip.querySelectorAll('dt').length, 0, 'no bank rows');
-  assert.equal(app.text(tooltip.querySelector('.tip-note')), 'No entries');
+  assert.equal(app.text(tooltip.querySelector('.tip-note')), 'No balances');
   app.close();
 });
 
@@ -353,7 +353,7 @@ test('test_csd010_ac_14_1_accounts_without_entries_show_the_note_and_no_chart', 
   reads.yearly_bank_totals = [];
   const { app, chart } = await openInsights({ axis: axisOf(0, 1), banks: [], years: [] }, { reads });
   assert.equal(app.isShown(app.$('bank-insights-empty')), true);
-  assert.equal(app.textOf('bank-insights-empty'), 'No entries yet. The chart appears once there is an entry.');
+  assert.equal(app.textOf('bank-insights-empty'), 'No balances yet. The chart appears once there is a balance.');
   assert.equal(app.isShown(app.$('bank-insights-scroll')), false);
   assert.equal(chart.querySelector('svg'), null, 'no chart is drawn');
   app.close();
@@ -411,7 +411,7 @@ test('test_csd010_ac_15_2_deleting_the_last_entry_shows_the_note_again', async (
   assert.equal(app.callsOf('delete_bank_entry').length, 1);
 
   await app.click(app.$('bank-tab-insights'));
-  assert.equal(app.textOf('bank-insights-empty'), 'No entries yet. The chart appears once there is an entry.');
+  assert.equal(app.textOf('bank-insights-empty'), 'No balances yet. The chart appears once there is a balance.');
   assert.equal(app.$('bank-insights-chart').querySelector('svg'), null, 'no chart is drawn');
   app.close();
 });
