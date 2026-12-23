@@ -3,8 +3,8 @@ id: CSD-021
 title: CI and release pipeline
 status: approved
 owner: Thijs Bardoel
-version: 0.16
-last_updated: 15/12/2026
+version: 0.17
+last_updated: 23/12/2026
 related: [CSD-000, CSD-023, CSD-038]
 ---
 
@@ -30,7 +30,7 @@ The pipeline and the toolchain it uses also go out of date: the release run of 2
 - NG-4: (removed in v0.7) Updating from inside the app is now CSD-023. Key rotation for the update signature, release channels and `tauri-action` stay out.
 - NG-5: Releases from pre-release tags such as `v0.1.0-rc1`.
 - NG-6: (removed in v0.5) The strict CSP is set in `src-tauri/tauri.conf.json` (OQ-1 resolved). It is not a requirement of this pipeline.
-- NG-7: Checks on pull requests or on pushes to any branch. The owner runs them locally before tagging, and the release run repeats them. Dependabot pull requests get no check run either; the owner runs the checks locally before merging them.
+- NG-7: Checks on pull requests or on pushes to any branch. The owner runs them locally before tagging, and the release run repeats them. Dependabot pull requests get no check run either; the owner runs the checks locally before merging them. GitHub's CodeQL code scanning is not one of these checks: it is a repository setting (GitHub issue 122) and does run on pull requests and on `main`.
 - NG-8: Merging anything into `main` automatically, and raising the pinned Rust or Node version automatically. The dependency check merges only into `maintenance` (REQ-21); the owner merges `maintenance` into `main`. The toolchain check only reports.
 
 ## 3. Definitions
@@ -543,6 +543,7 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 - OQ-4: (resolved 02/12/2026) The toolchain check compares the Node pin with the latest LTS release, not the latest Current, so an odd-numbered release never triggers an issue.
 
 ## 9. Changelog
+- 0.17 (23/12/2026): NG-7 says that CodeQL code scanning, turned on as a repository setting (GitHub issue 122), is not one of the checks it excludes. Approved by the owner.
 - 0.16 (15/12/2026): The weekly dependency check runs on Sunday instead of Monday (dependabot.yml, flow, AC-14.1 to AC-14.3 wording, section 5, section 7). The toolchain check keeps its Monday 06:00 UTC schedule. Requested by the owner, who approved the change.
 - 0.15 (15/12/2026): REQ-23 and section 5 now say how `maintenance` follows `main`: a fast-forward when it holds nothing of its own, because the merges API made an empty merge commit in the first run, which left `maintenance` one commit ahead of `main` with the same content. Requested by the owner, who approved the change.
 - 0.14 (15/12/2026): `maintenance` follows `main`: the maintenance flow merges `main` into `maintenance` on every push to `main` (new REQ-23, AC-23.1 to AC-23.3, definition, flow, section 5, section 7). A `maintenance` branch that lagged behind a release built dependency updates, and a project file saved by the newer release could not be opened with it. The flow runs with the token it already has, so a merge that conflicts or changes a workflow file fails visibly and stays for the owner. Requested by the owner, who approved the change.
