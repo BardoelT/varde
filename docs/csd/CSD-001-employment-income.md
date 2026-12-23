@@ -3,7 +3,7 @@ id: CSD-001
 title: Employment income tracking
 status: approved
 owner: Thijs Bardoel
-version: 2.5
+version: 2.6
 last_updated: 23/12/2026
 related: [CSD-000, CSD-002, CSD-003, CSD-006, CSD-025, CSD-035, CSD-040, CSD-041]
 ---
@@ -656,16 +656,16 @@ Scenario: Switching job switches the form
 ### 4.3 Views
 
 **REQ-11: Yearly totals** *(event-driven)*
-When the user views the employment overview, the app shall show, for each calendar year with at least one entry of any job, the sums over all jobs of gross salary, holiday pay, bonus and total gross, without extrapolating partial years. An annual statement counts in its own year only. The table also shows the columns and rows of CSD-040 REQ-7 to REQ-9, and a year with only a pension saving has a row.
+When the user views the employment overview, the app shall show, for each calendar year with at least one entry of any job, the sum over all jobs of total gross (gross salary, holiday pay and bonus together), without extrapolating partial years. Gross salary, holiday pay and bonus have no column of their own. An annual statement counts in its own year only. The table also shows the columns and rows of CSD-040 REQ-7 to REQ-9, and a year with only a pension saving has a row.
 
 ```gherkin
 @AC-11.1
 Scenario: Totals per calendar year
   Given a job with paychecks 2025-11 (gross 3000.00), 2025-12 (gross 3000.00, bonus 1000.00) and 2026-05 (gross 3000.00, holiday pay 2400.00)
   When the user views the yearly totals
-  Then the totals table has the columns Year, Gross salary, Holiday pay, Bonus and Total gross, and no count of entries
-  And 2026 shows gross 3000.00, holiday pay 2400.00, bonus 0.00, total 5400.00
-  And 2025 shows gross 6000.00, holiday pay 0.00, bonus 1000.00, total 7000.00
+  Then the totals table starts with the columns Year and Total gross, has no Gross salary, Holiday pay or Bonus column, and shows no count of entries
+  And 2026 shows total gross 5400.00
+  And 2025 shows total gross 7000.00
 
 @AC-11.2
 Scenario: No paychecks
@@ -679,7 +679,7 @@ Scenario: Totals add up all jobs
   Given job "Example Employer" with paychecks 2026-08 (gross 3000.00) and 2026-09 (gross 3000.00, bonus 500.00)
   And job "Older Example Employer" with paycheck 2026-09 (gross 1000.00)
   When the user views the yearly totals
-  Then there is one row for 2026 with gross 7000.00, holiday pay 0.00, bonus 500.00, total 7500.00
+  Then there is one row for 2026 with total gross 7500.00
 
 
 @AC-11.5
@@ -687,7 +687,7 @@ Scenario: Annual statements count in their year
   Given a yearly job with an annual statement for 2025 (gross 40000.00, bonus 3000.00)
   And a monthly job with a paycheck 2025-12 (gross 3000.00)
   When the user views the yearly totals
-  Then 2025 shows gross 43000.00, holiday pay 0.00, bonus 3000.00, total 46000.00
+  Then 2025 shows total gross 46000.00
 
 @AC-11.6
 Scenario: A statement does not count in other years
@@ -990,6 +990,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-7: (reversed in v1.1) Deleting a paycheck or an annual statement asks for confirmation, see REQ-31.
 
 ## 9. Changelog
+- 2.6 (23/12/2026): The yearly totals no longer have Gross salary, Holiday pay and Bonus columns (REQ-11, AC-11.1, AC-11.3, AC-11.5). Requested by the owner.
 - 2.5 (23/12/2026): Pension savings (CSD-040, GitHub issue 125): NG-1, REQ-11, REQ-23, REQ-31 and REQ-35 refer to them. Back to `draft` until re-approved.
 - 2.4 (20/12/2026): Household (CSD-041, GitHub issue 18): a job has one owner (new REQ-34), and the page follows the person filter (new REQ-35). NG: a job cannot be split between people. Back to `draft` until re-approved.
 - 2.3 (11/12/2026): A job gets a stored colour slot at creation (new REQ-33, AC-33.1 to AC-33.5), as bank accounts do (CSD-009 REQ-3), for the per-job income chart of CSD-006 v1.5 (GitHub issue 107); the project file changes with it (CSD-002 v3.7). Back to `draft` until re-approved.

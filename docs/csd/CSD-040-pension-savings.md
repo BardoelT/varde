@@ -261,7 +261,7 @@ Amounts shall follow the number format (CSD-029) and discrete mode (CSD-030), ev
 
 ## 5. Interfaces and contracts
 - `add_pension_saving(person_id, date, amount, note)`, `update_pension_saving(id, person_id, date, amount, note)`, `delete_pension_saving(id)`, `list_pension_savings(filter?, person?)`.
-- `yearly_totals(person?)` also returns per year `pension_saved`, `rates_available`, `tax_saved`, `room_amount`, `room_rate` and, for several adults, `people` with the same figures per adult.
+- `yearly_totals(person?)` also returns per year `pension_saved`, `tax_shown` (false outside euros), `current`, `tax_saved`, `room_amount`, `room_rate` (null for a year without rates) and, for several adults, `people` with the same figures per adult.
 - `pension_what_if(year, person_id, amount)` returns `saves` and `costs`.
 - Error codes: `PENSION_SAVING_AMOUNT_INVALID`, `PENSION_SAVING_DATE_INVALID`, `PENSION_SAVING_OWNER_NOT_ADULT`, `PENSION_SAVING_NOT_FOUND`.
 - Project file: `income.pension_savings`, a list of `{ id, person, date, amount, note }`, the date in ISO 8601.
