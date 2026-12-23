@@ -49,8 +49,11 @@ jobs:
       - run: cargo deny --all-features check
 
   # The guards on the tag, the same for every build (CSD-021 REQ-5, REQ-6, REQ-9, REQ-13).
+  # The jobs that read the updater key run in the release environment, which only v* tags can use and
+  # which waits for the owner's approval (CSD-021 REQ-24).
   guard:
     needs: [check, deny]
+    environment: release
     runs-on: macos-latest
     permissions:
       contents: read
@@ -103,6 +106,7 @@ jobs:
 
   build-macos:
     needs: guard
+    environment: release
     runs-on: macos-latest
     permissions:
       contents: read
@@ -143,6 +147,7 @@ jobs:
   # CSD-038 REQ-1, REQ-2, REQ-4: the NSIS setup file with its signature, and a smoke test of it.
   build-windows:
     needs: guard
+    environment: release
     runs-on: windows-latest
     permissions:
       contents: read
