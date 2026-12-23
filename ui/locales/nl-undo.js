@@ -20,6 +20,7 @@ const RECORDS = {
   'Transaction Rule': 'Transactieregel',
   Budget: 'Budget',
   Person: 'Persoon',
+  'Pension Saving': 'Pensioeninleg',
 };
 const ACTIONS = { Add: 'toevoegen', Edit: 'bewerken', Delete: 'verwijderen', Import: 'importeren', 'Re-apply': 'opnieuw toepassen' };
 

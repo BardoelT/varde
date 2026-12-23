@@ -244,15 +244,28 @@
                   <thead>
                     <tr>
                       <th scope="col">Year</th>
-                      <th scope="col" class="num">Gross salary</th>
-                      <th scope="col" class="num">Holiday pay</th>
-                      <th scope="col" class="num">Bonus</th>
                       <th scope="col" class="num">Total gross</th>
+                      <th scope="col" class="num">Pension saved</th>
+                      <th scope="col" class="num tax-col">Tax saved</th>
+                      <th scope="col" class="num tax-col">Room in top bracket</th>
                     </tr>
                   </thead>
                   <tbody id="totals-rows"></tbody>
                 </table>
               </div>
+              <form class="what-if" id="what-if" novalidate hidden>
+                <label class="field">Extra pension saving
+                  <input type="text" id="what-if-amount" inputmode="decimal" placeholder="0.00" autocomplete="off">
+                </label>
+                <label class="field" id="what-if-person-field">Person
+                  <select id="what-if-person"></select>
+                </label>
+                <label class="field">Year
+                  <select id="what-if-year"></select>
+                </label>
+                <p class="what-if-result" id="what-if-result" role="status"></p>
+              </form>
+              <p class="panel-note" id="totals-note" hidden>Estimate, not tax advice. Tax credits and your pension limit (jaarruimte) are not included.</p>
             </div>
           </div>
 
@@ -1156,6 +1169,13 @@
   <dialog id="paycheck-dialog" aria-labelledby="paycheck-dialog-title">
     <form method="dialog" id="paycheck-form" novalidate>
       <h2 id="paycheck-dialog-title">Add paycheck</h2>
+      <label class="field" id="entry-type-field">Type
+        <select id="entry-type">
+          <option value="salary">Paycheck or statement</option>
+          <option value="pension">Pension saving</option>
+        </select>
+      </label>
+      <div id="entry-salary">
       <label class="field">Job
         <select name="job_id"></select>
       </label>
@@ -1175,10 +1195,25 @@
         <input type="text" name="bonus" aria-describedby="paycheck-hint" inputmode="decimal" placeholder="0.00" autocomplete="off">
       </label>
       <p class="field-hint" id="paycheck-hint">Use {decimal_name} for decimals, for example 3000.00.</p>
+      </div>
+      <div id="entry-pension" hidden>
+        <label class="field" id="saving-person-field">Person
+          <select name="saving_person"></select>
+        </label>
+        <label class="field">Date
+          <input data-mask="date" type="text" name="saving_date" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off">
+        </label>
+        <label class="field">Amount
+          <input type="text" name="saving_amount" inputmode="decimal" placeholder="0.00" autocomplete="off">
+        </label>
+        <label class="field">Note (optional)
+          <input type="text" name="saving_note" maxlength="2000" autocomplete="off">
+        </label>
+      </div>
       <p class="form-error" id="paycheck-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
-        <button type="submit" class="btn primary">Save paycheck</button>
+        <button type="submit" class="btn primary" id="entry-save">Save paycheck</button>
       </div>
     </form>
   </dialog>

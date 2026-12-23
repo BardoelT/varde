@@ -188,3 +188,11 @@ test('test_csd001_ac_29_6_the_edit_form_offers_the_month_or_year', async () => {
   assert.equal(form.elements.job_id.disabled, true);
   app.close();
 });
+
+test('test_csd001_ac_11_1_the_yearly_totals_show_only_total_gross_of_the_pay', async () => {
+  const app = await incomePage();
+  const columns = [...app.$('totals-table').querySelectorAll('thead th')].map((cell) => app.text(cell));
+  assert.deepEqual(columns.slice(0, 2), ['Year', 'Total gross']);
+  assert.ok(!columns.includes('Gross salary') && !columns.includes('Holiday pay') && !columns.includes('Bonus'));
+  app.close();
+});

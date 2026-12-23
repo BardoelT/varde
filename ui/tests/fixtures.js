@@ -105,6 +105,7 @@ export function emptyReads() {
     project_status: { has_path: false, unsaved_changes: false },
     list_jobs: [],
     list_entries: [],
+    list_pension_savings: [],
     yearly_totals: [],
     get_income_insights: { years: [] },
     list_investment_accounts: { accounts: [], ...emptyList },

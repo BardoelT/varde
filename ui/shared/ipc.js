@@ -16,7 +16,7 @@ const PERSON_READS = new Set([
   'list_investment_accounts', 'list_investment_statements', 'yearly_investment_totals', 'get_investment_insights',
   'list_houses', 'list_house_valuations', 'yearly_house_values', 'get_house_insights',
   'list_debts', 'list_debt_statements', 'yearly_debt_totals', 'get_debt_insights',
-  'list_jobs', 'list_entries', 'yearly_totals', 'get_income_insights',
+  'list_jobs', 'list_entries', 'list_pension_savings', 'yearly_totals', 'get_income_insights',
 ]);
 
 /**

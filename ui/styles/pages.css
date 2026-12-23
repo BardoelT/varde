@@ -124,3 +124,13 @@
 .budgets-header { flex-wrap: wrap; justify-content: flex-start; gap: 10px 16px; }
 .budgets-header .panel-title { flex: none; white-space: nowrap; }
 .budgets-header .segmented { flex: none; }
+
+/* Pension savings on the Income page (CSD-040). */
+.year-toggle { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.year-toggle::before { content: '▸'; display: inline-block; width: 1em; }
+.year-toggle[aria-expanded='true']::before { content: '▾'; }
+.data-table .person-row th { font-weight: 400; padding-left: 36px; }
+.what-if { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 12px 20px 0; }
+.what-if .field { margin: 0; }
+.what-if-result { margin: 0; padding-bottom: 6px; }
+.panel-note { padding: 8px 20px 12px; margin: 0; font-size: 12px; opacity: 0.7; }
