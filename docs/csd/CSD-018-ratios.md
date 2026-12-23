@@ -3,7 +3,7 @@ id: CSD-018
 title: Ratios
 status: approved
 owner: Thijs Bardoel
-version: 1.7
+version: 1.8
 last_updated: 23/12/2026
 related: [CSD-000, CSD-001, CSD-005, CSD-007, CSD-009, CSD-011, CSD-013, CSD-017, CSD-024, CSD-026, CSD-040, CSD-041]
 ---
@@ -60,7 +60,7 @@ sequenceDiagram
 ```
 
 **REQ-1: The Ratios page** *(ubiquitous)*
-The app shall offer a page "Ratios" with no tabs, holding one panel titled "Ratios per year" with the table.
+The app shall offer a page "Ratios" with no tabs, holding one panel with the table, with the title "Ratios per year" in the first cell of the row of years, so the two share one row. While there is no table (REQ-11), the panel shall show the title above the note.
 
 ```gherkin
 @AC-1.1
@@ -68,7 +68,14 @@ Scenario: One panel, no tabs
   Given a project with an expense
   When the user opens "Ratios"
   Then the page shows one panel titled "Ratios per year"
+  And the title and the years are in the same row of the table
   And there are no tabs
+
+@AC-1.2
+Scenario: The title stays when there is no table
+  Given a project without any record
+  When the user opens "Ratios"
+  Then the panel shows the title "Ratios per year" above the note
 ```
 
 **REQ-2: Year series** *(ubiquitous)*
@@ -462,6 +469,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 None.
 
 ## 9. Changelog
+- 1.8 (23/12/2026): The title "Ratios per year" moves into the row of years; it stays above the note when there is no table (REQ-1, new AC-1.2, GitHub issue 134). Approved by the owner.
 - 1.7 (23/12/2026): NG-1 says that pension savings (CSD-040) do not enter the ratios. Back to `draft` until re-approved.
 - 1.6 (20/12/2026): The ratios follow the person filter (new REQ-14) and those that need expenses are not available for one person (new REQ-15, CSD-041, GitHub issue 18). Back to `draft` until re-approved.
 - 1.5 (04/11/2026): The repaid amount follows CSD-011 v3.3: a debt with no earlier statement starts from its opening amount, so the repaid amount is none only in a year without a debt statement (definition of Repaid, AC-5.8: a debt cancelled in the year it started gives 0.00). The wealth accumulation from cash follows through the repaid amount. The scenarios use the shorthand of CSD-011. Back to `draft` until re-approved.

@@ -239,6 +239,10 @@ tr.dragging { background: var(--bg); box-shadow: var(--card-shadow); position: r
 .ratios-table th:first-child { position: sticky; left: 0; z-index: 1; background: var(--card-bg); }
 .ratios-table tbody th:first-child { font-weight: 400; }
 .ratios-table tbody tr.group-row th, .ratios-table tbody tr.group-row td { font-weight: 700; background: var(--bg); color: var(--text); }
+/* The title in the row of years looks like a panel title, not like a column header (CSD-018 REQ-1). */
+.ratios-table thead .panel-title { text-transform: none; letter-spacing: normal; }
+/* The years are the headings to read by, so larger than other column headers. */
+.ratios-table thead th.num { font-size: 13px; }
 /* The info icon after a ratios row label and the tooltip it opens (CSD-018 REQ-13). */
 .ratios-table .info-btn { margin-left: 4px; padding: 2px; color: var(--muted); vertical-align: middle; }
 .ratios-table .info-btn:hover, .ratios-table .info-btn[aria-expanded="true"] { color: var(--accent); }

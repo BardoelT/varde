@@ -44,9 +44,20 @@ test('test_csd018_ac_1_1_one_panel_and_no_tabs', async () => {
   assert.equal(app.isShown(section), true);
   const panels = section.querySelectorAll('.panel');
   assert.equal(panels.length, 1);
-  assert.equal(app.text(panels[0].querySelector('.panel-title')), 'Ratios per year');
+  const headRow = app.$('ratios-head').querySelector('tr');
+  assert.equal(app.text(headRow.querySelector('th .panel-title')), 'Ratios per year');
+  assert.equal(headRow.querySelectorAll('th.num').length, 1, 'the years are in the same row');
+  assert.equal(app.isShown(app.$('ratios-header')), false, 'the title is not repeated above the table');
   assert.equal(section.querySelectorAll('[role="tab"], [role="tablist"], .tabs').length, 0, 'there are no tabs');
   assert.equal(app.isShown(app.$('ratios-table')), true);
+  app.close();
+});
+
+test('test_csd018_ac_1_2_the_title_stays_without_a_table', async () => {
+  const app = await openRatios([]);
+  assert.equal(app.isShown(app.$('ratios-header')), true);
+  assert.equal(app.text(app.$('ratios-header').querySelector('.panel-title')), 'Ratios per year');
+  assert.equal(app.isShown(app.$('ratios-table')), false);
   app.close();
 });
 
