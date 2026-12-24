@@ -115,7 +115,7 @@ npm ci                                   # once: installs jsdom, the tests-only 
 npm test                                 # DOM tests of ui/ (Node 26)
 ```
 
-Format, clippy and the Rust tests must pass before a change is done, and `npm test` too when `ui/` changed. The release run on `macos-latest` repeats all of them.
+Format, clippy and the Rust tests must pass before a change is done, and `npm test` too when `ui/` changed. The release run repeats all of them on macOS, and the tests on Windows too.
 
 ### Layout
 
