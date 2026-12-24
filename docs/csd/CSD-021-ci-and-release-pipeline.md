@@ -3,8 +3,8 @@ id: CSD-021
 title: CI and release pipeline
 status: approved
 owner: Thijs Bardoel
-version: 0.18
-last_updated: 23/12/2026
+version: 0.19
+last_updated: 24/12/2026
 related: [CSD-000, CSD-023, CSD-038]
 ---
 
@@ -524,7 +524,7 @@ Scenario: A release waits for the owner
 - GitHub serves `releases/latest/download/` only for a published release, so a draft is invisible to installed apps until the owner publishes it.
 
 ## 6. Constraints
-- CON-1: The macOS checks and the `.dmg` build use `macos-latest`; the Windows jobs of CSD-038 use `windows-latest`. Rationale: the `.dmg` can only be built on macOS and the Windows setup file on Windows.
+- CON-1: The macOS checks and the `.dmg` build use `macos-latest`; the Windows jobs of CSD-038 use `windows-latest`; the jobs `deny`, `guard` and `release`, which build nothing, use `ubuntu-latest`. Rationale: the `.dmg` can only be built on macOS and the Windows setup file on Windows, and a run should wait for a macOS runner as few times as it can, because one that is never acquired fails the release.
 - CON-2: Workflows request read-only repository permission, and only the release job, the toolchain check (issues only) and the maintenance flow (pull requests and `maintenance` only) get write access. Rationale: least privilege; the repository is public.
 - CON-3: Workflow files and bundle settings change only with the owner's approval. Rationale: `CLAUDE.md` asks first for `.github/workflows/` and `tauri.conf.json`.
 - CON-4: Dependency licences stay MIT, Apache-2.0, BSD or compatible. Rationale: `CLAUDE.md` Dependencies rule.
@@ -562,6 +562,7 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 - OQ-4: (resolved 02/12/2026) The toolchain check compares the Node pin with the latest LTS release, not the latest Current, so an odd-numbered release never triggers an issue.
 
 ## 9. Changelog
+- 0.19 (24/12/2026): The jobs `deny`, `guard` and `release` move from `macos-latest` to `ubuntu-latest` (CON-1), after release runs failed because no macOS runner was acquired. Requested by the owner.
 - 0.18 (23/12/2026): The updater key moves from the repository's secrets to the `release` environment, limited to `v*` tags and approved by the owner (new REQ-24, AC-24.1, AC-24.2; definition, AC-10.1, sections 5 and 7). GitHub issue 122. Requested by the owner.
 - 0.17 (23/12/2026): NG-7 says that CodeQL code scanning, turned on as a repository setting (GitHub issue 122), is not one of the checks it excludes. Approved by the owner.
 - 0.16 (15/12/2026): The weekly dependency check runs on Sunday instead of Monday (dependabot.yml, flow, AC-14.1 to AC-14.3 wording, section 5, section 7). The toolchain check keeps its Monday 06:00 UTC schedule. Requested by the owner, who approved the change.
