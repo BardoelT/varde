@@ -988,3 +988,199 @@ fn test_csd037_ac_22_3_an_invalid_year_is_rejected() {
     }
     assert_eq!(parse_budget_year("2026").unwrap(), 2026);
 }
+
+/// Uncategorized debits and credits, then the given categories: `(date,
+/// direction, amount, category)`; an empty category stays Uncategorized.
+fn dated(entries: &[(&str, &str, &str, &str)]) -> Transactions {
+    let names: Vec<String> = (0..entries.len())
+        .map(|index| format!("Example Entry {index}"))
+        .collect();
+    let rows: Vec<String> = entries
+        .iter()
+        .zip(&names)
+        .enumerate()
+        .map(|(index, ((date, direction, amount, _), name))| {
+            simple(date, direction, amount, name, &format!("S{index}"))
+        })
+        .collect();
+    let mut data = Transactions::default();
+    no_rules(&mut data);
+    import_to_first(&mut data, &export(&rows), Currency::Eur).unwrap();
+    for ((_, _, _, category_name), name) in entries.iter().zip(&names) {
+        if !category_name.is_empty() {
+            let id = find(&data, name).id;
+            let category = category(&data, category_name);
+            data.set_category(id, Some(category)).unwrap();
+        }
+    }
+    data
+}
+
+const DEBIT: &str = "Afschrijvingen";
+const CREDIT: &str = "Bijschrijvingen";
+
+fn suggested(data: &Transactions, today: YearMonth) -> (u32, Vec<(String, Money)>) {
+    let suggestions = data.budget_suggestions(today, today);
+    let rows = suggestions
+        .rows
+        .into_iter()
+        .map(|row| (row.name, row.suggested))
+        .collect();
+    (suggestions.month_count, rows)
+}
+
+#[test]
+fn test_csd037_ac_24_1_the_window_is_the_last_twelve_complete_months() {
+    let mut entries = vec![
+        // Before the window and in the current month: not counted.
+        ("15-03-2025", DEBIT, "999,00", "Groceries"),
+        ("30-09-2025", DEBIT, "999,00", "Groceries"),
+        ("01-10-2026", DEBIT, "999,00", "Groceries"),
+        ("01-10-2025", DEBIT, "400,00", "Groceries"),
+        ("15-04-2026", DEBIT, "600,00", "Insurance"),
+    ];
+    for date in [
+        "15-11-2025",
+        "15-12-2025",
+        "15-01-2026",
+        "15-02-2026",
+        "15-03-2026",
+        "15-04-2026",
+        "15-05-2026",
+        "15-06-2026",
+        "15-07-2026",
+        "15-08-2026",
+        "30-09-2026",
+    ] {
+        entries.push((date, DEBIT, "400,00", "Groceries"));
+    }
+    let data = dated(&entries);
+    let (months, rows) = suggested(&data, month(2026, 10));
+    assert_eq!(months, 12);
+    assert_eq!(
+        rows,
+        [
+            ("Groceries".to_owned(), money("400.00")),
+            ("Insurance".to_owned(), money("50.00"))
+        ]
+    );
+}
+
+#[test]
+fn test_csd037_ac_24_2_a_shorter_history_divides_by_its_months() {
+    let data = dated(&[
+        ("12-06-2026", DEBIT, "700,00", "Groceries"),
+        ("30-09-2026", DEBIT, "300,00", "Groceries"),
+    ]);
+    assert_eq!(
+        suggested(&data, month(2026, 10)),
+        (4, vec![("Groceries".to_owned(), money("250.00"))])
+    );
+}
+
+#[test]
+fn test_csd037_ac_24_3_rounds_half_up_and_ignores_credits() {
+    let data = dated(&[
+        ("12-06-2026", DEBIT, "0,10", "Leisure"),
+        ("13-06-2026", CREDIT, "0,05", "Leisure"),
+    ]);
+    assert_eq!(
+        suggested(&data, month(2026, 10)),
+        (4, vec![("Leisure".to_owned(), money("0.03"))])
+    );
+}
+
+#[test]
+fn test_csd037_ac_24_4_categories_without_debits_are_left_out() {
+    let data = dated(&[
+        ("12-06-2026", CREDIT, "10,00", "Salary"),
+        ("12-07-2026", DEBIT, "10,00", ""),
+    ]);
+    assert_eq!(suggested(&data, month(2026, 10)), (4, vec![]));
+}
+
+#[test]
+fn test_csd037_ac_23_2_no_complete_month_means_no_suggestion() {
+    let data = dated(&[("01-10-2026", DEBIT, "10,00", "Groceries")]);
+    assert_eq!(suggested(&data, month(2026, 10)), (0, vec![]));
+    assert!(
+        !data
+            .budgets_view(month(2026, 10), month(2026, 10))
+            .can_suggest
+    );
+    assert!(
+        data.budgets_view(month(2026, 11), month(2026, 11))
+            .can_suggest
+    );
+    let empty = Transactions::default();
+    assert!(
+        !empty
+            .budgets_view(month(2026, 10), month(2026, 10))
+            .can_suggest
+    );
+}
+
+#[test]
+fn test_csd037_ac_25_2_the_month_shown_gives_the_budgets_and_not_the_window() {
+    let mut data = dated(&[("12-06-2026", DEBIT, "400,00", "Groceries")]);
+    set(
+        &mut data,
+        "Groceries",
+        month(2027, 3),
+        "350.00",
+        BudgetScope::Month,
+    );
+    let today = month(2026, 10);
+    let now = data.budget_suggestions(today, today);
+    let later = data.budget_suggestions(month(2027, 3), today);
+    assert_eq!(now.rows.first().unwrap().suggested, money("100.00"));
+    assert_eq!(later.rows.first().unwrap().suggested, money("100.00"));
+    assert_eq!(now.rows.first().unwrap().current, None);
+    assert_eq!(later.rows.first().unwrap().current, Some(money("350.00")));
+}
+
+#[test]
+fn test_csd037_ac_26_2_applying_sets_the_amounts_from_the_month_on() {
+    let mut data = Transactions::default();
+    set(
+        &mut data,
+        "Groceries",
+        month(2026, 10),
+        "350.00",
+        BudgetScope::All,
+    );
+    set(
+        &mut data,
+        "Groceries",
+        month(2026, 12),
+        "700.00",
+        BudgetScope::Month,
+    );
+    let items = [
+        (category(&data, "Groceries"), money("400.00")),
+        (category(&data, "Leisure"), money("80.00")),
+    ];
+    data.apply_budget_suggestions(month(2026, 10), &items)
+        .unwrap();
+    for (name, at, expected) in [
+        ("Groceries", month(2026, 9), Some(money("350.00"))),
+        ("Groceries", month(2026, 10), Some(money("400.00"))),
+        ("Groceries", month(2026, 12), Some(money("400.00"))),
+        ("Leisure", month(2026, 9), None),
+        ("Leisure", month(2027, 1), Some(money("80.00"))),
+    ] {
+        assert_eq!(budget_of(&data, name, at), expected, "{name} {at:?}");
+    }
+}
+
+#[test]
+fn test_csd037_ac_27_1_one_bad_item_stores_nothing() {
+    let mut data = Transactions::default();
+    let good = (category(&data, "Leisure"), money("80.00"));
+    let negative = (category(&data, "Shopping"), money("-5.00"));
+    assert_eq!(
+        data.apply_budget_suggestions(month(2026, 10), &[good, negative]),
+        Err(DomainError::BudgetAmountInvalid)
+    );
+    assert_eq!(data.budgets(), []);
+}

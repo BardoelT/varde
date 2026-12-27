@@ -1,7 +1,7 @@
 ---
 id: CSD-037
 title: Budgets
-status: draft
+status: approved
 owner: Thijs Bardoel
 version: 0.8
 last_updated: 27/12/2026

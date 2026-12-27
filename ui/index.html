@@ -879,6 +879,7 @@
                 <span class="month-label" id="budgets-month" aria-live="polite"></span>
                 <button type="button" class="btn" id="budgets-next">Next month</button>
               </div>
+              <button type="button" class="btn" id="budgets-suggest" hidden>Suggest budgets</button>
             </div>
             <p class="empty-note" id="budgets-empty" hidden>No categories yet. Add a category on the tab Categories to set a budget.</p>
             <div id="budgets-year" hidden>
@@ -1525,6 +1526,31 @@
         <button type="button" class="btn danger" id="budget-remove" hidden>Remove budget</button>
         <button type="button" class="btn" data-cancel>Cancel</button>
         <button type="submit" class="btn primary" id="budget-submit" name="save">Save budget</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="budget-suggest-dialog" aria-labelledby="budget-suggest-dialog-title">
+    <form method="dialog" id="budget-suggest-form" novalidate>
+      <h2 id="budget-suggest-dialog-title">Suggest budgets</h2>
+      <p class="budget-context" id="budget-suggest-context"></p>
+      <p class="empty-note" id="budget-suggest-empty" hidden>No spending in a category to base a suggestion on.</p>
+      <div class="table-wrap budget-suggest-wrap" id="budget-suggest-content">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Category</th>
+              <th scope="col" class="num">Current budget</th>
+              <th scope="col" class="num">Suggested</th>
+            </tr>
+          </thead>
+          <tbody id="budget-suggest-rows"></tbody>
+        </table>
+      </div>
+      <p class="form-error" id="budget-suggest-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-cancel>Cancel</button>
+        <button type="submit" class="btn primary" id="budget-suggest-apply" name="apply">Apply</button>
       </div>
     </form>
   </dialog>

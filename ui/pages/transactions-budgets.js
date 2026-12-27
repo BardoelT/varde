@@ -89,6 +89,8 @@ function showMode() {
   $('budgets-view-year').setAttribute('aria-pressed', String(year));
   $('budgets-previous').textContent = year ? t('Previous year') : t('Previous month');
   $('budgets-next').textContent = year ? t('Next year') : t('Next month');
+  // Suggesting budgets starts from the month shown, so the Year view has no button (CSD-037 REQ-23).
+  if (year) $('budgets-suggest').hidden = true;
 }
 
 function render(data) {
@@ -102,6 +104,8 @@ function render(data) {
   const hasCategories = data.rows.length > 0;
   $('budgets-empty').hidden = hasCategories;
   $('budgets-content').hidden = !hasCategories;
+  $('budgets-suggest').hidden = !hasCategories;
+  $('budgets-suggest').disabled = !data.can_suggest;
   const notBudgeted = h('tr', {}, h('th', { scope: 'row' }, t('Not budgeted')), h('td', { class: 'num' }), amountCell(data.not_budgeted), h('td', { class: 'num' }), h('td'), h('td'));
   const total = h(
     'tr',
@@ -228,6 +232,72 @@ function submitBudget() {
   });
 }
 
+/** A row of the suggestion dialog: ticked only when the month has no budget yet (CSD-037 REQ-25). */
+function suggestionRow(row) {
+  const tick = h('input', { type: 'checkbox', 'aria-label': t('Set budget of {name}', { name: row.name }) });
+  tick.checked = row.current === null;
+  const amount = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': t('Suggested budget of {name}', { name: row.name }) });
+  amount.value = amountForInput(row.suggested);
+  return h(
+    'tr',
+    { 'data-category': row.category },
+    h('th', { scope: 'row' }, h('label', { class: 'suggest-name' }, tick, row.name)),
+    h('td', { class: 'num suggest-current' }, row.current === null ? '–' : formatAmount(row.current)),
+    h('td', { class: 'num' }, amount),
+  );
+}
+
+const suggestionRows = () => [...$('budget-suggest-rows').querySelectorAll('tr')];
+const tickOf = (tr) => tr.querySelector('input[type="checkbox"]');
+
+const updateApply = () => {
+  $('budget-suggest-apply').disabled = !suggestionRows().some((tr) => tickOf(tr).checked);
+};
+
+/** The month the open suggestion dialog applies from. */
+let suggestedMonth = null;
+
+/** Asks Rust for the suggested budgets and shows them; nothing is stored until "Apply" (CSD-037 REQ-25). */
+async function openSuggestions() {
+  let data;
+  try {
+    data = await invoke('get_budget_suggestions', { month: view.month });
+  } catch (error) {
+    showToast(errorText(error));
+    return;
+  }
+  suggestedMonth = data.month;
+  openDialog({
+    dialog: 'budget-suggest-dialog',
+    form: 'budget-suggest-form',
+    error: 'budget-suggest-error',
+    title: 'budget-suggest-dialog-title',
+    titleText: t('Suggest budgets'),
+    focus: 'apply',
+    fill() {
+      const context = data.month_count === 1 ? t('Based on 1 month. Applies from {month} on.', { month: data.month }) : t('Based on the last {count} months. Applies from {month} on.', { count: data.month_count, month: data.month });
+      $('budget-suggest-context').textContent = context;
+      $('budget-suggest-rows').replaceChildren(...data.rows.map(suggestionRow));
+      $('budget-suggest-empty').hidden = data.rows.length > 0;
+      $('budget-suggest-content').hidden = data.rows.length === 0;
+      updateApply();
+    },
+  });
+}
+
+function submitSuggestions() {
+  const items = suggestionRows()
+    .filter((tr) => tickOf(tr).checked)
+    .map((tr) => ({ category: tr.dataset.category, amount: tr.querySelector('input[inputmode="decimal"]').value }));
+  if (items.length === 0) return undefined;
+  return saveDialog({
+    dialog: 'budget-suggest-dialog',
+    error: 'budget-suggest-error',
+    changed: onChanged,
+    save: async () => render(await invoke('apply_budget_suggestions', { month: suggestedMonth, items })),
+  });
+}
+
 /** The Month view and the Year view share the buttons: they move the month or the year shown. */
 async function move(step) {
   try {
@@ -278,4 +348,7 @@ export function initTransactionsBudgets(options) {
   $('budgets-view-year').addEventListener('click', () => choose('year'));
   $('budget-remove').addEventListener('click', () => showKind('remove', false));
   submitOnce($('budget-form'), submitBudget);
+  $('budgets-suggest').addEventListener('click', openSuggestions);
+  $('budget-suggest-rows').addEventListener('change', updateApply);
+  submitOnce($('budget-suggest-form'), submitSuggestions);
 }

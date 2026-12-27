@@ -549,3 +549,113 @@ test('test_csd037_ac_19_5_the_label_opens_the_date_picker_on_the_years', async (
   assert.equal(app.textOf('budgets-month'), '2028');
   app.close();
 });
+
+// ---- Budget suggestions (REQ-23 to REQ-28) ----
+
+const SUGGESTIONS = () => ({
+  month: '2026-10',
+  month_count: 4,
+  rows: [
+    { category: 'cat-groceries', name: 'Groceries', current: '350.00', suggested: '400.00' },
+    { category: 'cat-leisure', name: 'Leisure', current: null, suggested: '80.00' },
+  ],
+});
+const SUGGESTABLE = () => ({ ...OCTOBER(), can_suggest: true });
+
+async function suggestionDialog(handlers = {}, reads = exampleReads()) {
+  const app = await budgetsPage({ get_budgets: SUGGESTABLE, get_budget_suggestions: SUGGESTIONS, ...handlers }, reads);
+  await app.click(app.$('budgets-suggest'));
+  return app;
+}
+
+const suggestRows = (app) => [...app.$('budget-suggest-rows').querySelectorAll('tr')];
+const suggestTicks = (app) => suggestRows(app).map((tr) => tr.querySelector('input[type="checkbox"]'));
+const suggestAmounts = (app) => suggestRows(app).map((tr) => tr.querySelector('input[inputmode="decimal"]'));
+
+async function apply(app) {
+  app.$('budget-suggest-form').requestSubmit();
+  await app.settle();
+}
+
+test('test_csd037_ac_23_1_the_month_view_offers_suggestions_and_the_year_view_does_not', async () => {
+  const app = await budgetsPage({ get_budgets: SUGGESTABLE, get_budget_year: () => year(2026, { partial: true }) });
+  assert.ok(app.isShown(app.$('budgets-suggest')));
+  assert.equal(app.$('budgets-suggest').disabled, false);
+  await app.click(app.$('budgets-view-year'));
+  assert.equal(app.isShown(app.$('budgets-suggest')), false);
+  app.close();
+});
+
+test('test_csd037_ac_23_2_the_button_is_disabled_without_a_complete_month', async () => {
+  const app = await budgetsPage({ get_budgets: () => ({ ...OCTOBER(), can_suggest: false }) });
+  assert.equal(app.$('budgets-suggest').disabled, true);
+  app.close();
+});
+
+test('test_csd037_ac_25_1_only_categories_without_a_budget_are_ticked', async () => {
+  const app = await suggestionDialog();
+  assert.deepEqual(app.callsOf('get_budget_suggestions').at(-1).args, { month: '2026-10' });
+  assert.equal(app.textOf('budget-suggest-context'), 'Based on the last 4 months. Applies from 2026-10 on.');
+  assert.deepEqual(suggestRows(app).map((tr) => app.text(tr.querySelector('th'))), ['Groceries', 'Leisure']);
+  assert.deepEqual(suggestRows(app).map((tr) => app.text(tr.querySelector('.suggest-current'))), ['350.00', '–']);
+  assert.deepEqual(suggestAmounts(app).map((input) => input.value), ['400.00', '80.00']);
+  assert.deepEqual(suggestTicks(app).map((tick) => tick.checked), [false, true]);
+  app.close();
+});
+
+test('test_csd037_ac_25_3_nothing_to_suggest_cannot_be_applied', async () => {
+  const app = await suggestionDialog({ get_budget_suggestions: () => ({ month: '2026-10', month_count: 4, rows: [] }) });
+  assert.ok(app.isShown(app.$('budget-suggest-empty')));
+  assert.equal(app.$('budget-suggest-apply').disabled, true);
+  app.close();
+});
+
+test('test_csd037_ac_26_1_apply_sends_only_the_ticked_rows', async () => {
+  const app = await suggestionDialog({ apply_budget_suggestions: SUGGESTABLE });
+  await apply(app);
+  assert.deepEqual(app.callsOf('apply_budget_suggestions').at(-1).args, { month: '2026-10', items: [{ category: 'cat-leisure', amount: '80.00' }] });
+  assert.equal(app.$('budget-suggest-dialog').open, false);
+  app.close();
+});
+
+test('test_csd037_ac_26_3_cancel_or_nothing_ticked_changes_nothing', async () => {
+  const app = await suggestionDialog();
+  await app.click(suggestTicks(app)[1]);
+  assert.equal(app.$('budget-suggest-apply').disabled, true);
+  await app.click(app.$('budget-suggest-dialog').querySelector('[data-cancel]'));
+  assert.equal(app.callsOf('apply_budget_suggestions').length, 0);
+  app.close();
+});
+
+test('test_csd037_ac_27_1_a_rejected_amount_keeps_the_dialog_open', async () => {
+  const app = await suggestionDialog({
+    apply_budget_suggestions: () => {
+      throw commandError('BUDGET_AMOUNT_INVALID', 'Enter a budget of 0.00 or more.');
+    },
+  });
+  suggestAmounts(app)[1].value = '-5';
+  await apply(app);
+  assert.equal(app.$('budget-suggest-dialog').open, true);
+  assert.equal(app.textOf('budget-suggest-error'), 'Enter a budget of 0.00 or more.');
+  app.close();
+});
+
+test('test_csd037_ac_28_1_discrete_mode_hides_the_amounts_and_still_applies', async () => {
+  const reads = exampleReads();
+  reads.get_preferences = { ...reads.get_preferences, discrete_mode: true };
+  const app = await suggestionDialog({ apply_budget_suggestions: SUGGESTABLE }, reads);
+  assert.ok(!/\d{2,}\.\d{2}/.test(app.text(app.$('budget-suggest-rows'))), 'no amount in the text');
+  assert.ok(app.document.documentElement.classList.contains('discrete-mode'), 'which blurs the fields');
+  await apply(app);
+  assert.equal(app.callsOf('apply_budget_suggestions').length, 1);
+  app.close();
+});
+
+test('test_csd037_ac_28_2_the_suggestion_texts_in_dutch', async () => {
+  const reads = exampleReads();
+  reads.get_preferences = { ...reads.get_preferences, language: 'nl' };
+  const app = await suggestionDialog({}, reads);
+  assert.equal(app.textOf('budgets-suggest'), 'Budgetten voorstellen');
+  assert.equal(app.textOf('budget-suggest-apply'), 'Toepassen');
+  app.close();
+});

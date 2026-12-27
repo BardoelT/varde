@@ -465,6 +465,12 @@ button.dp-title:hover { background: var(--bg); }
 .year-grid button.cell-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .year-grid td.single-month-cell button.cell-button { border-bottom: 2px dotted var(--accent); }
 #budget-remove { margin-right: auto; }
+/* The suggestion dialog (CSD-037 REQ-25): a long list scrolls inside the dialog. */
+#budget-suggest-dialog { width: 640px; max-width: calc(100vw - 32px); }
+.budget-suggest-wrap { max-height: 50vh; overflow-y: auto; }
+.suggest-name { display: flex; align-items: center; gap: 8px; }
+.budget-suggest-wrap input[inputmode="decimal"] { width: 9em; text-align: right; }
+.discrete-mode .suggest-current { filter: blur(5px); }
 
 /* The label of the budget month or year is the control that opens the date picker (CSD-037 REQ-2, REQ-19). */
 .month-nav .date-field { display: inline-block; }

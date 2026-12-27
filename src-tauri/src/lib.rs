@@ -198,6 +198,8 @@ fn configure_with<R: Runtime>(
             transactions::get_budgets,
             transactions::get_budget_year,
             transactions::set_budget,
+            transactions::get_budget_suggestions,
+            transactions::apply_budget_suggestions,
             transactions::remove_budget,
             transactions::set_transaction_category,
             transactions::add_transaction,
