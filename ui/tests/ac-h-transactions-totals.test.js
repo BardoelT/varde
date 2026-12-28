@@ -120,7 +120,7 @@ test('test_csd032_ac_24_7_the_grid_holds_the_net_per_category_and_month_with_a_t
     ['Total', '–', '–', '–', '–', '–', '–', '–', '–', '–', '2,476.03', '–', '–', '2,476.03'],
   ]);
   const last = gridRows(app, newest).at(-1).at(-1);
-  assert.match(app.text(toggle(newest)), new RegExp(`Net${last.replace(/[.,]/g, '\\$&')}$`), 'the Total cell equals the net of the header');
+  assert.ok(app.text(toggle(newest)).endsWith(`Net${last}`), 'the Total cell equals the net of the header');
   app.close();
 });
 
