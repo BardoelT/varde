@@ -1,9 +1,9 @@
 ---
 id: CSD-042
 title: Landing pages without tabs, one Charts page, Update and Setup
-status: draft
+status: approved
 owner: Thijs Bardoel
-version: 0.6
+version: 1.0
 last_updated: 28/12/2026
 related: [CSD-000, CSD-022, CSD-024, CSD-025, CSD-028, CSD-035, CSD-039]
 ---
@@ -11,7 +11,7 @@ related: [CSD-000, CSD-022, CSD-024, CSD-025, CSD-028, CSD-035, CSD-039]
 # CSD-042: Landing pages without tabs, one Charts page, Update and Setup
 
 ## 1. Intent
-A trial of a smaller interface: no tabs, the charts under their own heading "Insights", one place to type the figures of a month (Update) and a guided start for a new project (Setup).
+A smaller interface: no tabs, the charts under their own heading "Insights", one place to type the figures of a month or a year (Update) and a guided start for a new project (Setup).
 
 ## 2. Scope
 ### 2.1 In scope
@@ -22,7 +22,7 @@ A trial of a smaller interface: no tabs, the charts under their own heading "Ins
 
 ### 2.2 Non-goals
 - NG-1: A change to Rust commands, the project file or any computed figure.
-- NG-2: Figures with a yearly period, expenses and transactions on the Update page.
+- NG-2: Expenses and transactions on the Update page, and paychecks of monthly jobs in its year view.
 - NG-3: Remembering that Setup was finished.
 - NG-4: Yearly totals per single account, house, debt or job.
 
@@ -252,7 +252,7 @@ Scenario: Nothing to fill in for the month
 Frontend only: the existing list, yearly total, insight, add, update and copy commands. No new command, permission or dependency.
 
 ## 6. Constraints
-- CON-1: Where CSD-024, CSD-025, CSD-035 or an insights CSD names the group "Insights", a tab "Insights" or any tab of a page, this CSD governs; CSD-035 and CSD-025 REQ-15.2 no longer apply. Where CSD-024 names the group "Finance", it is now "Cashflow". Their Gherkin is not rewritten while this is a draft.
+- CON-1: Where CSD-024, CSD-025, CSD-035 or an insights CSD names the group "Insights", a tab "Insights" or any tab of a page, this CSD governs; CSD-035 and CSD-025 REQ-15.2 no longer apply. Where CSD-024 names the group "Finance", it is now "Cashflow". Their Gherkin is not rewritten; this CSD takes precedence.
 
 ## 7. Verification
 `npm test`: `ui/tests/ac-q-update-setup.test.js` and `ui/tests/ac-r-landing-pages.test.js`.
@@ -261,6 +261,7 @@ Frontend only: the existing list, yearly total, insight, add, update and copy co
 None.
 
 ## 9. Changelog
+- 1.0 (28/12/2026): Approved by the owner. NG-2 matches the year view.
 - 0.6 (28/12/2026): Charts shows one chart, chosen with a chip, over one range of years.
 - 0.5 (28/12/2026): Update has a year view (REQ-13 to REQ-16).
 - 0.4 (28/12/2026): Categories and budgets are one table, ten on the overview.
