@@ -5,8 +5,9 @@ import { amountForInput, formatAmount, formatLabel, formatDate, currentYear, cur
 import { t } from '../shared/i18n.js';
 import { createStatementFilter, renderFilteredTable } from '../shared/statement-filter.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
-import { accountRow, numCell, recordActions, rowHeader, toggleEmpty } from '../shared/list-rows.js';
+import { accountRow, numCell, recordActions, rowHeader, toggleEmpty, showFigures } from '../shared/list-rows.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
+import { initViews, openItemId } from '../shared/views.js';
 import { createPersonField, loadOwners, shareTag } from '../shared/owners.js';
 import { adults, selectedPerson } from '../shared/people.js';
 
@@ -47,6 +48,7 @@ function renderJobs() {
     ...jobs.map((job) =>
       accountRow({
         name: job.employer,
+        item: job.id,
         reveal: revealKey('job', job.id),
         meta: jobMeta(job),
         tag: shareTag(ownersById[job.id]),
@@ -69,7 +71,7 @@ function totalCells(row, taxShown, household) {
   return [...cells, amountCell(row.tax_saved), numCell(household ? '' : roomText(row))];
 }
 
-function yearRows(row) {
+function yearRows(row, index) {
   const household = (row.people?.length ?? 0) > 0;
   const open = household && isOpen(row);
   const year = String(row.year);
@@ -90,11 +92,12 @@ function yearRows(row) {
         year,
       )
     : year;
-  const main = h('tr', { 'data-year': year, class: household ? 'year-row' : 'year-row-plain' }, rowHeader(label), ...totalCells(row, row.tax_shown, household));
+  const older = index >= 5 ? ' older' : '';
+  const main = h('tr', { 'data-year': year, class: (household ? 'year-row' : 'year-row-plain') + older }, rowHeader(label), ...totalCells(row, row.tax_shown, household));
   // As on the Transactions page, the whole year line opens and closes it; the button is the keyboard way in.
   if (household) main.addEventListener('click', (event) => event.target.closest('button') || main.querySelector('.row-toggle').click());
   if (!open) return [main];
-  return [main, ...row.people.map((person) => h('tr', { class: 'person-row' }, rowHeader(person.name), ...totalCells(person, row.tax_shown, false)))];
+  return [main, ...row.people.map((person) => h('tr', { class: 'person-row' + older }, rowHeader(person.name), ...totalCells(person, row.tax_shown, false)))];
 }
 
 function renderTotals(totals) {
@@ -106,6 +109,20 @@ function renderTotals(totals) {
   const taxShown = totals.every((row) => row.tax_shown);
   for (const cell of $('totals-table').querySelectorAll('.tax-col')) cell.hidden = !taxShown;
   $('totals-rows').replaceChildren(...totals.flatMap(yearRows));
+}
+
+/** The headline figures of the landing page: the newest year, as Rust added it up. */
+function renderFigures([newest]) {
+  showFigures(
+    'income-figures',
+    newest
+      ? [
+          [t('Total gross in {year}', { year: newest.year }), formatAmount(newest.total_gross)],
+          [t('Pension saved'), formatAmount(newest.pension_saved)],
+          ...(newest.tax_shown && newest.room_amount ? [[t('Room in top bracket'), formatAmount(newest.room_amount)]] : []),
+        ]
+      : [],
+  );
 }
 
 // ---- What-if (CSD-040 REQ-10) ----
@@ -227,6 +244,7 @@ export async function reloadIncomeOverview() {
     return;
   }
   const [totals, loaded] = await Promise.all([invoke('yearly_totals'), loadEntries()]);
+  renderFigures(totals);
   renderTotals(totals);
   renderWhatIf();
   showEntries(loaded);
@@ -488,7 +506,20 @@ export function initIncomeOverview({ onChanged: callback }) {
   $('job-add').addEventListener('click', () => openJobDialog(null));
   $('job-add-first').addEventListener('click', () => openJobDialog(null));
   submitOnce($('job-form'), submitJob);
-  $('paycheck-add').addEventListener('click', () => openEntryDialog());
+  $('paycheck-add').addEventListener('click', () => {
+    openEntryDialog();
+    // On the page of one job the dialog starts on it.
+    const item = openItemId('income');
+    if (item === null) return;
+    $('paycheck-form').elements.job_id.value = item;
+    applyPayPeriod({ resetPeriod: true });
+  });
+  initViews('income', {
+    landing: ['jobs', 'totals', 'paychecks'],
+    compact: ['totals', 'paychecks'],
+    views: { totals: ['totals'], paychecks: ['paychecks'] },
+    item: { list: 'job-list', records: 'paychecks', filter: entriesFilter },
+  });
   $('entry-type').addEventListener('change', applyType);
   $('what-if').addEventListener('submit', (event) => event.preventDefault());
   $('what-if-amount').addEventListener('input', askWhatIf);

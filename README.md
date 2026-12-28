@@ -1,28 +1,30 @@
 # Varde
 
-A private, local-only desktop app for tracking personal wealth: what comes in, what goes out, what you own and what you owe. Each area has a table view and an **Insights** tab with a yearly chart.
+A private, local-only desktop app for tracking personal wealth: what comes in, what goes out, what you own and what you owe. Each area has its own page, and a yearly chart on **Charts**.
 
 ## What it does today
 
-The left pane groups the pages as **Overview**, **Finance**, **Wealth**, **Liabilities** and **Insights** (the Net worth and Ratios pages), with Settings and the project status at the bottom.
+The left pane groups the pages as **Overview**, **Cashflow**, **Wealth**, **Liabilities** and **Insights** (Net worth, Ratios and Charts), with Settings and the project status at the bottom. No page has tabs: each opens on a summary of its figures, what you own and the newest records, and the full tables open from there with a Back button.
 
 - **Dashboard:** one tile per area (net worth, income, expenses, bank accounts, investments, houses, debts) with a headline figure and its change against last year. A new project shows a short hint on how to begin.
-- **Income:** any number of jobs. A monthly job has one paycheck per month, a yearly job has one annual statement per year, both with gross salary, holiday pay and bonus. Yearly totals and a list of all paychecks and annual statements sit next to the jobs. Insights charts income per year with the year-over-year growth.
-- **Expenses:** dated expenses with a name, amount, category (a fixed list) and a note, with yearly totals and the largest expense of each year. Insights charts the spending per year, stacked by category.
-- **Bank accounts:** any number of accounts, each recorded monthly or yearly as a closing balance (negative when overdrawn) and a note. Yearly totals and the total of the latest balances. Insights charts the balance per bank per year with a closing-balance marker.
-- **Investments:** any number of investment accounts, each recorded monthly or yearly. A statement holds the closing balance, the net deposits (money put in minus money taken out) and a note; the capital growth is derived from them, and the form calculates the balance or the growth from the other. Yearly totals show closing balance, net deposits and capital growth. Insights charts opening balance, net deposits and capital growth with a closing-balance marker and the growth percentage. Individual stocks, prices and trades are not tracked.
-- **Houses:** the houses you own, each bought once and possibly sold, valued monthly or yearly, with the change since the previous valuation and yearly values. A sold house stops counting from its sale year. A debt has a category (Mortgage, Loan, Scholarship or Other), and a Mortgage or Loan can be linked to a house in the debt form; when the house is sold, each open debt is marked Repaid or Cancelled and drops to 0.00. A Repaid debt counts in full in the wealth accumulation from cash, the settled amount of a Cancelled one is taken out of that year's repaid amount. Insights charts the value per house per year.
-- **Debts:** what you owe, each recorded monthly or yearly as a remaining balance, with the amount repaid per year. Insights charts the debt per debt per year.
+- **Update:** type the figures of one month, or of one year, on one page. The year view lists the accounts, houses, debts and yearly jobs of that year, filled in with what is already saved and the figure of the year before, and every pension saving of the year. Until the year is over its button reads "Save draft"; the figures count the same either way.
+- **Setup:** a new, empty project opens on a page with a step for each kind of data.
+- **Charts:** one chart at a time, picked per area, over all years or the years you choose.
+- **Income:** any number of jobs. A monthly job has one paycheck per month, a yearly job has one annual statement per year, both with gross salary, holiday pay and bonus. Yearly totals and a list of all paychecks and annual statements sit next to the jobs. Its chart shows income per year with the year-over-year growth.
+- **Expenses:** dated expenses with a name, amount, category (a fixed list) and a note, with yearly totals and the largest expense of each year. Its chart shows the spending per year, stacked by category.
+- **Bank accounts:** any number of accounts, each recorded monthly or yearly as a closing balance (negative when overdrawn) and a note. Yearly totals and the total of the latest balances. Its chart shows the balance per bank per year with a closing-balance marker.
+- **Investments:** any number of investment accounts, each recorded monthly or yearly. A statement holds the closing balance, the net deposits (money put in minus money taken out) and a note; the capital growth is derived from them, and the form calculates the balance or the growth from the other. Yearly totals show closing balance, net deposits and capital growth. Its chart shows opening balance, net deposits and capital growth with a closing-balance marker and the growth percentage. Individual stocks, prices and trades are not tracked.
+- **Houses:** the houses you own, each bought once and possibly sold, valued monthly or yearly, with the change since the previous valuation and yearly values. A sold house stops counting from its sale year. A debt has a category (Mortgage, Loan, Scholarship or Other), and a Mortgage or Loan can be linked to a house in the debt form; when the house is sold, each open debt is marked Repaid or Cancelled and drops to 0.00. A Repaid debt counts in full in the wealth accumulation from cash, the settled amount of a Cancelled one is taken out of that year's repaid amount. Its chart shows the value per house per year.
+- **Debts:** what you owe, each recorded monthly or yearly as a remaining balance, with the amount repaid per year. Its chart shows the debt per debt per year.
 - **Net worth:** one chart of your overall financial state: a stacked bar per year with houses, investments and cash above the zero line and debts below it, and a marker at the net worth. Every figure is the one the chart of its own area shows. A year without a record in an area counts as 0.00 there (only investments carry their last statement forward), so a forgotten year-end entry shows as a dip in net worth.
 - **Ratios:** one table with the years as columns: total income, how much of it became wealth (bank increase, investment net deposits and debt repaid), the growth of the investments and of the total wealth, and the disposable income with its share of the income.
-- **Transactions:** import the transactions of a bank export (Knab CSV or ABN AMRO TAB) into an account of your own naming, have each one categorised by simple rules you control, and browse, filter and correct them. Insights charts what you spent per category. Transactions are kept in the project file and are never part of net worth.
-- **Filters and tabs:** the tables can be narrowed by account, category or period, and every page keeps one feature per tab.
+- **Transactions:** import the transactions of a bank export (Knab CSV or ABN AMRO TAB) into an account of your own naming, have each one categorised by simple rules you control, and browse, filter and correct them. Its chart shows what you spent per category. Transactions are kept in the project file and are never part of net worth.
+- **Filters:** the tables can be narrowed by account, category or period.
 - **Undo and redo:** ⌘Z and ⇧⌘Z undo and redo changes to the project during the session.
 - **Settings:** the currency (EUR, USD or GBP) of the whole project, the theme (System, Light or Dark), the language (English or Dutch), the number format, Discrete mode (hides every amount, for showing the app to someone), Autosave, and updates. Changing the currency does not convert any amount.
 - **Project file:** everything is saved in one file you choose, and the app reopens the last one you used. With Autosave on (the default) the file is written after every change. The first save to a file in a session keeps the file as it was in `<name>.varde.bak`.
-- **Project file:** everything is saved in one file you choose, and the app reopens the last one you used.
 
-All insights charts look and behave alike: hovering a legend item highlights that series in every year, and the tooltip lists its rows in the same order as the bar.
+All yearly charts look and behave alike: hovering a legend item highlights that series in every year, and the tooltip lists its rows in the same order as the bar.
 
 
 ## Principles
@@ -125,7 +127,7 @@ ui/                 frontend (HTML, CSS, JS; no build step)
   main.js           entry point: wires the pages and reloads them
   navigation.js     left-pane navigation
   pages/            one file per page or view (income-overview, income-insights, ..., dashboard, settings, settings-updates)
-  shared/           helpers pages share (ipc, dom, crud, list-rows, record-form, insights-page, format, i18n, settle, date-mask, chart, yearly-chart, tabs)
+  shared/           helpers pages share (ipc, dom, crud, list-rows, record-form, insights-page, format, i18n, settle, date-mask, chart, yearly-chart, views)
   locales/          Dutch texts (the English text in the code is the key)
   styles/           CSS by area (base, layout, components, pages, charts)
   tests/            DOM tests (node:test + jsdom) and their harness; not part of the app
@@ -183,7 +185,14 @@ Behaviour is defined in Capability Specification Documents in [`docs/csd/`](docs
 | [CSD-032](docs/csd/CSD-032-transactions.md) | Transactions |
 | [CSD-033](docs/csd/CSD-033-transaction-insights.md) | Transaction insights |
 | [CSD-034](docs/csd/CSD-034-transaction-accounts.md) | Transaction accounts |
-| [CSD-035](docs/csd/CSD-035-page-tabs.md) | Page tabs |
+| [CSD-035](docs/csd/CSD-035-page-tabs.md) | Page tabs (no longer applies, see CSD-042) |
+| [CSD-036](docs/csd/CSD-036-date-picker.md) | Date picker |
+| [CSD-037](docs/csd/CSD-037-budgets.md) | Budgets |
+| [CSD-038](docs/csd/CSD-038-windows-support.md) | Windows support |
+| [CSD-039](docs/csd/CSD-039-quick-search.md) | Quick search and jump (⌘K) |
+| [CSD-040](docs/csd/CSD-040-pension-savings.md) | Pension savings and the tax they save |
+| [CSD-041](docs/csd/CSD-041-household.md) | Household (several people, shared ownership) |
+| [CSD-042](docs/csd/CSD-042-fewer-tabs-update-and-setup.md) | Landing pages without tabs, one Charts page, Update and Setup |
 
 Only specs with `status: approved` are implemented; check a spec's status before relying on it. Tests reference acceptance criteria in their names, for example `test_csd002_ac_1_1_...` (Rust) and `test_csd024_ac_3_1_...` (DOM tests).
 

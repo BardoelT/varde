@@ -23,7 +23,7 @@ async function rulesPage(rules = THREE_RULES, handlers = {}, tweak = () => {}) {
   const reads = readsWith({ rows: [], count: 0, rules, categories: CATEGORIES });
   tweak(reads);
   const app = await transactionsPage(reads, { move_transaction_rule: null, ...handlers });
-  await app.click(app.$('transactions-tab-rules'));
+  await app.click(app.$('transactions-open-categories'));
   return app;
 }
 
@@ -177,8 +177,8 @@ test('test_csd032_ac_36_11_the_filters_stay_through_tabs_and_edits_and_reset_wit
   const app = await rulesPage(THREE_RULES, { new_project: { has_path: true, unsaved_changes: false, undo_label: null, redo_label: null }, delete_transaction_rule: null });
   await typeText(app, 'example');
   await tickCategory(app, 'Leisure');
-  await app.click(app.$('transactions-tab-categories'));
-  await app.click(app.$('transactions-tab-rules'));
+  await app.click(app.$('transactions-open-categories'));
+  await app.click(app.$('transactions-open-categories'));
   assert.deepEqual(shownTexts(app), ['Example Cafe']);
   await app.click(app.$('transaction-rules').querySelector('[aria-label="Delete Example Cafe"]'));
   await app.click(app.$('confirm-ok'));

@@ -124,6 +124,9 @@
 .budgets-header { flex-wrap: wrap; justify-content: flex-start; gap: 10px 16px; }
 .budgets-header .panel-title { flex: none; white-space: nowrap; }
 .budgets-header .segmented { flex: none; }
+/* The categorised share takes a line of its own below the controls. */
+.budgets-header .summary-note { order: 1; flex: 1 1 100%; text-align: left; }
+.budgets-header .panel-actions { margin-left: auto; }
 
 /* Pension savings on the Income page (CSD-040). */
 /* The collapsible year rows look like the year blocks of the Transactions page. */
@@ -137,3 +140,87 @@
 .what-if .field { margin: 0; }
 .what-if-result { margin: 0; padding-bottom: 6px; }
 .panel-note { padding: 8px 20px 12px; margin: 0; font-size: 12px; opacity: 0.7; }
+
+/* ── Setup and Update (CSD-042) ── */
+
+.page-intro { margin-bottom: 16px; font-size: 13.5px; color: var(--muted); }
+.page-actions { display: flex; justify-content: flex-end; }
+.setup-steps { list-style: none; }
+.setup-step { display: flex; align-items: center; gap: 14px; padding: 16px 20px; }
+.setup-number {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.setup-step.done .setup-number { background: var(--accent); border-color: var(--accent); color: #fff; }
+.setup-body { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--muted); }
+.setup-title { font-size: 14px; color: var(--text); }
+.setup-added { margin-top: 4px; color: var(--text); overflow-wrap: anywhere; }
+.setup-actions { flex: none; }
+
+.update-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.update-bar .field { max-width: 160px; margin: 0; }
+.update-period { display: flex; align-items: flex-end; gap: 16px; }
+.update-list { list-style: none; }
+.update-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; padding: 12px 20px; }
+.update-row + .update-row { border-top: 1px solid var(--border); }
+.update-name { flex: 1 1 160px; display: flex; flex-direction: column; min-width: 0; align-self: center; }
+.update-field { width: 130px; margin: 0; }
+.update-field input { text-align: right; font-variant-numeric: tabular-nums; }
+/* One column for the badges, wide enough for the longest word, so the fields line up on every row. */
+.update-mark { display: flex; justify-content: center; align-items: center; width: 90px; height: 36px; }
+.update-mark .badge { white-space: nowrap; }
+.update-error { flex: 1 1 100%; margin: 0; }
+/* Discrete mode hides the saved amounts until the field is edited (CSD-030). */
+.discrete-mode .update-input:not(:focus) { filter: blur(6px); }
+
+/* Landing pages and their views (CSD-042). */
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.figures:not(:has(.figure)), .section:not([data-view="landing"]) .figures, .figures[hidden] { display: none; }
+.figure-group { display: contents; }
+.figure { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; }
+.figure-label { font-size: 12px; color: var(--muted); }
+.figure-value { font-size: 20px; font-variant-numeric: tabular-nums; }
+.back-link, .see-all, .item-link, .manage-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+/* Back shares the line of the title, so it stays in view while the page scrolls. */
+.back-link { position: absolute; left: 0; top: var(--header-above); line-height: calc(var(--title-size) * 1.25); color: var(--muted); }
+.back-link::before { content: "‹ "; }
+.item-link:hover, .manage-link:hover { text-decoration: underline; }
+.manage-link { display: flex; justify-content: space-between; width: 100%; padding: 12px 16px; border-top: 1px solid var(--border); }
+.manage-link::after { content: "›"; }
+.see-all { display: none; padding: 10px 16px; color: var(--muted); }
+.compact .see-all { display: block; }
+.see-all:hover, .back-link:hover { text-decoration: underline; }
+/* Yearly totals on a landing page: the newest five years. A year of Income can have a row per person below it,
+   so there the older years carry a class and the rows are not counted. */
+.compact:not(#transactions-categories, #income-totals) tbody tr:nth-child(n + 6),
+.compact tr.older,
+.compact tr.full-only,
+.compact .col-filter,
+.compact tfoot,
+.compact .list-more,
+.compact .bulk-bar,
+.compact :is(#transaction-bulk-toggle, #transaction-manual-only, #budgets-suggest),
+.compact .budgets-header :is(.segmented, .month-nav, .summary-note) { display: none; }
+.budgets-table th[scope="row"] .job-meta { margin-left: 8px; font-weight: 400; }
+[id$="-totals"].compact:not(#income-totals, :has(tbody tr:nth-child(6))) .see-all,
+#income-totals.compact:not(:has(tr.older)) .see-all { display: none; }
+.section[data-view="item"] :is(#job-add, #account-add, #bank-account-add, #house-add, #debt-add),
+.section[data-view="item"] .account-total,
+.section[data-view="item"] [id$="-entity-filter"] .filter-controls { display: none; }
+
+/* The Charts page: a chip per area and one range of years above the chosen chart. */
+.charts-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; margin-bottom: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 6px 14px; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+.chip[aria-pressed="true"] { color: #fff; background: var(--accent); border-color: var(--accent); }
+.charts-years { display: flex; gap: 12px; }
+.charts-years .field { width: 110px; margin: 0; }
+.charts-years { align-items: flex-end; }

@@ -5,8 +5,9 @@ import { amountForInput, formatAmount, formatDate, noteSummary } from '../shared
 import { t } from '../shared/i18n.js';
 import { createStatementFilter, renderFilteredTable } from '../shared/statement-filter.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
-import { numCell, recordActions, renderTable, rowHeader } from '../shared/list-rows.js';
+import { numCell, recordActions, renderTable, rowHeader, showFigures } from '../shared/list-rows.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
+import { initViews, openItemId } from '../shared/views.js';
 
 let onChanged = async () => {};
 
@@ -75,10 +76,44 @@ function renderExpenses(list, hasData) {
   );
 }
 
+/** The headline figures of the landing page: the newest years, as Rust added them up. */
+function renderFigures([newest, previous]) {
+  showFigures('expenses-figures', [
+    ...(newest ? [[t('Spent in {year}', { year: newest.year }), formatAmount(newest.total)]] : []),
+    ...(previous ? [[t('Spent in {year}', { year: previous.year }), formatAmount(previous.total)]] : []),
+    ...(newest ? [[t('Largest in {year}', { year: newest.year }), formatAmount(newest.largest)]] : []),
+  ]);
+}
+
+/** The categories of the newest year with an expense, with the amounts of the Insights chart. */
+function renderBreakdown({ years }) {
+  const newest = years.filter((row) => row.expense_count > 0).sort((a, b) => b.year - a.year)[0];
+  $('expense-breakdown').hidden = !newest;
+  if (!newest) {
+    $('expense-breakdown-list').replaceChildren();
+    return;
+  }
+  $('expense-breakdown-title').textContent = t('By category in {year}', { year: newest.year });
+  $('expense-breakdown-list').replaceChildren(
+    ...newest.segments.map((segment) =>
+      h(
+        'li',
+        { class: 'job-row', 'data-item': segment.category },
+        h('button', { type: 'button', class: 'job-name item-link', 'data-open-item': segment.category }, categoryName(segment.category)),
+        h('span', { class: 'job-meta' }),
+        h('span', { class: 'account-amount' }, formatAmount(segment.amount)),
+      ),
+    ),
+  );
+}
+
 /** Reloads everything from Rust. */
 export async function reloadExpensesOverview() {
   showExpenses(await expensesFilter.load('list_expenses', (list) => list.expenses.length));
-  renderTotals(await invoke('yearly_expense_totals'));
+  const [totals, insights] = await Promise.all([invoke('yearly_expense_totals'), invoke('get_expense_insights')]);
+  renderFigures(totals);
+  renderTotals(totals);
+  renderBreakdown(insights);
 }
 
 async function changed() {
@@ -161,7 +196,18 @@ function deleteExpense(expense) {
 
 export function initExpensesOverview({ onChanged: callback }) {
   onChanged = callback;
-  $('expense-add').addEventListener('click', () => openExpenseDialog(null));
+  $('expense-add').addEventListener('click', () => {
+    openExpenseDialog(null);
+    // On the page of one category the dialog starts on it.
+    const category = openItemId('expenses');
+    if (category !== null) $('expense-form').elements.category.value = category;
+  });
+  initViews('expenses', {
+    landing: ['categories', 'totals', 'expenses'],
+    compact: ['totals', 'expenses'],
+    views: { totals: ['totals'], expenses: ['expenses'] },
+    item: { list: 'expense-breakdown-list', records: 'expenses', filter: expensesFilter },
+  });
   submitOnce($('expense-form'), submitExpense);
   $('expense-copy').addEventListener('click', copyPrevious);
 }

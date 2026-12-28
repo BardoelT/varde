@@ -120,7 +120,7 @@ test('test_csd001_ac_23_5_add_job_sits_in_the_jobs_section_header', async () => 
   assert.equal(app.text(header.querySelector('.panel-title')), 'Jobs');
   assert.equal(app.text(app.$('job-add')), 'Add job');
   assert.equal(header.lastElementChild, app.$('job-add'), 'at its right edge');
-  assert.equal(app.$('income').querySelector('.section-header').querySelectorAll('button').length, 0, 'the title row holds no button');
+  assert.equal(app.$('income').querySelector('.section-header').querySelectorAll('button:not([data-view-back])').length, 0, 'the title row holds no button');
   app.close();
 });
 

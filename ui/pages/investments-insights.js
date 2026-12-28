@@ -8,7 +8,7 @@ import { t } from '../shared/i18n.js';
 import { formatAmount, formatLabel } from '../shared/format.js';
 import { swatch, noSwatch, legendLabel, tooltipRow } from '../shared/chart.js';
 import { createYearlyChart, isNegative, yearLabel } from '../shared/yearly-chart.js';
-import { fillLegend, initInsightsTabs, markerDecorator } from '../shared/insights-page.js';
+import { fillLegend, markerDecorator } from '../shared/insights-page.js';
 
 /** The legend items in the order of the bar from the bottom: key and label. A loss and a gain are two items. */
 const legendItems = () => [
@@ -93,5 +93,4 @@ export const reloadInvestmentsInsightsIfOpen = chart.reloadIfOpen;
 
 export function initInvestmentsInsights() {
   chart.init();
-  initInsightsTabs('investments', chart); // opening Insights recomputes it (CSD-007 REQ-13)
 }

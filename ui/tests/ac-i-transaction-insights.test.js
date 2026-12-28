@@ -38,7 +38,8 @@ const MONTHS = () => monthly([bar(2026, 9, [['cat-groceries', '5.00']]), bar(202
 async function insightsPage(handlers = {}, reads = exampleReads()) {
   const app = await openApp({ reads, handlers });
   await app.click(app.item('transactions'));
-  await app.click(app.$('transactions-tab-insights'));
+  await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-transactions'));
   return app;
 }
 
@@ -46,15 +47,15 @@ const groups = (app) => [...app.$('transactions-insights-chart').querySelectorAl
 const labels = (app) => groups(app).map((group) => app.text(group.querySelector('.chart-year')));
 const legendNames = (app) => [...app.$('transactions-insights-legend').querySelectorAll('li')].map((item) => app.text(item));
 
-test('test_csd033_ac_9_1_the_insights_tab_is_the_last_tab_and_opens_the_chart', async () => {
+test('test_csd033_ac_9_1_the_insights_page_opens_the_chart', async () => {
   const app = await openApp({ handlers: { get_transaction_insights: YEARS } });
   await app.click(app.item('transactions'));
-  assert.deepEqual([...app.document.querySelectorAll('#transactions [role="tab"]')].map((tab) => app.text(tab)), ['Accounts', 'Categories', 'Rules', 'Yearly totals', 'Transactions', 'Insights', 'Budgets']);
   assert.equal(app.isShown(app.$('transactions-insights')), false);
-  await app.click(app.$('transactions-tab-insights'));
+  await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-transactions'));
   assert.ok(app.isShown(app.$('transactions-insights')));
   assert.equal(groups(app).length, 2);
-  assert.equal(app.$('transactions-tab-insights').getAttribute('aria-selected'), 'true');
+  assert.equal(app.item('insights').getAttribute('aria-current'), 'page');
   app.close();
 });
 
@@ -94,8 +95,9 @@ test('test_csd033_ac_5_3_choosing_the_current_view_again_asks_nothing', async ()
 test('test_csd033_ac_5_4_the_choice_is_kept_while_the_tab_is_reopened', async () => {
   const app = await insightsPage({ get_transaction_insights: ({ granularity }) => (granularity === 'monthly' ? MONTHS() : YEARS()) });
   await app.click(app.$('transactions-insights-monthly'));
-  await app.click(app.$('transactions-tab-transactions'));
-  await app.click(app.$('transactions-tab-insights'));
+  await app.click(app.$('transactions-open-transactions'));
+  await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-transactions'));
   assert.deepEqual(labels(app), ['2026-09', '2026-10 MTD']);
   app.close();
 });
@@ -150,8 +152,9 @@ test('test_csd033_ac_12_1_without_spending_the_note_is_shown_instead_of_a_chart'
 test('test_csd033_ac_13_1_opening_the_tab_again_asks_rust_again', async () => {
   const app = await insightsPage({ get_transaction_insights: YEARS });
   const before = app.callsOf('get_transaction_insights').length;
-  await app.click(app.$('transactions-tab-transactions'));
-  await app.click(app.$('transactions-tab-insights'));
+  await app.click(app.$('transactions-open-transactions'));
+  await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-transactions'));
   assert.equal(app.callsOf('get_transaction_insights').length, before + 1);
   app.close();
 });

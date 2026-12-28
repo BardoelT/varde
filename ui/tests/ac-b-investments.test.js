@@ -91,7 +91,7 @@ test('test_csd005_ac_17_7_the_add_buttons_sit_in_the_section_headers', async () 
   assert.equal(app.text(app.$('account-add')), 'Add account');
   assert.equal(statementsHeader.lastElementChild, app.$('statement-add'), 'at the right edge of the Statements header');
   assert.equal(app.text(app.$('statement-add')), 'Add balance');
-  assert.equal(app.document.querySelectorAll('#investments > .section-header button').length, 0, 'the page title row holds no button');
+  assert.equal(app.document.querySelectorAll('#investments > .section-header button:not([data-view-back])').length, 0, 'the page title row holds no button');
   app.close();
 });
 
@@ -127,7 +127,7 @@ test('test_csd005_ac_18_2_an_account_without_statements_shows_a_dash', async () 
   assert.equal(app.text(row.querySelector('.account-amount')), '—', 'a dash as latest balance');
   assert.equal(app.text(row.querySelector('.job-meta')), 'Monthly', 'only its period as meta');
   assert.ok(!app.text(row).includes('No balances yet'));
-  await app.click(app.$('investments-tab-statements'));
+  await app.click(app.$('investments-open-statements'));
   assert.equal(app.isShown(app.$('statements-empty')), true);
   assert.equal(app.textOf('statements-empty'), 'No balances yet.');
   assert.equal(app.isShown(app.$('toast')), false, 'no error is shown');
@@ -144,7 +144,6 @@ test('test_csd005_ac_18_3_no_statements_in_any_account_shows_the_totals_note', a
   reads.list_investment_statements = [];
   reads.yearly_investment_totals = [];
   const app = await openInvestments({ reads });
-  await app.click(app.$('investments-tab-totals'));
   assert.equal(app.isShown(app.$('investment-totals-empty')), true);
   assert.equal(app.textOf('investment-totals-empty'), 'No totals yet. Totals appear once there is a balance.');
   assert.equal(app.isShown(app.$('investment-totals-table')), false, 'no table');

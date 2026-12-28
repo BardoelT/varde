@@ -3,8 +3,8 @@ id: CSD-037
 title: Budgets
 status: approved
 owner: Thijs Bardoel
-version: 0.7
-last_updated: 22/11/2026
+version: 0.8
+last_updated: 27/12/2026
 related: [CSD-000, CSD-002, CSD-036, CSD-003, CSD-022, CSD-027, CSD-029, CSD-030, CSD-032, CSD-033, CSD-035]
 ---
 
@@ -13,23 +13,25 @@ related: [CSD-000, CSD-002, CSD-036, CSD-003, CSD-022, CSD-027, CSD-029, CSD-030
 > Tabs: the tabs of the Transactions page are set by CSD-035 (Page tabs). This CSD adds the tab "Budgets" there (REQ-1).
 
 ## 1. Intent
-The Transactions page (CSD-032, CSD-033) shows what was spent per category, but not what the owner meant to spend. This capability lets the owner set a monthly budget per category and see, for one month at a time, how much of each budget is spent and what is left. A budget is not always the same every month, so the owner chooses when setting it whether the amount holds for this month only, from this month on, or for all months. It comes from GitHub issue 82, and it reverses the earlier non-goal on budgets (CSD-032 NG-6). It is for one person keeping a private, local history, and it follows the categories the owner already keeps.
+The Transactions page (CSD-032, CSD-033) shows what was spent per category, but not what the owner meant to spend. This capability lets the owner set a monthly budget per category and see, for one month at a time, how much of each budget is spent and what is left. A budget is not always the same every month, so the owner chooses when setting it whether the amount holds for this month only, from this month on, or for all months. It comes from GitHub issue 82, and it reverses the earlier non-goal on budgets (CSD-032 NG-6). It is for one person keeping a private, local history, and it follows the categories the owner already keeps. GitHub issue 139 adds a suggestion: budgets proposed from the spending of the past year, which the owner reviews before anything is stored.
 
 ## 2. Scope
 ### 2.1 In scope
 - The tab "Budgets" on the Transactions page: a choice between a Month view and a Year view; the Month view shows one month at a time, a row per category with its budget, the spending, what remains and a bar, a row "Not budgeted" and a total; the Year view shows one year at a time as a grid of the budget of every category in every month (REQ-18 to REQ-22).
 - Setting and removing the budget of a category for this month only, from this month on, or for all months.
+- Suggesting budgets from the average monthly spending of the last complete months, and applying the chosen ones from the month shown on (REQ-23 to REQ-28).
 - Storage of the budgets as a section of the project file (CSD-002), and the consequences for category changes (CSD-032), undo (CSD-027), the currency confirmation (CSD-003), Discrete mode (CSD-030), the language (CSD-022) and the example project.
 
 ### 2.2 Non-goals
 - NG-1: Carrying unused budget over to the next month.
 - NG-2: Alerts and notifications when a budget is nearly spent or exceeded.
-- NG-3: Forecasts and projections.
+- NG-3: Forecasts and projections. The average of past spending of REQ-24 is the only figure derived for a budget that is not set yet.
 - NG-4: Budgets for income, and credits counted against a budget.
 - NG-5: A budget line or marker on the Insights chart of CSD-033.
 - NG-6: Yearly, weekly or any other period than a calendar month.
 - NG-7: A budget for a group of categories, a separate overall budget, and a budget for "Uncategorized".
-- NG-8: Copying a budget from another month, a range of months other than the three scopes of REQ-6, and a history list or timeline of the changes.
+- NG-8: Copying a budget from another month, a range of months other than the three scopes of REQ-6, and a history list or timeline of the changes. A suggestion (REQ-23) comes from spending, not from another budget.
+- NG-12: A suggestion from the expenses of CSD-013, from a median or a period the user chooses, rounded to whole fives or tens, in the Year view, in the dialog of REQ-6, applied without confirmation, or with another scope than "From this month on".
 - NG-9: Budgets for expenses (CSD-013), bank accounts (CSD-009) or any figure other than the debits of transactions.
 - NG-10: Exporting budgets, and remembering the month, the year or the choice between Month and Year between sessions.
 - NG-11: Spent amounts, bars and a "Not budgeted" row in the grid of the Year view, and a collapsible block per year.
@@ -48,6 +50,8 @@ The Transactions page (CSD-032, CSD-033) shows what was spent per category, but 
 | **Month view** | The view of REQ-2 to REQ-4: one budget month with a row per category, the spent amount and a bar. |
 | **Year view** | The view of REQ-19 and REQ-20: one calendar year as a grid of the budget of every category in each of its 12 months. |
 | **Budgetable category** | A category of CSD-032 other than "Uncategorized". |
+| **Suggestion window** | The complete calendar months before the current month, from the month of the earliest transaction of the project on, and at most the last 12. It does not depend on the month shown. |
+| **Suggested amount** | The spent amounts of a budgetable category over the suggestion window, added up and divided by the number of months in it. |
 
 ## 4. Requirements
 
@@ -614,6 +618,135 @@ Scenario Outline: An invalid year is rejected
     | 0000  |
 ```
 
+**REQ-23: The button "Suggest budgets"** *(state-driven)*
+While the Month view shows its table, the app shall offer a button "Suggest budgets" in the panel, which is disabled while the suggestion window holds no month.
+
+```gherkin
+@AC-23.1
+Scenario: Offered in the Month view only
+  Given today is 15/10/2026 and the earliest transaction is dated 12/08/2026
+  Then the Month view has an enabled button "Suggest budgets"
+  And the Year view has no such button
+
+@AC-23.2
+Scenario: No complete month yet
+  Given today is 15/10/2026 and the earliest transaction is dated 01/10/2026
+  Then the button "Suggest budgets" is disabled
+```
+
+**REQ-24: The suggested amounts** *(event-driven)*
+When the user chooses "Suggest budgets", the app shall compute the suggested amount of every budgetable category that has a debit in the suggestion window, rounded as CSD-000 CON-8 says, where a month without debits of that category counts as 0.00.
+
+```gherkin
+@AC-24.1
+Scenario: Twelve months
+  Given today is 15/10/2026 and the earliest transaction is dated 01/03/2025
+  And from 10/2025 to 09/2026 debits of Groceries of 400.00 each month and one of Insurance of 600.00
+  Then Groceries is suggested at 400.00 and Insurance at 50.00
+  And debits dated before 01/10/2025 or in 2026-10 are not counted
+
+@AC-24.2
+Scenario: A shorter history
+  Given today is 15/10/2026 and the earliest transaction is dated 12/06/2026
+  And debits of Groceries of 1,000.00 from 12/06/2026 to 30/09/2026
+  Then the window is 2026-06 to 2026-09 and Groceries is suggested at 250.00
+
+@AC-24.3
+Scenario: Rounded half-up, credits not counted
+  Given a window of 4 months with debits of Leisure of 0.10 and a credit of Leisure of 0.05
+  Then Leisure is suggested at 0.03
+
+@AC-24.4
+Scenario: Categories left out
+  Given a category with only credits in the window, one without transactions, and debits of Uncategorized
+  Then none of the three is in the suggestions
+```
+
+**REQ-25: What the suggestion dialog shows** *(event-driven)*
+When the suggestions are computed, the app shall show them in a dialog that names the month shown M, says on how many months they are based, and lists them in the order of the category list, each with a checkbox, the category, its budget in M (a dash when there is none) and the suggested amount in an editable field, where the checkbox is ticked only for a category without a budget in M.
+
+```gherkin
+@AC-25.1
+Scenario: Existing budgets are not ticked
+  Given in 2026-10 Groceries has the budget 350.00 and Leisure none, and a window of 4 months
+  When the user chooses "Suggest budgets" in 2026-10
+  Then the dialog says the suggestions are based on 4 months
+  And Groceries shows 350.00 and its suggestion, not ticked
+  And Leisure shows a dash and its suggestion, ticked
+
+@AC-25.2
+Scenario: The month shown does not move the window
+  Given today is 15/10/2026
+  When the user chooses "Suggest budgets" in 2027-03
+  Then the suggested amounts are those of the dialog opened in 2026-10
+  And the current budgets are those of 2027-03
+
+@AC-25.3
+Scenario: Nothing to suggest
+  Given a window whose debits are all Uncategorized
+  Then the dialog says there is no spending to base a suggestion on, and it cannot apply
+```
+
+**REQ-26: Apply the suggestions** *(event-driven)*
+When the user confirms the dialog with "Apply", the app shall set for every ticked category the amount in its field from the month M on, with the meaning of the scope "From this month on" of REQ-6, as one undo step (CSD-027 REQ-3).
+
+```gherkin
+@AC-26.1
+Scenario: Only the ticked categories change
+  Given the dialog of 2026-10 with Leisure ticked at 80.00 and Groceries (350.00) not ticked
+  When the user chooses "Apply"
+  Then Leisure has 80.00 in 2026-10 and later and no budget in 2026-09
+  And Groceries keeps 350.00
+  And the Month view shows the change
+
+@AC-26.2
+Scenario: Later amounts are replaced, one undo restores them
+  Given Groceries has 350.00 in every month and 700.00 only in 2026-12, and Leisure has no budget
+  When the user ticks Groceries at 400.00 and Leisure at 80.00 in 2026-10 and chooses "Apply"
+  Then Groceries has 350.00 in 2026-09 and 400.00 in 2026-10 and in 2026-12
+  And one Edit > Undo restores the budgets of both categories
+
+@AC-26.3
+Scenario: Cancel, or nothing ticked
+  When the user cancels the dialog
+  Then no budget changes and no undo step is recorded
+  And while no row is ticked "Apply" is disabled
+```
+
+**REQ-27: An invalid suggestion amount** *(unwanted behaviour)*
+If a ticked amount, category or month breaks the rules of REQ-9, then the app shall reject the whole apply with the error code of REQ-9, store nothing, record no undo step and keep the dialog open.
+
+```gherkin
+@AC-27.1
+Scenario: One bad amount rejects all
+  Given Leisure ticked at 80.00 and Shopping ticked at "-5"
+  When the user chooses "Apply"
+  Then the dialog stays open with the message of "BUDGET_AMOUNT_INVALID"
+  And Leisure has no new budget
+
+@AC-27.2
+Scenario: An unticked amount is not checked
+  Given Leisure ticked at 80.00 and Shopping not ticked with "abc" in its field
+  When the user chooses "Apply"
+  Then Leisure is set and Shopping is unchanged
+```
+
+**REQ-28: Suggestions in Discrete mode and Dutch** *(state-driven)*
+While Discrete mode is on (CSD-030), the suggestion dialog shall blur the current and suggested amounts, as the dialog of REQ-14 does, and ticking and applying stay possible. The texts of the button and the dialog follow REQ-15.
+
+```gherkin
+@AC-28.1
+Scenario: Amounts are blurred
+  Given Discrete mode is on
+  When the user opens the suggestion dialog
+  Then the current and suggested amounts are blurred and "Apply" works
+
+@AC-28.2
+Scenario: Dutch
+  Given the language is Dutch
+  Then the button reads "Budgetten voorstellen"
+```
+
 ## 5. Interfaces and contracts
 Commands (indicative names; the owner of the code may rename them):
 
@@ -643,6 +776,8 @@ Commands (indicative names; the owner of the code may rename them):
 
   `months` of a row holds 12 cells, January first; the list `months` holds the total of each of the 12 months, `null` when no category has a budget in it, and `total` is `null` when no month has one.
 - `set_budget(category, month, amount, scope)` and `remove_budget(category, month, scope)` with `scope` `"month"`, `"from"` or `"all"`; both return the month as `get_budgets` does.
+- `get_budget_suggestions(month)` returns `{ "month": "2026-10", "month_count": 4, "rows": [{ "category": "…", "current": "350.00", "suggested": "400.00" }] }`, with `current` `null` when the category has no budget in the month. `get_budgets` also tells whether the suggestion window holds a month (REQ-23).
+- `apply_budget_suggestions(month, items)` with `items` `[{ category, amount }]`, the ticked rows only; returns the month as `get_budgets` does.
 - Error codes: `BUDGET_AMOUNT_INVALID`, `BUDGET_CATEGORY_UNKNOWN`, `BUDGET_CATEGORY_PROTECTED`, `BUDGET_MONTH_INVALID`, `BUDGET_SCOPE_INVALID`, `BUDGET_YEAR_INVALID`.
 - Project file section `budgets`, one entry per category that has any: `{ category_id, from: [{ month, amount }], only: [{ month, amount }] }`. In `from` a `month` of `null` means "since the first month" (the scope "All months") and an `amount` of `null` means "no budget"; the entry with the latest `month` at or before the budget month applies, and an `only` entry for the month wins over `from`. The scopes of REQ-6 replace entries as follows: "All months" clears both lists and sets `from` to one entry with month `null`; "From this month on" removes the `from` and `only` entries of M and later and adds a `from` entry at M; "Only this month" sets the `only` entry of M.
 
@@ -650,7 +785,7 @@ Commands (indicative names; the owner of the code may rename them):
 - CON-1: The figures are computed in Rust (`domain/transactions/budgets.rs`); the frontend only draws what it receives (`CLAUDE.md` layout rule). Rationale: the frontend never computes financial figures.
 - CON-2: Amounts are `Money` (2 decimals, half-up, CSD-000 CON-8), never floats. Rationale: `CLAUDE.md` money rules.
 - CON-3: No new dependency, Tauri permission or network access, and no `style=` attributes in `ui/`. Rationale: `CLAUDE.md` Tauri security.
-- CON-5: The golden files do not hold `get_budgets` or `get_budget_year` (the project file holds the budgets), because the ids of its categories would renumber the ids of the other areas in `ipc-reads.json`; the IPC and DOM tests cover it. Rationale: the numbering follows the first appearance of an id, as for CSD-033 CON-3.
+- CON-5: The golden files do not hold `get_budgets`, `get_budget_year` or `get_budget_suggestions` (the project file holds the budgets), because the ids of its categories would renumber the ids of the other areas in `ipc-reads.json`; the IPC and DOM tests cover it. Rationale: the numbering follows the first appearance of an id, as for CSD-033 CON-3.
 - CON-4: Budgets are never part of net worth or the dashboard, and no budget ever changes a transaction. Rationale: transactions stand apart from the rest of the app (CSD-032 NG-3).
 
 ## 7. Verification
@@ -660,6 +795,8 @@ Commands (indicative names; the owner of the code may rename them):
 | AC-1.1, AC-1.2, AC-2.1 to AC-2.4, AC-3.1 to AC-3.3, AC-6.1, AC-8.1, AC-8.2, AC-14.1, AC-15.1, AC-16.1, AC-16.2 | `npm test` (`ui/tests/`, titled `test_csd037_ac_n_m_...`) |
 | AC-19.2 (year range), AC-20.1, AC-20.2, AC-20.5, AC-20.6, AC-22.3, and the scopes of AC-21.2 to AC-21.3 | `cargo test test_csd037_` (Rust: `domain/transactions` and the IPC tests) |
 | AC-14.2, AC-18.1 to AC-18.5, AC-19.1 to AC-19.4, AC-20.1 to AC-20.4, AC-21.1 to AC-21.5, AC-22.1, AC-22.2 | `npm test` (`ui/tests/`, titled `test_csd037_ac_n_m_...`) |
+| AC-23.2 (window), AC-24.1 to AC-24.4, AC-25.2, AC-26.1, AC-26.2, AC-27.1, AC-27.2 | `cargo test test_csd037_` (Rust: `domain/transactions` and the IPC tests) |
+| AC-23.1, AC-23.2, AC-25.1, AC-25.3, AC-26.1, AC-26.3, AC-27.1, AC-28.1, AC-28.2 | `npm test` (`ui/tests/`, titled `test_csd037_ac_n_m_...`) |
 | Golden files | `GOLDEN_UPDATE=1 cargo test golden` once, then the diff reviewed by the owner |
 | Manual | open `examples/example.varde`, visit the tab "Budgets", set and remove a budget with each scope |
 
@@ -670,6 +807,7 @@ Commands (indicative names; the owner of the code may rename them):
 - OQ-3 (resolved 22/11/2026): Is a single-month amount that equals its neighbours still labelled? Answer: yes, the label follows how the amount was set, not its value (REQ-8).
 
 ## 9. Changelog
+- 0.8 (27/12/2026): Budget suggestions from past spending (GitHub issue 139): a button "Suggest budgets" in the Month view (REQ-23), the average over the last complete months, at most 12 (REQ-24), a dialog to choose and edit them (REQ-25), applied from the month shown on as one undo step (REQ-26, REQ-27), Discrete mode and Dutch (REQ-28). NG-3 and NG-8 reworded, NG-12 added. Owner answers from the grill-me interview. Back to `draft` until re-approved.
 - 0.7 (22/11/2026): The label of the month and of the year opens the date picker of CSD-036, with the periods before the earliest one grey and none after it (REQ-2, AC-2.5; REQ-19, AC-19.5). Owner request. Back to `draft` until re-approved.
 - 0.6 (22/11/2026): The choice at the top of the Budgets tab reads "Year | Month", as "Yearly | Monthly" does on the Insights tab, and has the same space after the title (REQ-18). "Month" stays the pressed one when the tab opens. Owner request. Back to `draft` until re-approved.
 - 0.5 (22/11/2026): OQ-4 resolved by the owner: the drafted answer stands, a button "Remove budget" in the dialog of a cell (REQ-21). No other change.

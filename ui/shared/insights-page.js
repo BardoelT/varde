@@ -1,4 +1,4 @@
-// What the Insights pages share: the legend, the tooltip frame, the tabs, the year label and the
+// What the Insights pages share: the legend, the tooltip frame, the year label and the
 // marker of the yearly charts, and `createSeriesInsights`, the whole page of an area built from
 // named accounts with a record per period (bank accounts, debts, houses). The frame of the chart
 // itself (axis, bars, tooltip, loading) is in yearly-chart.js; a page only says how its series look.
@@ -6,7 +6,6 @@ import { $, h } from './dom.js';
 import { formatAmount } from './format.js';
 import { swatch, legendLabel, nameLabel, legendItem, tooltipRow, topToBottom } from './chart.js';
 import { createYearlyChart, levelMarker, isNegative, yearLabel } from './yearly-chart.js';
-import { initPageTabs } from './tabs.js';
 
 /** The label under a bar: the year (`labelLines` of the chart). */
 export const yearLabelLines = (row) => [{ text: yearLabel(row), className: 'chart-year' }];
@@ -38,14 +37,6 @@ export function tooltipFrame({ row, partialNote, emptyNote, isEmpty, rows }) {
 }
 
 /**
- * The tabs of the page `prefix` (`bank`, CSD-035). Opening Insights recomputes the chart, so it
- * never shows stale figures.
- */
-export function initInsightsTabs(prefix, chart) {
-  initPageTabs(prefix, { onOpen: { [`${prefix}-insights`]: chart.reload } });
-}
-
-/**
  * Builds the Insights page of a series area: one stacked segment per account, a legend of the
  * accounts and a marker for the closing figure. Options:
  * - `prefix` (`bank`) names the page ids; `command` is the IPC command; `listKey` the field of its
@@ -56,7 +47,7 @@ export function initInsightsTabs(prefix, chart) {
  *   chosen language, each time they are needed.
  * - `describe(row, nameOf)` is the screen-reader text of a year; `extraRows(row)` (optional) adds
  *   tooltip rows after the closing figure; `flagNegative` marks negative amounts in the tooltip.
- * Returns `{ init, reloadIfOpen }`.
+ * Returns `{ init, reload, reloadIfOpen }`.
  */
 export function createSeriesInsights(config) {
   const { prefix, command, listKey, keyPrefix, segmentId, amount, count, closing } = config;
@@ -126,11 +117,9 @@ export function createSeriesInsights(config) {
   });
 
   return {
-    /** Reloads the chart only while the Insights tab is showing (after a project is opened). */
+    /** Reloads the chart only while the Insights page is showing (after a project is opened). */
     reloadIfOpen: chart.reloadIfOpen,
-    init() {
-      chart.init();
-      initInsightsTabs(prefix, chart);
-    },
+    init: chart.init,
+    reload: chart.reload,
   };
 }

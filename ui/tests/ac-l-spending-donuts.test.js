@@ -20,7 +20,7 @@ function sharesFor(table) {
 async function categoriesTab({ periods = PERIODS, shares = { 2026: SHARES, '2026-11': SHARES }, reads = exampleReads() } = {}) {
   const app = await openApp({ reads, handlers: { transaction_spending_periods: periods, transaction_spending_shares: sharesFor(shares) } });
   await app.click(app.item('transactions'));
-  await app.click(app.$('transactions-tab-categories'));
+  await app.click(app.$('transactions-open-categories'));
   return app;
 }
 
@@ -149,7 +149,7 @@ test('test_csd032_ac_35_12_a_change_of_the_transactions_redraws_the_donuts', asy
   const before = app.callsOf('transaction_spending_periods').length;
   app.bridge.table.transaction_spending_shares = sharesFor({ 2026: { total: '15.00', slices: [{ ...GROCERIES, percent_label: '100.00%', end: '1.000000' }] }, '2026-11': SHARES });
   app.bridge.table.rename_transaction_category = {};
-  await app.click(app.$('transaction-categories').querySelector('button[aria-label^="Edit"]'));
+  await app.click(app.$('budgets-rows').querySelector('.row-actions button[aria-label^="Edit"]'));
   app.$('transaction-category-form').elements.name.value = 'Food';
   app.$('transaction-category-form').requestSubmit();
   await app.settle();

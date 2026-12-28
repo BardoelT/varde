@@ -114,7 +114,7 @@ test('test_csd017_ac_6_2_the_chart_has_the_frame_of_the_bank_accounts_chart', as
   const reads = exampleReads();
   const app = await openApp({ reads });
   await app.click(app.item('bank'));
-  await app.click(app.$('bank-tab-insights'));
+  await app.click(app.item('insights'));
   const bank = app.$('bank-insights-chart');
   await app.click(app.item('net-worth'));
   const worth = app.$('net-worth-insights-chart');

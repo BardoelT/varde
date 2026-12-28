@@ -12,6 +12,8 @@ import transactions from './nl-transactions.js';
 import updates from './nl-updates.js';
 import quickSearch from './nl-quick-search.js';
 import household from './nl-household.js';
+import updateSetup from './nl-update-setup.js';
+import views from './nl-views.js';
 
 export default {
   ...staticTexts,
@@ -25,5 +27,7 @@ export default {
   ...updates,
   ...quickSearch,
   ...household,
+  ...updateSetup,
+  ...views,
   ...errors,
 };

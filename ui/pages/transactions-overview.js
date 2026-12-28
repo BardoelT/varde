@@ -7,15 +7,17 @@ import { invoke } from '../shared/ipc.js';
 import { $, h, iconButton, confirmAction } from '../shared/dom.js';
 import { formatAmount, formatDate, formatLabel } from '../shared/format.js';
 import { t } from '../shared/i18n.js';
+import { reloadBudgets, showCurrentBudgets } from './transactions-budgets.js';
 import { initTransactionSuggest } from './transactions-suggest.js';
 import { renderYearlyTotals } from './transactions-totals.js';
 import { createStatementFilter, renderFilteredTable } from '../shared/statement-filter.js';
 import { deleteWithConfirm } from '../shared/crud.js';
-import { numCell, rowHeader } from '../shared/list-rows.js';
+import { numCell, rowHeader, showFigures } from '../shared/list-rows.js';
+import { initViews } from '../shared/views.js';
 import { state, accountName, categoryName, changed, connect, run, transactionLabel } from './transactions-shared.js';
 import { initBulk, isBulk, clearSelection, endBulk, selectBox, syncBulk, pruneSelection, renderBulkCategories } from './transactions-bulk.js';
 import { initTransactionAccounts, renderAccounts } from './transactions-accounts.js';
-import { initTransactionCategories, renderCategories } from './transactions-categories.js';
+import { initTransactionCategories } from './transactions-categories.js';
 import { initTransactionsSpending, reloadTransactionsSpending } from './transactions-spending.js';
 import { initTransactionRules, renderRules, openRuleFromTransaction } from './transactions-rules.js';
 import { initTransactionEntry, openTransactionDialog, renderAddTransaction } from './transactions-entry.js';
@@ -79,6 +81,7 @@ const transactionsFilter = createStatementFilter({
 
 /** The share of categorized transactions, as Rust labelled it; hidden while there are no transactions (CSD-032 REQ-31). */
 function renderCategorisation(summary) {
+  showFigures('transactions-categorized-figure', summary.percent_label === null ? [] : [[t('Categorized'), formatLabel(summary.percent_label)]]);
   const note = $('transaction-categorisation');
   note.hidden = summary.percent_label === null;
   if (note.hidden) return;
@@ -155,7 +158,7 @@ async function unsetManual(transaction) {
 }
 
 function renderList(list, hasData) {
-  if (list.count === 0 && !transactionsFilter.payload() && !manualOnly()) $('transactions-empty').textContent = t('No transactions yet. Add an account on the Accounts tab and import a file into it.');
+  if (list.count === 0 && !transactionsFilter.payload() && !manualOnly()) $('transactions-empty').textContent = t('No transactions yet. Add an account under Accounts and import a file into it.');
   // The total of every transaction that passes the filter, as Rust added it up (CSD-032 REQ-15).
   $('transactions-total').textContent = formatAmount(list.total);
   $('transactions-total-label').textContent = transactionsFilter.payload() || manualOnly() ? t('Filtered total') : t('Total');
@@ -219,16 +222,38 @@ export async function reloadTransactionsOverview() {
   state.rules = overview.rules;
   renderAccounts();
   renderAddTransaction();
-  renderCategories();
   renderBulkCategories();
   renderRules();
   renderCategorisation(overview.summary);
   await loadList();
   renderYearlyTotals(overview.totals);
   await reloadTransactionsSpending();
+  // The categories table shows budgets and spending, which the transactions and the categories change.
+  const section = $('transactions');
+  if (section.classList.contains('active')) {
+    if (section.dataset.view === 'landing') await showCurrentBudgets();
+    else if (section.dataset.view === 'categories') await reloadBudgets();
+  }
 }
 
 export function initTransactionsOverview({ onChanged }) {
+  initViews('transactions', {
+    landing: ['figures', 'accounts', 'transactions', 'categories', 'manage'],
+    compact: ['transactions', 'categories'],
+    views: {
+      transactions: ['transactions'],
+      categories: ['spending', 'categories', 'rules'],
+      totals: ['totals'],
+    },
+    filter: transactionsFilter,
+    onOpen: { landing: showCurrentBudgets, categories: reloadBudgets },
+    onLeave: () => {
+      const narrowed = manualOnly() || isBulk();
+      setManualOnly(false);
+      endBulk();
+      return narrowed;
+    },
+  });
   connect({ reload: reloadTransactionsOverview, onChanged });
   initTransactionSuggest({ categories: () => state.categories, changed });
   initBulk({ args: filterArgs, reload: loadList });

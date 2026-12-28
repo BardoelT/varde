@@ -207,6 +207,6 @@ test('test_csd004_ac_15_3_net_worth_opens_its_page', async () => {
   reads.get_dashboard = filled();
   const app = await openApp({ reads });
   await app.click(tile(app, 'net_worth'));
-  assert.equal(app.isShown(app.$('net-worth')), true, 'the Net worth page is shown');
+  assert.equal(app.isShown(app.$('net-worth')), true, 'the net worth chart is shown');
   app.close();
 });

@@ -51,8 +51,8 @@ test('test_csd041_ac_1_1_a_new_project_lists_one_adult_named_me', async () => {
 
 test('test_csd041_ac_3_2_the_item_household_is_under_the_dashboard', async () => {
   const app = await openApp();
-  const nav = [...app.document.querySelector('.sidebar-nav').children].map((node) => app.text(node));
-  assert.deepEqual(nav.slice(0, 3), ['Overview', 'Dashboard', 'Household']);
+  const nav = [...app.document.querySelector('.sidebar-nav').children].filter((node) => !node.hidden).map((node) => app.text(node));
+  assert.deepEqual(nav.slice(0, 3), ['Overview', 'Dashboard', 'Update']);
   assert.equal(app.document.querySelector('#household [role="tablist"]'), null, 'the page has no tabs');
   app.close();
 });

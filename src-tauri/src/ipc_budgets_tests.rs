@@ -215,3 +215,77 @@ fn test_csd037_ac_21_5_a_change_made_from_a_cell_is_one_undo_step_and_the_year_f
         .unwrap();
     assert_eq!(groceries["months"][2]["budget"], "400.00");
 }
+
+/// Two debits in the month before the current one, both in Groceries.
+fn add_last_month_spending(app: &Harness) {
+    let account = app.ok(
+        "add_transaction_account",
+        json!({ "name": "Example Bank", "bank": "knab" }),
+    );
+    let month = app.ok("get_budgets", json!({}))["month"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let (year, number) = month.split_once('-').unwrap();
+    let (year, number): (i32, u8) = (year.parse().unwrap(), number.parse().unwrap());
+    let (year, number) = if number == 1 {
+        (year - 1, 12)
+    } else {
+        (year, number - 1)
+    };
+    let date = format!("01/{number:02}/{year}");
+    for amount in ["-100.00", "-20.00"] {
+        app.ok(
+            "add_transaction",
+            json!({
+                "accountId": account["id"], "date": date, "amount": amount,
+                "counterpartyName": "Example Grocer", "description": "",
+                "category": category_id(app, "Groceries"),
+            }),
+        );
+    }
+}
+
+#[test]
+fn test_csd037_ac_26_1_suggestions_are_listed_and_applied_as_one_step() {
+    let app = harness();
+    add_last_month_spending(&app);
+    let month = app.ok("get_budgets", json!({}));
+    assert_eq!(month["can_suggest"], true);
+    let month = month["month"].as_str().unwrap().to_owned();
+    let suggestions = app.ok("get_budget_suggestions", json!({ "month": month }));
+    assert_eq!(suggestions["month_count"], 1);
+    assert_eq!(row(&suggestions, "Groceries")["suggested"], "120.00");
+    assert_eq!(row(&suggestions, "Groceries")["current"], Value::Null);
+
+    let items = json!([
+        { "category": category_id(&app, "Groceries"), "amount": "120.00" },
+        { "category": category_id(&app, "Leisure"), "amount": "80" },
+    ]);
+    let view = app.ok(
+        "apply_budget_suggestions",
+        json!({ "month": month, "items": items }),
+    );
+    assert_eq!(row(&view, "Groceries")["budget"], "120.00");
+    assert_eq!(row(&view, "Leisure")["budget"], "80.00");
+    app.ok("undo", json!({}));
+    let view = app.ok("get_budgets", json!({ "month": month }));
+    assert_eq!(row(&view, "Groceries")["budget"], Value::Null);
+    assert_eq!(row(&view, "Leisure")["budget"], Value::Null);
+}
+
+#[test]
+fn test_csd037_ac_27_1_one_bad_amount_rejects_the_whole_apply() {
+    let app = harness();
+    let before = app.ok("project_status", json!({}));
+    let items = json!([
+        { "category": category_id(&app, "Leisure"), "amount": "80.00" },
+        { "category": category_id(&app, "Shopping"), "amount": "-5" },
+    ]);
+    let error = app.err(
+        "apply_budget_suggestions",
+        json!({ "month": "2026-10", "items": items }),
+    );
+    assert_eq!(error["code"], "BUDGET_AMOUNT_INVALID");
+    assert_eq!(app.ok("project_status", json!({})), before);
+}

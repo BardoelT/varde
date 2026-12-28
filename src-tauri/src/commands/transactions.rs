@@ -15,10 +15,10 @@ use super::{typed_amount, AppState};
 use crate::domain::money::Money;
 use crate::domain::transactions::{
     parse_budget_amount, parse_budget_month, parse_budget_year, Account, AccountId, Bank,
-    BudgetScope, BudgetYear, BudgetsView, CategorisationSummary, Category, CategoryId, Granularity,
-    ImportSummary, NewCategory, ReapplyScope, Rule, RuleDraft, RuleId, RulePeriod, RuleSuggestions,
-    SpendingPeriod, SpendingPeriods, SpendingShares, Transaction, TransactionDate,
-    TransactionEntry, TransactionFilter, TransactionFilterInput, TransactionId,
+    BudgetScope, BudgetSuggestions, BudgetYear, BudgetsView, CategorisationSummary, Category,
+    CategoryId, Granularity, ImportSummary, NewCategory, ReapplyScope, Rule, RuleDraft, RuleId,
+    RulePeriod, RuleSuggestions, SpendingPeriod, SpendingPeriods, SpendingShares, Transaction,
+    TransactionDate, TransactionEntry, TransactionFilter, TransactionFilterInput, TransactionId,
     TransactionInsights, TransactionList, TransactionYearlyTotal, Transactions,
     UNCATEGORIZED_ENTITY,
 };
@@ -844,6 +844,54 @@ pub fn get_budget_year(
         .unwrap_or_else(|| today.year());
     let project = state.project()?;
     Ok(project.transactions().budget_year(year, today))
+}
+
+/// Budgets suggested from past spending, with the current budgets of the month
+/// shown (CSD-037 REQ-24, REQ-25).
+#[tauri::command]
+pub fn get_budget_suggestions(
+    state: State<'_, AppState>,
+    month: String,
+) -> Result<BudgetSuggestions, AppError> {
+    let month = parse_budget_month(&month)?;
+    let today = state.today();
+    let project = state.project()?;
+    Ok(project.transactions().budget_suggestions(month, today))
+}
+
+/// A ticked row of the suggestion dialog, as typed.
+#[derive(serde::Deserialize)]
+pub struct SuggestedBudget {
+    category: String,
+    amount: String,
+}
+
+/// Sets every ticked suggestion from the month on, as one undo step, and
+/// returns the month again (CSD-037 REQ-26, REQ-27).
+#[tauri::command]
+pub fn apply_budget_suggestions(
+    state: State<'_, AppState>,
+    preferences: State<'_, Preferences>,
+    month: String,
+    items: Vec<SuggestedBudget>,
+) -> Result<BudgetsView, AppError> {
+    let month = parse_budget_month(&month)?;
+    let format = preferences.load_number_format();
+    let items = items
+        .iter()
+        .map(|item| {
+            Ok((
+                budget_category(&item.category)?,
+                parse_budget_amount(&typed_amount(format, &item.amount))?,
+            ))
+        })
+        .collect::<Result<Vec<_>, DomainError>>()?;
+    let today = state.today();
+    let mut project = state.edit(StepLabel::edit(Record::Budget))?;
+    project
+        .transactions_mut()
+        .apply_budget_suggestions(month, &items)?;
+    Ok(project.transactions().budgets_view(month, today))
 }
 
 /// Sets the budget of a category for the month with a scope, as one undo step,

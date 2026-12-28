@@ -103,7 +103,7 @@ test('test_csd039_ac_3_1_it_does_not_open_over_a_form', async () => {
 test('test_csd039_ac_5_1_an_empty_query_lists_the_pages_in_order', async () => {
   const app = await openApp();
   await open(app);
-  assert.deepEqual(names(app), ['Dashboard', 'Household', 'Income', 'Expenses', 'Transactions', 'Bank accounts', 'Investments', 'Houses', 'Debts', 'Net worth', 'Ratios', 'Settings']);
+  assert.deepEqual(names(app), ['Dashboard', 'Update', 'Household', 'Income', 'Expenses', 'Transactions', 'Bank accounts', 'Investments', 'Houses', 'Debts', 'Net worth', 'Ratios', 'Charts', 'Settings']);
   assert.equal(app.callsOf('search').length, 0, 'the pages need no search');
   app.close();
 });
@@ -293,7 +293,7 @@ function everyKind(reads) {
 }
 
 for (const [kind, id, page, tab] of everyKind(exampleReads())) {
-  test(`test_csd039_ac_11_3_${kind}_is_revealed_on_its_page_and_tab_and_highlighted`, async () => {
+  test(`test_csd039_ac_11_3_${kind}_is_revealed_on_its_page_and_view_and_highlighted`, async () => {
     const handlers = { search: searchWith({ example: answer(groupOf(kind, [result(kind, id, 'Example')])) }) };
     const app = await openApp({ handlers });
     await app.click(app.item('dashboard'));
@@ -303,7 +303,9 @@ for (const [kind, id, page, tab] of everyKind(exampleReads())) {
     await app.settle();
     assert.equal(dialog(app).open, false, 'the palette closed');
     assert.equal(app.item(page).classList.contains('active'), true, 'the page is open');
-    assert.equal(app.$(`${page}-tab-${tab}`).getAttribute('aria-selected'), 'true', 'the tab is selected');
+    const onLanding = ['job', 'investment_account', 'bank_account', 'house', 'debt', 'transaction_account'].includes(kind);
+    const view = onLanding ? 'landing' : ['rule', 'budget'].includes(kind) ? 'categories' : tab;
+    assert.equal(app.$(page).dataset.view, view, 'the view is open');
     const marked = app.document.querySelector('.reveal-highlight');
     assert.ok(marked, 'something is highlighted');
     assert.equal(app.isShown(marked), true, 'and it is visible');
@@ -442,7 +444,7 @@ test('test_csd039_ac_15_1_opening_another_project_closes_the_palette', async () 
   assert.equal(dialog(app).open, false);
   await open(app);
   assert.equal(field(app).value, '');
-  assert.deepEqual(names(app).slice(0, 2), ['Dashboard', 'Household'], 'only the pages, no results kept');
+  assert.deepEqual(names(app).slice(0, 2), ['Dashboard', 'Update'], 'only the pages, no results kept');
   app.close();
 });
 

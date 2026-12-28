@@ -2,7 +2,7 @@
 import { emitLocal, errorText, listen } from './shared/ipc.js';
 import { windowsShortcutId } from './shared/platform.js';
 import { showToast } from './shared/dom.js';
-import { resetTabs } from './shared/tabs.js';
+import { initViews, resetViews } from './shared/views.js';
 import { initPageHeader } from './shared/page-header.js';
 import { collectStaticTexts, onLanguageChange } from './shared/i18n.js';
 import { onNumberFormatChange } from './shared/number-format.js';
@@ -13,7 +13,8 @@ import { resetAllFilters } from './shared/statement-filter.js';
 import { initProject, refreshProjectStatus } from './pages/project.js';
 import { closeQuickSearch, initQuickSearch, toggleQuickSearch } from './pages/quick-search.js';
 import { initIncomeOverview, reloadIncomeOverview } from './pages/income-overview.js';
-import { initIncomeInsights, reloadIncomeInsightsIfOpen } from './pages/income-insights.js';
+import { initCharts, resetCharts } from './pages/charts.js';
+import { initIncomeInsights, openIncomeInsights, reloadIncomeInsightsIfOpen } from './pages/income-insights.js';
 import { initInvestmentsInsights, reloadInvestmentsInsightsIfOpen } from './pages/investments-insights.js';
 import { initInvestmentsOverview, reloadInvestmentsOverview } from './pages/investments-overview.js';
 import { initBankInsights, reloadBankInsightsIfOpen } from './pages/bank-insights.js';
@@ -26,7 +27,7 @@ import { initExpensesInsights, reloadExpensesInsightsIfOpen } from './pages/expe
 import { initExpensesOverview, reloadExpensesOverview } from './pages/expenses-overview.js';
 import { initTransactionsOverview, reloadTransactionsOverview, resetTransactionsManualFilter } from './pages/transactions-overview.js';
 import { initTransactionsInsights, reloadTransactionsInsightsIfOpen } from './pages/transactions-insights.js';
-import { initTransactionsBudgets, reloadBudgetsIfOpen, resetBudgets } from './pages/transactions-budgets.js';
+import { initTransactionsBudgets, reloadBudgets, reloadBudgetsIfOpen, resetBudgets } from './pages/transactions-budgets.js';
 import { initSettings, loadPreferences, reloadSettings, toggleDiscreteMode } from './pages/settings.js';
 import { initUpdates } from './pages/settings-updates.js';
 import { reloadDashboard } from './pages/dashboard.js';
@@ -34,6 +35,8 @@ import { initHousehold, reloadHousehold } from './pages/household.js';
 import { initPersonFilter, resetPersonFilter } from './pages/person-filter.js';
 import { initNetWorth, reloadNetWorthIfOpen } from './pages/net-worth.js';
 import { initRatios, reloadRatiosIfOpen } from './pages/ratios.js';
+import { initUpdate, reloadUpdateIfOpen, resetUpdate } from './pages/update.js';
+import { initSetup, reloadSetupIfOpen, startSetup } from './pages/setup.js';
 
 async function refreshStatusAndSettings() {
   await refreshProjectStatus();
@@ -127,6 +130,33 @@ async function start() {
   });
   initNetWorth();
   initRatios();
+  // Saved figures count like the ones saved on their own page.
+  initUpdate({
+    onChanged: async () => {
+      await refreshStatusAndSettings();
+      await reloadAll([
+        reloadIncomeOverview,
+        reloadInvestmentsOverview,
+        reloadBankOverview,
+        reloadDebtsOverview,
+        reloadHousesOverview,
+        reloadDashboard,
+      ]);
+    },
+  });
+  initSetup();
+  initCharts();
+  // Opening Insights recomputes every chart, so it never shows stale figures.
+  const insightReloads = [
+    openIncomeInsights,
+    reloadExpensesInsightsIfOpen,
+    reloadTransactionsInsightsIfOpen,
+    reloadBankInsightsIfOpen,
+    reloadInvestmentsInsightsIfOpen,
+    reloadHousesInsightsIfOpen,
+    reloadDebtsInsightsIfOpen,
+  ];
+  document.querySelector('[data-section="insights"]').addEventListener('click', () => reportFailures(reloadAll(insightReloads)));
   // A change of the people alters every form and every filtered figure, so every page follows (CSD-041).
   initHousehold({
     onChanged: async () => {
@@ -171,20 +201,31 @@ async function start() {
       reloadBudgetsIfOpen,
       reloadNetWorthIfOpen,
       reloadRatiosIfOpen,
+      reloadUpdateIfOpen,
+      reloadSetupIfOpen,
       reloadDashboard,
     ]);
   initQuickSearch();
-  await initProject({ onReplaced: () => {
+  // A project that was just started or opened shows the setup steps while it is empty (CSD-042).
+  let switched = false;
+  await initProject({ onReplaced: async () => {
       // A project that replaces the data closes the palette and keeps no results (CSD-039 REQ-15).
       closeQuickSearch({ restoreFocus: false });
-      return reloadEverything();
+      await reloadEverything();
+      if (switched) {
+        switched = false;
+        await reportFailures(reloadAll([startSetup]));
+      }
     }, onSwitched: () => {
+      switched = true;
+      resetUpdate();
+      resetCharts();
       // A project that is opened starts on the whole household (CSD-041 REQ-10).
       resetPersonFilter();
       resetAllFilters();
       resetTransactionsManualFilter();
       resetBudgets();
-      resetTabs();
+      resetViews();
     },
   });
   const redraw = async () => {
@@ -236,6 +277,7 @@ async function start() {
       reloadDashboard,
     ]),
   );
+  await reportFailures(reloadAll([startSetup]));
 }
 
 start().catch((error) => showToast(errorText(error)));

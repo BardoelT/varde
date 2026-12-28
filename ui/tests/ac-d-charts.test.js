@@ -37,7 +37,7 @@ async function openBank(series) {
   reads.get_bank_insights = series;
   const app = await openApp({ reads });
   await app.click(app.item('bank'));
-  await app.click(app.$('bank-tab-insights'));
+  await app.click(app.item('insights'));
   return { app, chartNode: app.$('bank-insights-chart'), legendNode: app.$('bank-insights-legend') };
 }
 
@@ -293,7 +293,7 @@ test('test_csd025_ac_11_4_a_sideways_scrollbar_takes_its_height_from_the_plot', 
     const real = Object.getOwnPropertyDescriptor(proto, 'offsetHeight');
     Object.defineProperty(proto, 'offsetHeight', { configurable: true, get() { return this.style?.overflow === 'scroll' ? 100 + scrollbar : 0; } });
     await app.click(app.item('expenses'));
-    await app.click(app.$('expenses-tab-insights'));
+    await app.click(app.item('insights'));
     const view = app.$('expenses-insights-chart').querySelector('svg').getAttribute('viewBox').split(' ');
     if (real) Object.defineProperty(proto, 'offsetHeight', real); else delete proto.offsetHeight;
     app.close();

@@ -6,15 +6,14 @@ import { fileURLToPath } from 'node:url';
 import { openApp } from './harness.js';
 import { BANK, SAVINGS, GROCERIES, SHOPPING, transaction, readsWith, transactionsPage, rowCells, tableRows, bulkRows, bulkHandlers } from './transactions-helpers.js';
 
-test('test_csd032_ac_16_1_transactions_is_in_the_left_pane_after_expenses_and_shows_the_transactions_tab', async () => {
+test('test_csd032_ac_16_1_transactions_is_in_the_left_pane_after_expenses_and_shows_the_transactions', async () => {
   const app = await openApp();
   const items = [...app.document.querySelectorAll('.nav-item')].map((item) => app.text(item));
   assert.ok(items.indexOf('Transactions') === items.indexOf('Expenses') + 1, 'after Expenses');
   await app.click(app.item('transactions'));
   assert.ok(app.isShown(app.$('transactions')));
-  assert.equal(app.textOf('transactions-tab-transactions'), 'Transactions');
-  assert.equal(app.$('transactions-tab-transactions').getAttribute('aria-selected'), 'true', 'the page opens on the Transactions tab');
-  assert.deepEqual([...app.document.querySelectorAll('#transactions [role="tab"]')].map((tab) => app.text(tab)), ['Accounts', 'Categories', 'Rules', 'Yearly totals', 'Transactions', 'Insights', 'Budgets']);
+  assert.equal(app.$('transactions').dataset.view, 'landing');
+  assert.ok(app.isShown(app.$('transactions-transactions')), 'the landing page shows the transactions');
   app.close();
 });
 
@@ -74,7 +73,7 @@ test('test_csd032_ac_15_2_the_filtered_total_is_the_one_rust_returned', async ()
 
 test('test_csd034_ac_6_3_an_empty_project_points_to_the_accounts_tab_and_has_no_import_button', async () => {
   const app = await transactionsPage(readsWith({ rows: [], count: 0 }));
-  assert.equal(app.textOf('transactions-empty'), 'No transactions yet. Add an account on the Accounts tab and import a file into it.');
+  assert.equal(app.textOf('transactions-empty'), 'No transactions yet. Add an account under Accounts and import a file into it.');
   assert.ok(app.isShown(app.$('transactions-empty')));
   assert.equal(app.isShown(app.$('transactions-table')), false);
   // The buttons moved to the Accounts tab (CSD-034 REQ-6).
@@ -173,8 +172,8 @@ test('test_csd032_ac_31_2_the_categories_tab_shows_the_categorized_share', async
   const app = await transactionsPage(reads);
   const note = app.$('transaction-categorisation');
   assert.equal(app.text(note), '87.50% of the transactions are categorized (35 of 40)');
-  assert.equal(app.isShown(note), false, 'not on the Transactions tab');
-  await app.click(app.$('transactions-tab-categories'));
+  assert.ok(note.closest('#transactions-categories').classList.contains('compact'), 'the styles hide it on the landing page');
+  await app.click(app.$('transactions-open-categories'));
   assert.ok(app.isShown(note));
   assert.equal(note.closest('.panel').querySelector('.panel-title').textContent, 'Categories', 'in the header of the Categories panel');
   assert.ok(note.closest('.panel-header'));
@@ -209,7 +208,7 @@ test('test_csd032_ac_21_1_dutch_labels_and_stored_names_unchanged', async () => 
   reads.get_preferences = { theme: 'system', language: 'nl', number_format: 'point_comma', discrete_mode: false };
   const app = await transactionsPage(reads);
   assert.equal(app.text(app.item('transactions')), 'Transacties');
-  assert.equal(app.textOf('transactions-tab-accounts'), 'Rekeningen');
+  assert.equal(app.text(app.$('transactions-accounts').querySelector('.panel-title')), 'Rekeningen');
   const select = app.document.querySelector('[aria-label="Categorie van Example Shop"]');
   assert.deepEqual([...select.options].map((option) => app.text(option)), ['Zonder categorie', 'Groceries', 'Shopping']);
   app.close();
@@ -223,7 +222,6 @@ test('test_csd032_ac_21_2_an_error_code_is_shown_in_dutch', async () => {
       throw { code: 'TRANSACTION_IMPORT_CURRENCY', message: 'Line 3: the currency is not the currency of the project.' };
     },
   });
-  await app.click(app.$('transactions-tab-accounts'));
   await app.click(app.document.querySelector('#transaction-accounts [aria-label^="Transacties importeren in"]'));
   assert.equal(app.textOf('toast'), 'De valuta is niet de valuta van het project.');
   app.close();
@@ -239,20 +237,16 @@ test('test_csd032_ac_18_1_a_change_reloads_the_settings_for_the_currency_confirm
   app.close();
 });
 
-test('test_csd032_ac_16_3_categories_and_rules_are_on_their_own_tabs', async () => {
+test('test_csd032_ac_16_3_categories_and_rules_have_a_view_of_their_own', async () => {
   const app = await transactionsPage(readsWith({ rows: [transaction('t1', '2026-10-30', '-1.00', 'Example Shop')] }));
-  const own = ['transaction-categories', 'transaction-rules', 'transaction-apply-rules', 'transaction-apply-rules-all'];
+  const own = ['transaction-spending', 'transaction-rules', 'transaction-apply-rules', 'transaction-apply-rules-all'];
   const overview = ['transactions-table'];
-  assert.equal(app.$('transactions-tab-transactions').getAttribute('aria-selected'), 'true');
-  for (const id of overview) assert.ok(app.isShown(app.$(id)), `${id} is on the Overview`);
-  for (const id of own) assert.equal(app.isShown(app.$(id)), false, `${id} is not on the Overview`);
-  await app.click(app.$('transactions-tab-categories'));
-  assert.ok(app.isShown(app.$('transaction-categories')), 'the categories are on their tab');
-  for (const id of ['transaction-rules', 'transaction-apply-rules', 'transaction-apply-rules-all']) assert.equal(app.isShown(app.$(id)), false, `${id} is not on the Categories tab`);
-  for (const id of overview) assert.equal(app.isShown(app.$(id)), false, `${id} is not on the other tab`);
-  await app.click(app.$('transactions-tab-rules'));
-  for (const id of ['transaction-rules', 'transaction-apply-rules', 'transaction-apply-rules-all']) assert.ok(app.isShown(app.$(id)), `${id} is on the Rules tab`);
-  assert.equal(app.isShown(app.$('transaction-categories')), false, 'the categories are not on the Rules tab');
+  assert.equal(app.$('transactions').dataset.view, 'landing');
+  for (const id of overview) assert.ok(app.isShown(app.$(id)), `${id} is on the landing page`);
+  for (const id of own) assert.equal(app.isShown(app.$(id)), false, `${id} is not on the landing page`);
+  await app.click(app.$('transactions-open-categories'));
+  for (const id of own) assert.ok(app.isShown(app.$(id)), `${id} is in the view`);
+  for (const id of overview) assert.equal(app.isShown(app.$(id)), false, `${id} is not in the view`);
   app.close();
 });
 
@@ -373,7 +367,7 @@ test('test_csd032_ac_15_9_the_text_filters_send_the_typed_text', async () => {
 
 test('test_csd032_ac_16_4_a_reapply_message_is_a_yellow_notification', async () => {
   const app = await transactionsPage(readsWith({ rows: [], count: 0 }), { reapply_transaction_rules: { changed: 2 } });
-  await app.click(app.$('transactions-tab-rules'));
+  await app.click(app.$('transactions-open-categories'));
   await app.click(app.$('transaction-apply-rules'));
   assert.equal(app.textOf('toast'), '2 changed');
   assert.ok(app.isShown(app.$('toast')));

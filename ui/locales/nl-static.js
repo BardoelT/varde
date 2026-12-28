@@ -3,7 +3,7 @@ export default {
   'Main navigation': 'Hoofdnavigatie',
   'Overview': 'Overzicht',
   'Dashboard': 'Dashboard',
-  'Finance': 'Financiën',
+  'Cashflow': 'Kasstroom',
   'Income': 'Inkomen',
   'Expenses': 'Uitgaven',
   'Wealth': 'Vermogen',

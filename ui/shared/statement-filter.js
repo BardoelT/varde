@@ -113,6 +113,8 @@ export function createStatementFilter({ periodHost, entityHost, amountHost = nul
    */
   function choicePart({ host, key, title, choices }) {
     const ids = new Set();
+    /** A choice that is kept although no row has it: the item whose records are open. */
+    let pinned = null;
     const name = () => t(title).toLocaleLowerCase();
     return {
       host,
@@ -120,11 +122,19 @@ export function createStatementFilter({ periodHost, entityHost, amountHost = nul
       activeLabel: () => t('Filter by {entity} (active)', { entity: name() }),
       active: () => ids.size > 0,
       fields: () => ({ [key]: [...ids] }),
-      clear: () => ids.clear(),
+      clear: () => {
+        ids.clear();
+        pinned = null;
+      },
+      only(id) {
+        ids.clear();
+        ids.add(id);
+        pinned = id;
+      },
       /** Drops the choices that no longer exist, without a message (REQ-12). */
       prune() {
         const known = new Set(choices().map((choice) => choice.id));
-        for (const id of [...ids]) if (!known.has(id)) ids.delete(id);
+        for (const id of [...ids]) if (!known.has(id) && id !== pinned) ids.delete(id);
       },
       panel() {
         const checks = choices().map((choice) => {
@@ -183,9 +193,10 @@ export function createStatementFilter({ periodHost, entityHost, amountHost = nul
     };
   }
 
+  const entityPart = entityHost === null ? null : choicePart({ host: entityHost, key: 'ids', title: entityTitle, choices: entities });
   const parts = [
     ...(periodHost === null ? [] : [periodPart()]),
-    ...(entityHost === null ? [] : [choicePart({ host: entityHost, key: 'ids', title: entityTitle, choices: entities })]),
+    ...(entityPart === null ? [] : [entityPart]),
     ...choices.map(choicePart),
     ...texts.map(({ key, host, title, label }) => textPart(key, host, title, label)),
     ...(amountHost === null ? [] : [amountPart()]),
@@ -337,6 +348,14 @@ export function createStatementFilter({ periodHost, entityHost, amountHost = nul
     async reset() {
       filter.clear();
       await onChange();
+    },
+
+    /** Shows the rows of one entity only, whatever else was filtered, and draws the table. */
+    async showOnly(id) {
+      filter.clear();
+      entityPart.only(id);
+      await onChange();
+      for (const each of columns) each.render();
     },
 
     /** Clears every part without reloading. */

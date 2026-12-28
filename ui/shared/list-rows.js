@@ -2,7 +2,7 @@
 // their empty states and the edit and delete buttons of a row. They only lay out what Rust sent.
 import { $, h, iconButton } from './dom.js';
 import { formatAmount } from './format.js';
-import { resetTabs } from './tabs.js';
+import { resetViews } from './views.js';
 
 /** A table cell holding a number, aligned right. */
 export const numCell = (text) => h('td', { class: 'num' }, text);
@@ -12,10 +12,10 @@ export const rowHeader = (text) => h('th', { scope: 'row' }, text);
 
 /**
  * Shows `contentId` when there are items, else the empty state `emptyId`. A page that goes from
- * its empty state to its tabs opens on its first tab (CSD-035 REQ-5).
+ * its empty state to its content opens on the landing page (CSD-042).
  */
 export function toggleEmpty(emptyId, contentId, hasItems) {
-  if (hasItems && $(contentId).hidden) resetTabs(contentId.replace(/-content$/, ''));
+  if (hasItems && $(contentId).hidden) resetViews(contentId.replace(/-content$/, ''));
   $(emptyId).hidden = hasItems;
   $(contentId).hidden = !hasItems;
 }
@@ -34,6 +34,13 @@ export function renderTable({ empty, table, body }, items, buildRow) {
   $(empty).hidden = items.length > 0;
   $(table).hidden = items.length === 0;
   $(body).replaceChildren(...items.map(buildRow));
+}
+
+/** The headline figures of a landing page, `[[label, text]]`, as Rust sent them. */
+export function showFigures(hostId, figures) {
+  $(hostId).replaceChildren(
+    ...figures.map(([label, value]) => h('div', { class: 'figure' }, h('span', { class: 'figure-label' }, label), h('span', { class: 'figure-value' }, value))),
+  );
 }
 
 /** The latest amount of an account with the period it is from, or a dash when it has none. */
@@ -64,11 +71,11 @@ export const recordActions = (options) => actions('td', 'row-actions', options);
  * latest amount and the edit and delete buttons. `reveal` is the key the quick search finds the row by;
  * `tag` (optional) is a node after the meta line, such as the "Share 50.00%" of a person filter.
  */
-export function accountRow({ name, meta, amount, edit, remove, reveal, tag = null }) {
+export function accountRow({ name, meta, amount, edit, remove, reveal, tag = null, item = null }) {
   return h(
     'li',
-    { class: 'job-row', 'data-reveal': reveal },
-    h('span', { class: 'job-name' }, name),
+    { class: 'job-row', 'data-reveal': reveal, 'data-item': item },
+    item === null ? h('span', { class: 'job-name' }, name) : h('button', { type: 'button', class: 'job-name item-link', 'data-open-item': item }, name),
     h('span', { class: 'job-meta' }, meta, tag),
     amount,
     actions('span', 'job-actions', { edit, remove }),

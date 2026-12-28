@@ -7,7 +7,7 @@ test('test_csd032_ac_12_1_applying_rules_reports_how_many_changed', async () => 
   const app = await transactionsPage(readsWith({ rows: [], count: 0 }), {
     reapply_transaction_rules: ({ scope }) => ({ changed: scope === 'all' ? 3 : 2 }),
   });
-  await app.click(app.$('transactions-tab-rules'));
+  await app.click(app.$('transactions-open-categories'));
   await app.click(app.$('transaction-apply-rules'));
   assert.equal(app.textOf('toast'), '2 changed');
   assert.deepEqual(app.callsOf('reapply_transaction_rules').at(-1).args, { scope: 'all_non_manual' });
@@ -18,7 +18,7 @@ test('test_csd032_ac_12_4_applying_including_manual_asks_first', async () => {
   const app = await transactionsPage(readsWith({ rows: [], count: 0 }), {
     reapply_transaction_rules: { changed: 3 },
   });
-  await app.click(app.$('transactions-tab-rules'));
+  await app.click(app.$('transactions-open-categories'));
   await app.click(app.$('transaction-apply-rules-all'));
   assert.equal(app.$('confirm-dialog').open, true);
   await app.click(app.$('confirm-cancel'));
@@ -32,17 +32,17 @@ test('test_csd032_ac_12_4_applying_including_manual_asks_first', async () => {
 
 test('test_csd032_ac_8_1_uncategorized_is_listed_first_and_cannot_be_edited', async () => {
   const app = await transactionsPage(readsWith({ rows: [], count: 0 }));
-  const items = [...app.$('transaction-categories').querySelectorAll('li')];
-  assert.equal(app.text(items[0].querySelector('.job-name')), 'Uncategorized');
+  const items = [...app.$('budgets-rows').querySelectorAll('tr')].slice(0, 3);
+  assert.equal(app.text(items[0].querySelector('.category-name')), 'Uncategorized');
   assert.equal(app.text(items[0].querySelector('.job-meta')), 'Built in');
   assert.equal(items[0].querySelectorAll('button').length, 0, 'no edit or delete');
-  assert.deepEqual(items.slice(1).map((item) => app.text(item.querySelector('.job-name'))), ['Groceries', 'Shopping']);
+  assert.deepEqual(items.slice(1).map((item) => app.text(item.querySelector('.category-name'))), ['Groceries', 'Shopping']);
   app.close();
 });
 
 test('test_csd032_ac_30_2_the_categories_show_their_transaction_counts', async () => {
   const app = await transactionsPage(readsWith({ rows: [], count: 0 }));
-  const items = [...app.$('transaction-categories').querySelectorAll('li')];
+  const items = [...app.$('budgets-rows').querySelectorAll('tr')].slice(0, 3);
   assert.deepEqual(items.slice(1).map((item) => app.text(item.querySelector('.rule-count'))), ['3 transactions', '1 transaction']);
   assert.equal(items[0].querySelector('.rule-count'), null, 'Uncategorized shows no count');
   app.close();
@@ -198,7 +198,7 @@ test('test_csd032_ac_32_11_editing_a_period_rule_fills_the_days_and_a_bad_date_s
       throw { code: 'TRANSACTION_RULE_PERIOD_INVALID', message: 'The first day cannot be after the last day.' };
     },
   });
-  await app.click(app.$('transactions-tab-rules'));
+  await app.click(app.$('transactions-open-categories'));
   await app.click(app.$('transaction-rules').querySelector('[aria-label="Edit Any transaction"]'));
   const form = app.$('transaction-rule-form');
   assert.equal(form.elements.from.value, '01/07/2026');

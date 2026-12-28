@@ -81,7 +81,7 @@ pub fn parse_amount(text: &str) -> Result<Money, DomainError> {
     Ok(amount)
 }
 
-fn valid_amount(amount: Money) -> Result<(), DomainError> {
+pub(super) fn valid_amount(amount: Money) -> Result<(), DomainError> {
     if amount.is_negative() || amount > MAX_BUDGET {
         return Err(DomainError::BudgetAmountInvalid);
     }
@@ -261,6 +261,8 @@ pub struct BudgetsView {
     pub is_partial: bool,
     /// The earliest month the user can go back to (REQ-2).
     pub earliest_month: YearMonth,
+    /// Whether there is a complete month to suggest budgets from (REQ-23).
+    pub can_suggest: bool,
     /// A row per budgetable category, in the order of the category list.
     pub rows: Vec<BudgetRow>,
     /// The spending of Uncategorized, which cannot have a budget.
@@ -404,6 +406,7 @@ impl Transactions {
             month,
             is_partial: month == today,
             earliest_month: earliest,
+            can_suggest: self.suggestion_window(today).1 > 0,
             rows,
             not_budgeted: spent_in(None),
             total: BudgetTotal {

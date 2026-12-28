@@ -35,7 +35,7 @@ async function openInsights(payload) {
   if (payload) reads.get_income_insights = payload;
   const app = await openApp({ reads });
   await app.click(app.item('income'));
-  await app.click(app.$('income-tab-insights'));
+  await app.click(app.item('insights'));
   return { app, chart: app.$('income-insights-chart'), legend: app.$('income-insights-legend') };
 }
 
@@ -56,11 +56,10 @@ const y2025 = (data) => groups(data)[2];
 
 // ---- REQ-1: the tabs ----
 
-test('test_csd006_ac_1_1_the_first_tab_is_shown_first', async () => {
+test('test_csd006_ac_1_1_the_landing_page_is_shown_first', async () => {
   const app = await openApp();
   await app.click(app.item('income'));
-  assert.equal(app.$('income-tab-jobs').getAttribute('aria-selected'), 'true');
-  assert.equal(app.$('income-tab-insights').getAttribute('aria-selected'), 'false');
+  assert.equal(app.$('income').dataset.view, 'landing', 'the page opens on its landing page');
   assert.equal(app.isShown(app.$('income-jobs')), true);
   assert.equal(app.isShown(app.$('income-insights')), false);
   const titles = app.overviewTitles('income');
@@ -70,7 +69,7 @@ test('test_csd006_ac_1_1_the_first_tab_is_shown_first', async () => {
 
 test('test_csd006_ac_1_2_switching_to_insights_hides_the_first_panel_and_shows_the_chart', async () => {
   const { app, chart } = await openInsights();
-  assert.equal(app.$('income-tab-insights').getAttribute('aria-selected'), 'true');
+  assert.equal(app.item('insights').getAttribute('aria-current'), 'page');
   assert.equal(app.isShown(app.$('income-jobs')), false, 'the first panel is hidden');
   assert.equal(app.isShown(app.$('income-insights')), true);
   assert.equal(app.isShown(app.$('income-insights-scroll')), true);
@@ -83,8 +82,7 @@ test('test_csd006_ac_1_3_without_jobs_there_is_a_prompt_and_no_tabs', async () =
   await app.click(app.item('income'));
   assert.equal(app.isShown(app.$('income-empty')), true, 'the prompt to add the first job');
   assert.equal(app.isShown(app.$('job-add-first')), true);
-  assert.equal(app.isShown(app.$('income-tab-jobs')), false, 'no tabs');
-  assert.equal(app.isShown(app.$('income-tab-insights')), false);
+  assert.equal(app.isShown(app.$('income-content')), false, 'the content is hidden');
   app.close();
 });
 
@@ -223,12 +221,11 @@ test('test_csd006_ac_9_3_the_bar_has_an_accessible_label', async () => {
 test('test_csd006_ac_11_1_the_figures_follow_changes', async () => {
   const { app, chart } = await openInsights();
   assert.match(y2025(chart).getAttribute('aria-label'), /total gross 48,100\.00/);
-  await app.click(app.$('income-tab-jobs'));
   const changed = golden();
   Object.assign(changed.years[2], { bonus: '3000.00', total_gross: '48600.00' });
   app.bridge.table.get_income_insights = changed;
   const before = app.callsOf('get_income_insights').length;
-  await app.click(app.$('income-tab-insights'));
+  await app.click(app.item('insights'));
   assert.equal(app.callsOf('get_income_insights').length, before + 1, 'opening Insights asks Rust again');
   assert.match(y2025(chart).getAttribute('aria-label'), /bonus 3,000\.00, total gross 48,600\.00/);
   app.close();
@@ -237,9 +234,8 @@ test('test_csd006_ac_11_1_the_figures_follow_changes', async () => {
 test('test_csd006_ac_11_2_the_last_entry_is_deleted', async () => {
   const { app, chart } = await openInsights();
   assert.ok(chart.children.length > 0);
-  await app.click(app.$('income-tab-jobs'));
   app.bridge.table.get_income_insights = { ...golden(), years: [] };
-  await app.click(app.$('income-tab-insights'));
+  await app.click(app.item('insights'));
   assert.equal(app.isShown(app.$('income-insights-empty')), true);
   assert.equal(app.textOf('income-insights-empty'), 'No income yet. The chart appears once there is a paycheck or an annual statement.');
   assert.equal(app.isShown(app.$('income-insights-scroll')), false);
@@ -335,8 +331,7 @@ test('test_csd006_ac_19_2_switching_to_jobs_stacks_the_bars_per_job_and_names_th
 test('test_csd006_ac_19_3_the_view_resets_when_the_tab_is_opened_again', async () => {
   const { app, legend } = await openInsights();
   await selectJobs(app);
-  await app.click(app.$('income-tab-jobs'));
-  await app.click(app.$('income-tab-insights'));
+  await app.click(app.item('insights'));
   assert.equal(pressed(app, 'component'), 'true');
   assert.deepEqual(legendNames(app, legend), ['Gross salary', 'Holiday pay', 'Bonus', 'Gross after pension']);
   app.close();
