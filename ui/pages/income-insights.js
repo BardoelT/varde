@@ -5,7 +5,7 @@ import { $ } from '../shared/dom.js';
 import { formatAmount, formatLabel } from '../shared/format.js';
 import { swatch, noSwatch, legendLabel, nameLabel, tooltipRow } from '../shared/chart.js';
 import { createYearlyChart, isNegative, yearLabel } from '../shared/yearly-chart.js';
-import { fillLegend, initInsightsTabs, markerDecorator, tooltipFrame } from '../shared/insights-page.js';
+import { fillLegend, markerDecorator, tooltipFrame } from '../shared/insights-page.js';
 import { t } from '../shared/i18n.js';
 
 /** The stacked series, bottom to top: the Rust field, the legend key (the series of its pieces) and the label (in the chosen language). */
@@ -166,11 +166,10 @@ export function initIncomeInsights() {
   chart.init();
   $('income-insights-view-component').addEventListener('click', () => choose('component'));
   $('income-insights-view-job').addEventListener('click', () => choose('job'));
-  // Opening Insights recomputes the chart (CSD-006 REQ-11) and starts on the pay components (REQ-19).
-  initInsightsTabs('income', {
-    reload: () => {
-      view = 'component';
-      return chart.reload();
-    },
-  });
+}
+
+/** Opening the Insights page recomputes the chart (CSD-006 REQ-11) and starts on the pay components (REQ-19). */
+export function openIncomeInsights() {
+  view = 'component';
+  return chart.reload();
 }

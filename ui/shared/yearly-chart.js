@@ -225,9 +225,9 @@ export function createYearlyChart(strategy) {
     draw(data);
   }
 
-  /** Reloads only while the chart's page is showing, so a hidden chart is not drawn at zero width. */
+  /** Reloads only while the Insights page is showing, so a hidden chart is not drawn at zero width. */
   async function reloadIfOpen() {
-    if (!part().hidden) await reload();
+    if (part().closest('.section').classList.contains('active')) await reload();
   }
 
   /** The size the chart was last drawn for, so a redraw happens only when it changed. */

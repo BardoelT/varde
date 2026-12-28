@@ -90,26 +90,22 @@ test('test_csd024_ac_12_4_another_page_starts_expanded_at_the_top', async () => 
   app.close();
 });
 
-test('test_csd024_ac_10_4_every_page_has_its_title_and_its_tabs_in_the_pinned_header', async () => {
+test('test_csd024_ac_10_4_every_page_has_its_title_in_the_pinned_header', async () => {
   const app = await openApp();
   const tabbed = ['income', 'expenses', 'transactions', 'bank', 'investments', 'houses', 'debts'];
-  const plain = ['dashboard', 'net-worth', 'ratios', 'settings'];
+  const plain = ['dashboard', 'net-worth', 'ratios', 'insights', 'update', 'setup', 'settings'];
   for (const id of [...tabbed, ...plain]) {
     const section = app.$(id);
     assert.ok(section.querySelector(':scope > .section-header > .section-title'), `${id} has a title in the header`);
-    assert.equal(section.querySelector('.tabs') !== null, tabbed.includes(id), `${id}: tabs`);
+    assert.equal(section.querySelector('.tabs'), null, `${id}: no tabs`);
   }
   app.close();
 });
 
-test('test_csd024_ac_10_1_to_10_3_the_header_and_the_tabs_are_sticky', () => {
+test('test_csd024_ac_10_1_to_10_3_the_header_is_sticky', () => {
   assert.equal(rule(layoutCss, '.section-header').position, 'sticky');
   assert.equal(rule(layoutCss, '.section-header').top, '0');
   assert.match(rule(layoutCss, '.section-header').background, /var\(--bg\)/, 'content does not show through');
-  const tabs = rule(chartsCss, '.tabs');
-  assert.equal(tabs.position, 'sticky');
-  assert.equal(tabs.top, 'var(--header-height)', 'the tabs sit directly below the title in either state');
-  assert.match(tabs.background, /var\(--bg\)/);
 });
 
 test('test_csd024_ac_11_3_the_sizes_of_the_two_ends_and_in_between', () => {
@@ -149,7 +145,7 @@ test('test_csd024_ac_16_1_the_header_follows_the_scroll_without_a_transition', (
 test('test_csd024_ac_13_1_the_chart_is_not_drawn_again_when_the_header_compresses', async () => {
   const app = await openApp();
   await app.click(app.item('income'));
-  await app.click(app.$('income-tab-insights'));
+  await app.click(app.item('insights'));
   const { scroller, scrollTo } = layout(app, { scrollHeight: 1400 });
   const anchor = app.$('income-insights-chart');
   // The chart sits 100 px below the top of the page; scrolling moves it up, and a collapsed header up to 37 px more.
@@ -172,12 +168,4 @@ function window_resize(app) {
 
 test('test_csd024_ac_12_2_scroll_anchoring_cannot_undo_the_compression', () => {
   assert.equal(rule(layoutCss, '.content')['overflow-anchor'], 'none');
-});
-
-test('test_csd024_ac_10_5_no_content_shows_between_the_title_and_the_tabs_while_collapsing', () => {
-  const strip = rule(chartsCss, '.tabs::before');
-  assert.equal(strip.bottom, '100%', 'the strip sits right above the tabs');
-  assert.match(strip.background, /var\(--bg\)/);
-  assert.ok(Number.parseInt(strip.height, 10) >= 4, 'it covers the rounding gap');
-  assert.ok(Number.parseInt(strip.height, 10) <= 10, 'and stays inside the space under the title');
 });

@@ -43,6 +43,20 @@
           Dashboard
         </button>
 
+        <button class="nav-item" data-section="setup" id="nav-setup" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>
+          </svg>
+          Setup
+        </button>
+
+        <button class="nav-item" data-section="update">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          Update
+        </button>
+
         <button class="nav-item" data-section="household">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="9" cy="8" r="3.2"/>
@@ -53,7 +67,7 @@
           Household
         </button>
 
-        <div class="nav-section-label">Finance</div>
+        <div class="nav-section-label">Cashflow</div>
 
         <button class="nav-item" data-section="income">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -145,6 +159,13 @@
           </svg>
           Ratios
         </button>
+
+        <button class="nav-item" data-section="insights">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 20h18"/><path d="M5 20V12"/><path d="M10 20V8"/><path d="M15 20V14"/><path d="M20 20V5"/>
+          </svg>
+          Charts
+        </button>
       </nav>
 
       <div class="sidebar-settings">
@@ -209,6 +230,7 @@
       <!-- Income -->
       <section class="section" id="income" aria-labelledby="income-title">
         <div class="section-header">
+          <button type="button" class="back-link" id="income-back" data-view-back hidden>Back</button>
           <h1 class="section-title" id="income-title">Income</h1>
         </div>
 
@@ -218,14 +240,9 @@
         </div>
 
         <div id="income-content" hidden>
-          <div class="tabs" role="tablist" aria-label="Income views">
-            <button type="button" class="tab" role="tab" id="income-tab-jobs" aria-controls="income-jobs" aria-selected="true">Jobs</button>
-            <button type="button" class="tab" role="tab" id="income-tab-totals" aria-controls="income-totals" aria-selected="false" tabindex="-1">Yearly totals</button>
-            <button type="button" class="tab" role="tab" id="income-tab-paychecks" aria-controls="income-paychecks" aria-selected="false" tabindex="-1">Entries</button>
-            <button type="button" class="tab" role="tab" id="income-tab-insights" aria-controls="income-insights" aria-selected="false" tabindex="-1">Insights</button>
-          </div>
 
-          <div id="income-jobs" role="tabpanel" aria-labelledby="income-tab-jobs">
+          <div id="income-figures" class="figures"></div>
+          <div id="income-jobs" data-view-block>
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Jobs</span>
@@ -235,7 +252,7 @@
             </div>
           </div>
 
-          <div id="income-totals" role="tabpanel" aria-labelledby="income-tab-totals" hidden>
+          <div id="income-totals" data-view-block hidden>
             <div class="panel">
               <div class="panel-header"><span class="panel-title">Yearly totals</span></div>
               <p class="empty-note" id="totals-empty" hidden>No totals yet. Totals appear once there is a paycheck or an annual statement.</p>
@@ -267,10 +284,11 @@
                 <p class="what-if-result" id="what-if-result" role="status"></p>
               </form>
               <p class="panel-note" id="totals-note" hidden>Estimate, not tax advice. Tax credits and your pension limit (jaarruimte) are not included.</p>
+              <button type="button" class="see-all" id="income-open-totals" data-open-view="totals">See all years</button>
             </div>
           </div>
 
-          <div id="income-paychecks" role="tabpanel" aria-labelledby="income-tab-paychecks" hidden>
+          <div id="income-paychecks" data-view-block hidden>
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Entries</span>
@@ -294,31 +312,17 @@
                   <tbody id="paycheck-rows"></tbody>
                 </table>
               </div>
+              <button type="button" class="see-all" id="income-open-paychecks" data-open-view="paychecks">See all and filter</button>
             </div>
           </div>
 
-          <div id="income-insights" role="tabpanel" aria-labelledby="income-tab-insights" hidden>
-            <div class="panel">
-              <div class="panel-header insights-header">
-                <span class="panel-title">Income per year</span>
-                <div class="segmented" id="income-insights-view" role="group" aria-label="Chart view" hidden>
-                  <button type="button" class="segment" id="income-insights-view-component" aria-pressed="true">By pay component</button>
-                  <button type="button" class="segment" id="income-insights-view-job" aria-pressed="false">By job</button>
-                </div>
-                <ul class="legend" id="income-insights-legend" aria-label="Legend"></ul>
-              </div>
-              <p class="empty-note" id="income-insights-empty" hidden>No income yet. The chart appears once there is a paycheck or an annual statement.</p>
-              <div class="chart-scroll" id="income-insights-scroll" hidden>
-                <div class="chart-inner" id="income-insights-chart"></div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
       <!-- Investments -->
       <section class="section" id="investments" aria-labelledby="investments-title">
         <div class="section-header">
+          <button type="button" class="back-link" id="investments-back" data-view-back hidden>Back</button>
           <h1 class="section-title" id="investments-title">Investments</h1>
         </div>
 
@@ -328,14 +332,9 @@
         </div>
 
         <div id="investments-content" hidden>
-          <div class="tabs" role="tablist" aria-label="Investment views">
-            <button type="button" class="tab" role="tab" id="investments-tab-accounts" aria-controls="investments-accounts" aria-selected="true">Accounts</button>
-            <button type="button" class="tab" role="tab" id="investments-tab-totals" aria-controls="investments-totals" aria-selected="false" tabindex="-1">Yearly totals</button>
-            <button type="button" class="tab" role="tab" id="investments-tab-statements" aria-controls="investments-statements" aria-selected="false" tabindex="-1">Balances</button>
-            <button type="button" class="tab" role="tab" id="investments-tab-insights" aria-controls="investments-insights" aria-selected="false" tabindex="-1">Insights</button>
-          </div>
 
-          <div id="investments-accounts" role="tabpanel" aria-labelledby="investments-tab-accounts">
+          <div id="investments-figures" class="figures"></div>
+          <div id="investments-accounts" data-view-block>
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Accounts</span>
@@ -350,7 +349,7 @@
             </div>
           </div>
 
-          <div id="investments-totals" role="tabpanel" aria-labelledby="investments-tab-totals" hidden>
+          <div id="investments-totals" data-view-block hidden>
             <div class="panel">
               <div class="panel-header"><span class="panel-title">Yearly totals</span></div>
               <p class="empty-note" id="investment-totals-empty" hidden>No totals yet. Totals appear once there is a balance.</p>
@@ -367,10 +366,11 @@
                   <tbody id="investment-totals-rows"></tbody>
                 </table>
               </div>
+              <button type="button" class="see-all" id="investments-open-totals" data-open-view="totals">See all years</button>
             </div>
           </div>
 
-          <div id="investments-statements" role="tabpanel" aria-labelledby="investments-tab-statements" hidden>
+          <div id="investments-statements" data-view-block hidden>
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Balances</span>
@@ -394,27 +394,17 @@
                   <tbody id="statements-rows"></tbody>
                 </table>
               </div>
+              <button type="button" class="see-all" id="investments-open-statements" data-open-view="statements">See all and filter</button>
             </div>
           </div>
 
-          <div id="investments-insights" role="tabpanel" aria-labelledby="investments-tab-insights" hidden>
-            <div class="panel">
-              <div class="panel-header">
-                <span class="panel-title">Investments per year</span>
-                <ul class="legend" id="investments-insights-legend" aria-label="Legend"></ul>
-              </div>
-              <p class="empty-note" id="investments-insights-empty" hidden>No balances yet. The chart appears once there is a balance.</p>
-              <div class="chart-scroll" id="investments-insights-scroll" hidden>
-                <div class="chart-inner" id="investments-insights-chart"></div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
       <!-- Bank accounts -->
       <section class="section" id="bank" aria-labelledby="bank-title">
         <div class="section-header">
+          <button type="button" class="back-link" id="bank-back" data-view-back hidden>Back</button>
           <h1 class="section-title" id="bank-title">Bank accounts</h1>
         </div>
 
@@ -424,14 +414,9 @@
         </div>
 
         <div id="bank-content" hidden>
-          <div class="tabs" role="tablist" aria-label="Bank account views">
-            <button type="button" class="tab" role="tab" id="bank-tab-accounts" aria-controls="bank-accounts" aria-selected="true">Accounts</button>
-            <button type="button" class="tab" role="tab" id="bank-tab-totals" aria-controls="bank-totals" aria-selected="false" tabindex="-1">Yearly totals</button>
-            <button type="button" class="tab" role="tab" id="bank-tab-entries" aria-controls="bank-entries" aria-selected="false" tabindex="-1">Balances</button>
-            <button type="button" class="tab" role="tab" id="bank-tab-insights" aria-controls="bank-insights" aria-selected="false" tabindex="-1">Insights</button>
-          </div>
 
-          <div id="bank-accounts" role="tabpanel" aria-labelledby="bank-tab-accounts">
+          <div id="bank-figures" class="figures"></div>
+          <div id="bank-accounts" data-view-block>
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Accounts</span>
@@ -446,7 +431,7 @@
             </div>
           </div>
 
-          <div id="bank-totals" role="tabpanel" aria-labelledby="bank-tab-totals" hidden>
+          <div id="bank-totals" data-view-block hidden>
             <div class="panel">
               <div class="panel-header"><span class="panel-title">Yearly totals</span></div>
               <p class="empty-note" id="bank-totals-empty" hidden>No totals yet. Totals appear once there is a balance.</p>
@@ -461,10 +446,11 @@
                   <tbody id="bank-totals-rows"></tbody>
                 </table>
               </div>
+              <button type="button" class="see-all" id="bank-open-totals" data-open-view="totals">See all years</button>
             </div>
           </div>
 
-          <div id="bank-entries" role="tabpanel" aria-labelledby="bank-tab-entries" hidden>
+          <div id="bank-entries" data-view-block hidden>
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Balances</span>
@@ -486,27 +472,17 @@
                   <tbody id="bank-entries-rows"></tbody>
                 </table>
               </div>
+              <button type="button" class="see-all" id="bank-open-entries" data-open-view="entries">See all and filter</button>
             </div>
           </div>
 
-          <div id="bank-insights" role="tabpanel" aria-labelledby="bank-tab-insights" hidden>
-            <div class="panel">
-              <div class="panel-header">
-                <span class="panel-title">Bank accounts per year</span>
-                <ul class="legend" id="bank-insights-legend" aria-label="Legend"></ul>
-              </div>
-              <p class="empty-note" id="bank-insights-empty" hidden>No balances yet. The chart appears once there is a balance.</p>
-              <div class="chart-scroll" id="bank-insights-scroll" hidden>
-                <div class="chart-inner" id="bank-insights-chart"></div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
       <!-- Houses -->
       <section class="section" id="houses" aria-labelledby="houses-title">
         <div class="section-header">
+          <button type="button" class="back-link" id="houses-back" data-view-back hidden>Back</button>
           <h1 class="section-title" id="houses-title">Houses</h1>
         </div>
 
@@ -516,14 +492,9 @@
         </div>
 
         <div id="houses-content" hidden>
-          <div class="tabs" role="tablist" aria-label="House views">
-            <button type="button" class="tab" role="tab" id="houses-tab-houses" aria-controls="houses-houses" aria-selected="true">Houses</button>
-            <button type="button" class="tab" role="tab" id="houses-tab-totals" aria-controls="houses-totals" aria-selected="false" tabindex="-1">Yearly values</button>
-            <button type="button" class="tab" role="tab" id="houses-tab-valuations" aria-controls="houses-valuations" aria-selected="false" tabindex="-1">Valuations</button>
-            <button type="button" class="tab" role="tab" id="houses-tab-insights" aria-controls="houses-insights" aria-selected="false" tabindex="-1">Insights</button>
-          </div>
 
-          <div id="houses-houses" role="tabpanel" aria-labelledby="houses-tab-houses">
+          <div id="houses-figures" class="figures"></div>
+          <div id="houses-houses" data-view-block>
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Houses</span>
@@ -538,7 +509,7 @@
             </div>
           </div>
 
-          <div id="houses-totals" role="tabpanel" aria-labelledby="houses-tab-totals" hidden>
+          <div id="houses-totals" data-view-block hidden>
             <div class="panel">
               <div class="panel-header"><span class="panel-title">Yearly values</span></div>
               <p class="empty-note" id="house-totals-empty" hidden>No yearly values yet. They appear once there is a valuation.</p>
@@ -554,10 +525,11 @@
                   <tbody id="house-totals-rows"></tbody>
                 </table>
               </div>
+              <button type="button" class="see-all" id="houses-open-totals" data-open-view="totals">See all years</button>
             </div>
           </div>
 
-          <div id="houses-valuations" role="tabpanel" aria-labelledby="houses-tab-valuations" hidden>
+          <div id="houses-valuations" data-view-block hidden>
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Valuations</span>
@@ -580,27 +552,17 @@
                   <tbody id="house-valuations-rows"></tbody>
                 </table>
               </div>
+              <button type="button" class="see-all" id="houses-open-valuations" data-open-view="valuations">See all and filter</button>
             </div>
           </div>
 
-          <div id="houses-insights" role="tabpanel" aria-labelledby="houses-tab-insights" hidden>
-            <div class="panel">
-              <div class="panel-header">
-                <span class="panel-title">Houses per year</span>
-                <ul class="legend" id="houses-insights-legend" aria-label="Legend"></ul>
-              </div>
-              <p class="empty-note" id="houses-insights-empty" hidden>No valuations yet. The chart appears once there is a valuation.</p>
-              <div class="chart-scroll" id="houses-insights-scroll" hidden>
-                <div class="chart-inner" id="houses-insights-chart"></div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
       <!-- Debts -->
       <section class="section" id="debts" aria-labelledby="debts-title">
         <div class="section-header">
+          <button type="button" class="back-link" id="debts-back" data-view-back hidden>Back</button>
           <h1 class="section-title" id="debts-title">Debts</h1>
         </div>
 
@@ -610,14 +572,9 @@
         </div>
 
         <div id="debts-content" hidden>
-          <div class="tabs" role="tablist" aria-label="Debt views">
-            <button type="button" class="tab" role="tab" id="debts-tab-debts" aria-controls="debts-debts" aria-selected="true">Debts</button>
-            <button type="button" class="tab" role="tab" id="debts-tab-totals" aria-controls="debts-totals" aria-selected="false" tabindex="-1">Yearly totals</button>
-            <button type="button" class="tab" role="tab" id="debts-tab-statements" aria-controls="debts-statements" aria-selected="false" tabindex="-1">Balances</button>
-            <button type="button" class="tab" role="tab" id="debts-tab-insights" aria-controls="debts-insights" aria-selected="false" tabindex="-1">Insights</button>
-          </div>
 
-          <div id="debts-debts" role="tabpanel" aria-labelledby="debts-tab-debts">
+          <div id="debts-figures" class="figures"></div>
+          <div id="debts-debts" data-view-block>
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Debts</span>
@@ -632,7 +589,7 @@
             </div>
           </div>
 
-          <div id="debts-totals" role="tabpanel" aria-labelledby="debts-tab-totals" hidden>
+          <div id="debts-totals" data-view-block hidden>
             <div class="panel">
               <div class="panel-header"><span class="panel-title">Yearly totals</span></div>
               <p class="empty-note" id="debt-totals-empty" hidden>No totals yet. Totals appear once there is a balance.</p>
@@ -648,10 +605,11 @@
                   <tbody id="debt-totals-rows"></tbody>
                 </table>
               </div>
+              <button type="button" class="see-all" id="debts-open-totals" data-open-view="totals">See all years</button>
             </div>
           </div>
 
-          <div id="debts-statements" role="tabpanel" aria-labelledby="debts-tab-statements" hidden>
+          <div id="debts-statements" data-view-block hidden>
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Balances</span>
@@ -674,41 +632,26 @@
               </div>
               <p class="empty-note" id="debt-statements-empty" hidden>No balances yet.</p>
               <p class="empty-note" id="debt-statements-nomatch" hidden>No balances match the filters.</p>
+              <button type="button" class="see-all" id="debts-open-statements" data-open-view="statements">See all and filter</button>
             </div>
           </div>
 
-          <div id="debts-insights" role="tabpanel" aria-labelledby="debts-tab-insights" hidden>
-            <div class="panel">
-              <div class="panel-header">
-                <span class="panel-title">Debts per year</span>
-                <ul class="legend" id="debts-insights-legend" aria-label="Legend"></ul>
-              </div>
-              <p class="empty-note" id="debts-insights-empty" hidden>No balances yet. The chart appears once there is a balance.</p>
-              <div class="chart-scroll" id="debts-insights-scroll" hidden>
-                <div class="chart-inner" id="debts-insights-chart"></div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
       <!-- Transactions -->
       <section class="section" id="transactions" aria-labelledby="transactions-title">
         <div class="section-header">
+          <button type="button" class="back-link" id="transactions-back" data-view-back hidden>Back</button>
           <h1 class="section-title" id="transactions-title">Transactions</h1>
         </div>
 
-        <div class="tabs" role="tablist" aria-label="Transaction views">
-          <button type="button" class="tab" role="tab" id="transactions-tab-accounts" aria-controls="transactions-accounts" aria-selected="false" tabindex="-1">Accounts</button>
-          <button type="button" class="tab" role="tab" id="transactions-tab-categories" aria-controls="transactions-categories" aria-selected="false" tabindex="-1">Categories</button>
-          <button type="button" class="tab" role="tab" id="transactions-tab-rules" aria-controls="transactions-rules" aria-selected="false" tabindex="-1">Rules</button>
-          <button type="button" class="tab" role="tab" id="transactions-tab-totals" aria-controls="transactions-totals" aria-selected="false" tabindex="-1">Yearly totals</button>
-          <button type="button" class="tab" role="tab" id="transactions-tab-transactions" aria-controls="transactions-transactions" aria-selected="true">Transactions</button>
-          <button type="button" class="tab" role="tab" id="transactions-tab-insights" aria-controls="transactions-insights" aria-selected="false" tabindex="-1">Insights</button>
-          <button type="button" class="tab" role="tab" id="transactions-tab-budgets" aria-controls="transactions-budgets" aria-selected="false" tabindex="-1">Budgets</button>
-        </div>
 
-        <div id="transactions-accounts" role="tabpanel" aria-labelledby="transactions-tab-accounts" hidden>
+        <div id="transactions-figures" class="figures">
+          <div id="transactions-month-figures" class="figure-group"></div>
+          <div id="transactions-categorized-figure" class="figure-group"></div>
+        </div>
+        <div id="transactions-accounts" data-view-block hidden>
           <div class="panel">
             <div class="panel-header">
               <span class="panel-title">Accounts</span>
@@ -721,86 +664,7 @@
           </div>
         </div>
 
-        <div id="transactions-categories" role="tabpanel" aria-labelledby="transactions-tab-categories" hidden>
-          <div class="panel" id="transaction-spending">
-            <div class="panel-header">
-              <span class="panel-title">Spending per category</span>
-            </div>
-            <p class="empty-note" id="transaction-spending-empty" hidden>No spending yet. Import transactions to see where the money goes.</p>
-            <div class="donut-row" id="transaction-spending-donuts" hidden>
-              <section class="donut-card" id="transaction-donut-year" aria-labelledby="transaction-donut-year-title">
-                <div class="donut-head">
-                  <h2 class="donut-title" id="transaction-donut-year-title">Per year</h2>
-                  <input type="text" class="table-select donut-field" id="transaction-donut-year-field" aria-labelledby="transaction-donut-year-title" autocomplete="off" readonly>
-                </div>
-                <div class="donut-chart" id="transaction-donut-year-chart"></div>
-                <ul class="legend donut-legend" id="transaction-donut-year-legend"></ul>
-              </section>
-              <section class="donut-card" id="transaction-donut-month" aria-labelledby="transaction-donut-month-title">
-                <div class="donut-head">
-                  <h2 class="donut-title" id="transaction-donut-month-title">Per month</h2>
-                  <input type="text" class="table-select donut-field" id="transaction-donut-month-field" aria-labelledby="transaction-donut-month-title" autocomplete="off" readonly>
-                </div>
-                <div class="donut-chart" id="transaction-donut-month-chart"></div>
-                <ul class="legend donut-legend" id="transaction-donut-month-legend"></ul>
-              </section>
-            </div>
-          </div>
-          <div class="panel">
-            <div class="panel-header">
-              <span class="panel-title">Categories</span>
-              <span class="summary-note" id="transaction-categorisation" hidden></span>
-              <div class="panel-actions">
-                <button type="button" class="btn primary" id="transaction-category-add">Add category</button>
-              </div>
-            </div>
-            <ul class="job-list" id="transaction-categories"></ul>
-          </div>
-        </div>
-
-        <div id="transactions-rules" role="tabpanel" aria-labelledby="transactions-tab-rules" hidden>
-          <div class="panel">
-            <div class="panel-header">
-              <span class="panel-title">Rules</span>
-              <span class="filter-count" id="transaction-rules-count" hidden></span>
-              <div class="panel-actions">
-                <button type="button" class="btn" id="transaction-apply-rules">Apply rules</button>
-                <button type="button" class="btn" id="transaction-apply-rules-all">Apply rules including manually set</button>
-                <button type="button" class="btn" id="transaction-suggest">Suggest rules</button>
-                <button type="button" class="btn primary" id="transaction-rule-add">Add rule</button>
-              </div>
-            </div>
-            <p class="empty-note" id="transaction-rules-empty" hidden>No rules yet. A rule gives a transaction a category when its counterparty or description is exactly the rule text. A * in the text stands for any characters, so Example* matches a text that starts with Example, *Example one that ends with it and *Example* one that contains it.</p>
-            <p class="empty-note" id="transaction-rules-nomatch" hidden>No rules match the filters.</p>
-            <div class="table-wrap">
-              <table class="data-table" id="transaction-rules-table" hidden>
-                <thead>
-                  <tr>
-                    <th scope="col" class="handle-col"><span class="visually-hidden">Reorder</span></th>
-                    <th scope="col">Text<span class="col-filter" id="transaction-rule-text-filter"></span></th>
-                    <th scope="col">Category<span class="col-filter" id="transaction-rule-category-filter"></span></th>
-                    <th scope="col">Period</th>
-                    <th scope="col" class="num">Transactions</th>
-                    <th scope="col"><span class="visually-hidden">Actions</span></th>
-                  </tr>
-                </thead>
-                <tbody id="transaction-rules"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div id="transactions-totals" role="tabpanel" aria-labelledby="transactions-tab-totals" hidden>
-            <div class="panel">
-              <div class="panel-header">
-                <span class="panel-title">Yearly totals</span>
-              </div>
-              <p class="empty-note" id="transaction-totals-empty" hidden>No totals yet. Totals appear once there is a transaction.</p>
-              <div class="year-blocks" id="transaction-totals-years"></div>
-            </div>
-        </div>
-
-        <div id="transactions-transactions" role="tabpanel" aria-labelledby="transactions-tab-transactions">
+        <div id="transactions-transactions" data-view-block>
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Transactions</span>
@@ -846,30 +710,42 @@
                 <span id="transactions-shown"></span>
                 <button type="button" class="btn" id="transactions-load-more">Load more</button>
               </div>
+              <button type="button" class="see-all" id="transactions-open-transactions" data-open-view="transactions">See all and filter</button>
             </div>
         </div>
 
-        <div id="transactions-insights" role="tabpanel" aria-labelledby="transactions-tab-insights" hidden>
-          <div class="panel">
-            <div class="panel-header insights-header">
-              <span class="panel-title" id="transactions-insights-title">Spending and income per year</span>
-              <div class="segmented" role="group" aria-label="Chart period">
-                <button type="button" class="segment" id="transactions-insights-yearly" aria-pressed="true">Yearly</button>
-                <button type="button" class="segment" id="transactions-insights-monthly" aria-pressed="false">Monthly</button>
-              </div>
-              <ul class="legend" id="transactions-insights-legend" aria-label="Legend"></ul>
+        <div id="transactions-spending" data-view-block hidden>
+          <div class="panel" id="transaction-spending">
+            <div class="panel-header">
+              <span class="panel-title">Spending per category</span>
             </div>
-            <p class="empty-note" id="transactions-insights-empty" hidden>No transactions yet. The chart appears once there is a transaction.</p>
-            <div class="chart-scroll" id="transactions-insights-scroll" hidden>
-              <div class="chart-inner" id="transactions-insights-chart"></div>
+            <p class="empty-note" id="transaction-spending-empty" hidden>No spending yet. Import transactions to see where the money goes.</p>
+            <div class="donut-row" id="transaction-spending-donuts" hidden>
+              <section class="donut-card" id="transaction-donut-year" aria-labelledby="transaction-donut-year-title">
+                <div class="donut-head">
+                  <h2 class="donut-title" id="transaction-donut-year-title">Per year</h2>
+                  <input type="text" class="table-select donut-field" id="transaction-donut-year-field" aria-labelledby="transaction-donut-year-title" autocomplete="off" readonly>
+                </div>
+                <div class="donut-chart" id="transaction-donut-year-chart"></div>
+                <ul class="legend donut-legend" id="transaction-donut-year-legend"></ul>
+              </section>
+              <section class="donut-card" id="transaction-donut-month" aria-labelledby="transaction-donut-month-title">
+                <div class="donut-head">
+                  <h2 class="donut-title" id="transaction-donut-month-title">Per month</h2>
+                  <input type="text" class="table-select donut-field" id="transaction-donut-month-field" aria-labelledby="transaction-donut-month-title" autocomplete="off" readonly>
+                </div>
+                <div class="donut-chart" id="transaction-donut-month-chart"></div>
+                <ul class="legend donut-legend" id="transaction-donut-month-legend"></ul>
+              </section>
             </div>
           </div>
         </div>
 
-        <div id="transactions-budgets" role="tabpanel" aria-labelledby="transactions-tab-budgets" hidden>
+        <div id="transactions-categories" data-view-block hidden>
           <div class="panel">
             <div class="panel-header budgets-header">
-              <span class="panel-title">Budgets</span>
+              <span class="panel-title">Categories</span>
+              <span class="summary-note" id="transaction-categorisation" hidden></span>
               <div class="segmented" role="group" aria-label="Budget period">
                 <button type="button" class="segment" id="budgets-view-year" aria-pressed="false">Year</button>
                 <button type="button" class="segment" id="budgets-view-month" aria-pressed="true">Month</button>
@@ -880,8 +756,11 @@
                 <button type="button" class="btn" id="budgets-next">Next month</button>
               </div>
               <button type="button" class="btn" id="budgets-suggest" hidden>Suggest budgets</button>
+              <div class="panel-actions">
+                <button type="button" class="btn primary" id="transaction-category-add">Add category</button>
+              </div>
             </div>
-            <p class="empty-note" id="budgets-empty" hidden>No categories yet. Add a category on the tab Categories to set a budget.</p>
+            <p class="empty-note" id="budgets-empty" hidden>No categories yet. Add a category under Categories and rules to set a budget.</p>
             <div id="budgets-year" hidden>
               <div class="budget-year-figures" id="budgets-year-figures"></div>
               <div class="table-wrap year-grid-wrap" id="budgets-year-grid"></div>
@@ -901,23 +780,81 @@
                 <tbody id="budgets-rows"></tbody>
               </table>
             </div>
+            <button type="button" class="see-all" id="transactions-open-all-categories" data-open-view="categories">All categories</button>
           </div>
         </div>
+
+        <div id="transactions-rules" data-view-block hidden>
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Rules</span>
+              <span class="filter-count" id="transaction-rules-count" hidden></span>
+              <div class="panel-actions">
+                <button type="button" class="btn" id="transaction-apply-rules">Apply rules</button>
+                <button type="button" class="btn" id="transaction-apply-rules-all">Apply rules including manually set</button>
+                <button type="button" class="btn" id="transaction-suggest">Suggest rules</button>
+                <button type="button" class="btn primary" id="transaction-rule-add">Add rule</button>
+              </div>
+            </div>
+            <p class="empty-note" id="transaction-rules-empty" hidden>No rules yet. A rule gives a transaction a category when its counterparty or description is exactly the rule text. A * in the text stands for any characters, so Example* matches a text that starts with Example, *Example one that ends with it and *Example* one that contains it.</p>
+            <p class="empty-note" id="transaction-rules-nomatch" hidden>No rules match the filters.</p>
+            <div class="table-wrap">
+              <table class="data-table" id="transaction-rules-table" hidden>
+                <thead>
+                  <tr>
+                    <th scope="col" class="handle-col"><span class="visually-hidden">Reorder</span></th>
+                    <th scope="col">Text<span class="col-filter" id="transaction-rule-text-filter"></span></th>
+                    <th scope="col">Category<span class="col-filter" id="transaction-rule-category-filter"></span></th>
+                    <th scope="col">Period</th>
+                    <th scope="col" class="num">Transactions</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="transaction-rules"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="transactions-totals" data-view-block hidden>
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">Yearly totals</span>
+              </div>
+              <p class="empty-note" id="transaction-totals-empty" hidden>No totals yet. Totals appear once there is a transaction.</p>
+              <div class="year-blocks" id="transaction-totals-years"></div>
+            </div>
+        </div>
+
+
+
+      <div id="transactions-manage">
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">Manage</span></div>
+            <button type="button" class="manage-link" id="transactions-open-categories" data-open-view="categories">Categories and rules</button>
+            <button type="button" class="manage-link" id="transactions-open-totals" data-open-view="totals">Yearly totals</button>
+          </div>
+        </div>
+
       </section>
 
       <!-- Expenses -->
       <section class="section" id="expenses" aria-labelledby="expenses-title">
         <div class="section-header">
+          <button type="button" class="back-link" id="expenses-back" data-view-back hidden>Back</button>
           <h1 class="section-title" id="expenses-title">Expenses</h1>
         </div>
 
-        <div class="tabs" role="tablist" aria-label="Expense views">
-          <button type="button" class="tab" role="tab" id="expenses-tab-totals" aria-controls="expenses-totals" aria-selected="true">Yearly totals</button>
-          <button type="button" class="tab" role="tab" id="expenses-tab-expenses" aria-controls="expenses-expenses" aria-selected="false" tabindex="-1">Expenses</button>
-          <button type="button" class="tab" role="tab" id="expenses-tab-insights" aria-controls="expenses-insights" aria-selected="false" tabindex="-1">Insights</button>
+
+        <div id="expenses-figures" class="figures"></div>
+        <div id="expenses-categories">
+          <div class="panel" id="expense-breakdown" hidden>
+            <div class="panel-header"><span class="panel-title" id="expense-breakdown-title">By category</span></div>
+            <ul class="job-list" id="expense-breakdown-list"></ul>
+          </div>
         </div>
 
-        <div id="expenses-totals" role="tabpanel" aria-labelledby="expenses-tab-totals">
+        <div id="expenses-totals" data-view-block>
             <div class="panel">
               <div class="panel-header"><span class="panel-title">Yearly totals</span></div>
               <p class="empty-note" id="expense-totals-empty" hidden>No totals yet. Totals appear once there is an expense.</p>
@@ -933,10 +870,11 @@
                   <tbody id="expense-totals-rows"></tbody>
                 </table>
               </div>
+              <button type="button" class="see-all" id="expenses-open-totals" data-open-view="totals">See all years</button>
             </div>
         </div>
 
-        <div id="expenses-expenses" role="tabpanel" aria-labelledby="expenses-tab-expenses" hidden>
+        <div id="expenses-expenses" data-view-block hidden>
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Expenses</span>
@@ -968,21 +906,10 @@
                   </tfoot>
                 </table>
               </div>
+              <button type="button" class="see-all" id="expenses-open-expenses" data-open-view="expenses">See all and filter</button>
             </div>
         </div>
 
-        <div id="expenses-insights" role="tabpanel" aria-labelledby="expenses-tab-insights" hidden>
-          <div class="panel">
-            <div class="panel-header">
-              <span class="panel-title">Expenses per year</span>
-              <ul class="legend" id="expenses-insights-legend" aria-label="Legend"></ul>
-            </div>
-            <p class="empty-note" id="expenses-insights-empty" hidden>No expenses yet. The chart appears once there is an expense.</p>
-            <div class="chart-scroll" id="expenses-insights-scroll" hidden>
-              <div class="chart-inner" id="expenses-insights-chart"></div>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- Settings -->
@@ -1071,6 +998,46 @@
         </div>
       </section>
 
+
+      <!-- Setup: the first steps of a new project (CSD-042) -->
+      <section class="section" id="setup" aria-labelledby="setup-title">
+        <div class="section-header">
+          <h1 class="section-title" id="setup-title">Setup</h1>
+        </div>
+        <p class="page-intro">A new project is empty. Go through these steps to fill it; skip what you do not have. Everything can be changed later.</p>
+        <ol class="setup-steps" id="setup-steps"></ol>
+        <div class="page-actions">
+          <button type="button" class="btn primary" id="setup-finish">Finish setup</button>
+        </div>
+      </section>
+
+      <!-- Update: the figures of one month (CSD-042) -->
+      <section class="section" id="update" aria-labelledby="update-title">
+        <div class="section-header">
+          <h1 class="section-title" id="update-title">Update</h1>
+        </div>
+        <form id="update-form" novalidate>
+          <div class="update-bar">
+            <div class="update-period">
+              <div class="segmented" role="group" aria-label="Update period">
+                <button type="button" class="segment" id="update-mode-month" aria-pressed="true">Month</button>
+                <button type="button" class="segment" id="update-mode-year" aria-pressed="false">Year</button>
+              </div>
+              <label class="field" id="update-month-field">Month
+                <input data-mask="month" type="text" id="update-month" inputmode="numeric" placeholder="yyyy-mm" maxlength="7" autocomplete="off">
+              </label>
+              <label class="field" id="update-year-field" hidden>Year
+                <input data-mask="month" type="text" id="update-year" inputmode="numeric" placeholder="yyyy" maxlength="4" autocomplete="off">
+              </label>
+            </div>
+            <button type="submit" class="btn primary" id="update-save">Save all</button>
+          </div>
+          <p class="empty-note" id="update-empty" hidden>Nothing to update yet. Add an account, a house, a debt or a job first.</p>
+          <div id="update-groups"></div>
+          <p class="page-intro" id="update-yearly" hidden>Accounts, houses, debts and jobs with a yearly period are filled in under Year.</p>
+        </form>
+      </section>
+
       <!-- Net worth -->
       <section class="section" id="net-worth" aria-labelledby="net-worth-title">
         <div class="section-header">
@@ -1108,6 +1075,112 @@
           </div>
         </div>
         <div class="info-popover" id="ratios-info" role="tooltip" hidden></div>
+      </section>
+
+      <!-- Charts: every other chart on one page (CSD-042) -->
+      <section class="section" id="insights" aria-labelledby="insights-title">
+        <div class="section-header">
+          <h1 class="section-title" id="insights-title">Charts</h1>
+        </div>
+
+        <div id="income-insights">
+          <div class="panel">
+            <div class="panel-header insights-header">
+              <span class="panel-title">Income per year</span>
+              <div class="segmented" id="income-insights-view" role="group" aria-label="Chart view" hidden>
+                <button type="button" class="segment" id="income-insights-view-component" aria-pressed="true">By pay component</button>
+                <button type="button" class="segment" id="income-insights-view-job" aria-pressed="false">By job</button>
+              </div>
+              <ul class="legend" id="income-insights-legend" aria-label="Legend"></ul>
+            </div>
+            <p class="empty-note" id="income-insights-empty" hidden>No income yet. The chart appears once there is a paycheck or an annual statement.</p>
+            <div class="chart-scroll" id="income-insights-scroll" hidden>
+              <div class="chart-inner" id="income-insights-chart"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="expenses-insights">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Expenses per year</span>
+              <ul class="legend" id="expenses-insights-legend" aria-label="Legend"></ul>
+            </div>
+            <p class="empty-note" id="expenses-insights-empty" hidden>No expenses yet. The chart appears once there is an expense.</p>
+            <div class="chart-scroll" id="expenses-insights-scroll" hidden>
+              <div class="chart-inner" id="expenses-insights-chart"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="transactions-insights">
+          <div class="panel">
+            <div class="panel-header insights-header">
+              <span class="panel-title" id="transactions-insights-title">Spending and income per year</span>
+              <div class="segmented" role="group" aria-label="Chart period">
+                <button type="button" class="segment" id="transactions-insights-yearly" aria-pressed="true">Yearly</button>
+                <button type="button" class="segment" id="transactions-insights-monthly" aria-pressed="false">Monthly</button>
+              </div>
+              <ul class="legend" id="transactions-insights-legend" aria-label="Legend"></ul>
+            </div>
+            <p class="empty-note" id="transactions-insights-empty" hidden>No transactions yet. The chart appears once there is a transaction.</p>
+            <div class="chart-scroll" id="transactions-insights-scroll" hidden>
+              <div class="chart-inner" id="transactions-insights-chart"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="bank-insights">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Bank accounts per year</span>
+              <ul class="legend" id="bank-insights-legend" aria-label="Legend"></ul>
+            </div>
+            <p class="empty-note" id="bank-insights-empty" hidden>No balances yet. The chart appears once there is a balance.</p>
+            <div class="chart-scroll" id="bank-insights-scroll" hidden>
+              <div class="chart-inner" id="bank-insights-chart"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="investments-insights">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Investments per year</span>
+              <ul class="legend" id="investments-insights-legend" aria-label="Legend"></ul>
+            </div>
+            <p class="empty-note" id="investments-insights-empty" hidden>No balances yet. The chart appears once there is a balance.</p>
+            <div class="chart-scroll" id="investments-insights-scroll" hidden>
+              <div class="chart-inner" id="investments-insights-chart"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="houses-insights">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Houses per year</span>
+              <ul class="legend" id="houses-insights-legend" aria-label="Legend"></ul>
+            </div>
+            <p class="empty-note" id="houses-insights-empty" hidden>No valuations yet. The chart appears once there is a valuation.</p>
+            <div class="chart-scroll" id="houses-insights-scroll" hidden>
+              <div class="chart-inner" id="houses-insights-chart"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="debts-insights">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Debts per year</span>
+              <ul class="legend" id="debts-insights-legend" aria-label="Legend"></ul>
+            </div>
+            <p class="empty-note" id="debts-insights-empty" hidden>No balances yet. The chart appears once there is a balance.</p>
+            <div class="chart-scroll" id="debts-insights-scroll" hidden>
+              <div class="chart-inner" id="debts-insights-chart"></div>
+            </div>
+          </div>
+        </div>
       </section>
 
     </main>

@@ -29,8 +29,7 @@ const CHARTS = [
 async function openChart({ page, command, chart, legend }, payload, reads = exampleReads()) {
   if (payload) reads[command] = payload;
   const app = await openApp({ reads });
-  await app.click(app.item(page));
-  if (page !== 'net-worth') await app.click(app.$(`${page}-tab-insights`));
+  await app.click(app.item(page === 'net-worth' ? page : 'insights'));
   return { app, chartNode: app.$(chart), legendNode: app.$(legend) };
 }
 

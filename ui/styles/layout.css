@@ -126,9 +126,12 @@
   z-index: 5;
   display: flex;
   align-items: baseline;
+  justify-content: center;
   gap: 12px;
   padding: var(--header-above) 0 var(--header-below);
   background: var(--bg);
+  /* The page padding beside the header, where the edges of the panels would show while scrolling. */
+  box-shadow: -32px 0 0 var(--bg), 32px 0 0 var(--bg);
 }
 .section-title {
   font-size: var(--title-size);

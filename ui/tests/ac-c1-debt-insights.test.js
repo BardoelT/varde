@@ -63,7 +63,7 @@ async function openChart(payload, reads = exampleReads()) {
   if (payload) reads.get_debt_insights = payload;
   const app = await openApp({ reads });
   await app.click(app.item('debts'));
-  await app.click(app.$('debts-tab-insights'));
+  await app.click(app.item('insights'));
   return { app, chart: app.$('debts-insights-chart'), legend: app.$('debts-insights-legend') };
 }
 
@@ -93,11 +93,10 @@ function gridlines(chart) {
 
 // ---- REQ-1: the tabs ----
 
-test('test_csd012_ac_1_1_the_first_tab_is_shown_first', async () => {
+test('test_csd012_ac_1_1_the_landing_page_is_shown_first', async () => {
   const app = await openApp();
   await app.click(app.item('debts'));
-  assert.equal(app.$('debts-tab-debts').getAttribute('aria-selected'), 'true', 'the first tab is selected');
-  assert.equal(app.$('debts-tab-insights').getAttribute('aria-selected'), 'false');
+  assert.equal(app.$('debts').dataset.view, 'landing', 'the page opens on its landing page');
   const titles = app.overviewTitles('debts');
   assert.deepEqual(titles, ['Debts', 'Yearly totals', 'Balances']);
   assert.equal(app.isShown(app.$('debts-debts')), true);
@@ -108,7 +107,7 @@ test('test_csd012_ac_1_1_the_first_tab_is_shown_first', async () => {
 test('test_csd012_ac_1_2_switching_to_insights', async () => {
   const app = await openApp();
   await app.click(app.item('debts'));
-  await app.click(app.$('debts-tab-insights'));
+  await app.click(app.item('insights'));
   assert.equal(app.isShown(app.$('debts-debts')), false, 'the first panel is hidden');
   assert.equal(app.isShown(app.$('debts-insights-scroll')), true, 'the insights chart is shown');
   assert.ok(app.$('debts-insights-chart').querySelector('svg .chart-year-group'));
@@ -121,8 +120,7 @@ test('test_csd012_ac_1_3_no_debts_yet_means_a_prompt_and_no_tabs', async () => {
   assert.equal(app.isShown(app.$('debts-empty')), true);
   assert.equal(app.text(app.$('debts-empty').querySelector('p')), 'No debts yet. Add your first debt to start tracking what you owe.');
   assert.equal(app.text(app.$('debt-add-first')), 'Add your first debt');
-  assert.equal(app.isShown(app.$('debts-tab-debts')), false, 'there are no tabs');
-  assert.equal(app.isShown(app.$('debts-tab-insights')), false);
+  assert.equal(app.isShown(app.$('debts-content')), false, 'the content is hidden');
   app.close();
 });
 
@@ -311,9 +309,8 @@ test('test_csd012_ac_9_5_a_deleted_debt_leaves_the_legend', async () => {
   const { app, legend } = await openChart(twoYears());
   assert.deepEqual([...legend.querySelectorAll('li')].map((item) => app.text(item)), ['Example Mortgage', 'Example Student Loan', 'Total debt']);
   // The student loan is deleted on the Overview tab: Rust now answers without it.
-  await app.click(app.$('debts-tab-debts'));
   app.bridge.table.get_debt_insights = series(debtList(['Example Mortgage']), [debtYear(2026, [['id-1', '150000.00']])]);
-  await app.click(app.$('debts-tab-insights'));
+  await app.click(app.item('insights'));
   assert.deepEqual([...app.$('debts-insights-legend').querySelectorAll('li')].map((item) => app.text(item)), ['Example Mortgage', 'Total debt']);
   app.close();
 });
@@ -515,7 +512,7 @@ test('test_csd012_ac_13_1_the_plot_and_the_slot_width_are_those_of_the_bank_acco
   };
   const app = await openApp({ reads });
   await app.click(app.item('bank'));
-  await app.click(app.$('bank-tab-insights'));
+  await app.click(app.item('insights'));
   const bank = app.$('bank-insights-chart');
   assert.equal(bank.querySelector('svg').getAttribute('viewBox'), debtBox, 'the same plot');
   assert.deepEqual([...bank.querySelectorAll('.chart-year')].map((node) => num(node, 'x')), debtCentres, 'and the same slot width');

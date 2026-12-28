@@ -202,7 +202,6 @@ test('test_csd011_ac_20_5_clicking_a_debt_row_changes_nothing', async () => {
   const calls = app.calls.length;
   for (const name of ['Example Mortgage', 'Example Student Loan']) {
     await app.click(rowOf(app, name));
-    await app.click(rowOf(app, name).querySelector('.job-name'));
   }
   assert.deepEqual([app.$('debt-total').innerHTML, app.$('debt-totals-rows').innerHTML, app.$('debt-statements-rows').innerHTML], before);
   assert.equal(app.calls.length, calls, 'nothing is requested');
@@ -228,7 +227,7 @@ test('test_csd011_ac_20_7_the_add_buttons_sit_in_the_section_headers', async () 
   assert.equal(header(panels[0]).lastElementChild, app.$('debt-add'), 'at the right edge of the Debts header');
   assert.equal(app.text(header(panels[2]).querySelector('button')), 'Add balance');
   assert.equal(header(panels[2]).lastElementChild, app.$('debt-statement-add'), 'and of the Statements header');
-  assert.equal(app.$('debts').querySelector('.section-header').querySelectorAll('button').length, 0, 'the title row holds no button');
+  assert.equal(app.$('debts').querySelector('.section-header').querySelectorAll('button:not([data-view-back])').length, 0, 'the title row holds no button');
   app.close();
 });
 
@@ -263,7 +262,7 @@ test('test_csd011_ac_21_2_a_debt_without_statements', async () => {
   assert.equal(app.text(row.querySelector('.account-amount')), '—', 'a dash as latest balance');
   assert.match(app.text(row.querySelector('.job-meta')), /Monthly/, 'its statement period');
   assert.doesNotMatch(app.text(row), /No balances yet/);
-  await app.click(app.$('debts-tab-statements'));
+  await app.click(app.$('debts-open-statements'));
   assert.equal(app.isShown(app.$('debt-statements-empty')), true);
   assert.equal(app.textOf('debt-statements-empty'), 'No balances yet.');
   assert.equal(app.$('toast').hidden, true, 'no error is shown');
@@ -275,7 +274,6 @@ test('test_csd011_ac_21_3_no_statements_in_any_debt_means_no_totals_table', asyn
   const empty = { ...MORTGAGE, latest_balance: null, latest_period: null, statement_count: 0 };
   Object.assign(reads, { list_debts: { debts: [empty], total: null }, list_debt_statements: [], yearly_debt_totals: [] });
   const app = await openDebts(reads);
-  await app.click(app.$('debts-tab-totals'));
   assert.equal(app.isShown(app.$('debt-totals-empty')), true);
   assert.equal(app.textOf('debt-totals-empty'), 'No totals yet. Totals appear once there is a balance.');
   assert.equal(app.isShown(app.$('debt-totals-table')), false, 'no table');

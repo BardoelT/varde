@@ -50,16 +50,16 @@ async function openInsights(insights, { handlers = {}, reads = exampleReads() } 
   reads.get_bank_insights = insights;
   const app = await openApp({ reads, handlers });
   await app.click(app.item('bank'));
-  await app.click(app.$('bank-tab-insights'));
+  await app.click(app.item('insights'));
   return { app, chart: app.$('bank-insights-chart'), legend: app.$('bank-insights-legend') };
 }
 
 // ---- REQ-1: the tabs ----
 
-test('test_csd010_ac_1_1_the_the_first_tab_is_shown_first', async () => {
+test('test_csd010_ac_1_1_the_landing_page_is_shown_first', async () => {
   const app = await openApp();
   await app.click(app.item('bank'));
-  assert.equal(app.$('bank-tab-accounts').getAttribute('aria-selected'), 'true');
+  assert.equal(app.$('bank').dataset.view, 'landing', 'the page opens on its landing page');
   assert.equal(app.isShown(app.$('bank-accounts')), true);
   const titles = app.overviewTitles('bank');
   assert.deepEqual(titles, ['Accounts', 'Yearly totals', 'Balances']);
@@ -70,7 +70,7 @@ test('test_csd010_ac_1_1_the_the_first_tab_is_shown_first', async () => {
 test('test_csd010_ac_1_2_switching_to_insights_hides_the_first_panel_and_shows_the_chart', async () => {
   const app = await openApp();
   await app.click(app.item('bank'));
-  await app.click(app.$('bank-tab-insights'));
+  await app.click(app.item('insights'));
   assert.equal(app.isShown(app.$('bank-accounts')), false, 'the first panel is hidden');
   assert.equal(app.isShown(app.$('bank-insights')), true);
   assert.equal(app.isShown(app.$('bank-insights-scroll')), true);
@@ -83,7 +83,7 @@ test('test_csd010_ac_1_3_without_accounts_there_is_a_prompt_and_no_tabs', async 
   await app.click(app.item('bank'));
   assert.equal(app.isShown(app.$('bank-empty')), true);
   assert.equal(app.text(app.$('bank-account-add-first')), 'Add your first bank account');
-  assert.equal(app.isShown(app.document.querySelector('#bank [role="tablist"]')), false, 'there are no tabs');
+  assert.equal(app.isShown(app.$('bank-content')), false, 'the content is hidden');
   app.close();
 });
 
@@ -194,7 +194,7 @@ test('test_csd010_ac_8_2_colours_survive_a_deletion', async () => {
   await app.click(app.document.querySelector('[aria-label="Delete Example Current Account"]'));
   await app.click(app.$('confirm-ok'));
   assert.equal(app.callsOf('delete_bank_account').length, 1);
-  await app.click(app.$('bank-tab-insights'));
+  await app.click(app.item('insights'));
   const chart = app.$('bank-insights-chart');
   const slots = shapes(groupOf(chart, 2026)).map((shape) => [shape.dataset.legend, [...shape.classList].find((name) => name.startsWith('bar-slot-'))]);
   assert.deepEqual(slots, [['bank-id-2', 'bar-slot-1'], ['bank-id-3', 'bar-slot-2']], 'the other banks keep the colours of slots 1 and 2');
@@ -240,12 +240,11 @@ test('test_csd010_ac_9_5_a_deleted_bank_leaves_the_legend', async () => {
   reads.list_bank_accounts.accounts[0].name = 'Example Savings';
   const app = await openApp({ reads, handlers });
   await app.click(app.item('bank'));
-  await app.click(app.$('bank-tab-insights'));
+  await app.click(app.item('insights'));
   assert.deepEqual([...app.$('bank-insights-legend').querySelectorAll('li')].map((item) => app.text(item)).slice(0, 2), ['Example Savings', 'Example Current Account']);
-  await app.click(app.$('bank-tab-accounts'));
   await app.click(app.document.querySelector('[aria-label="Delete Example Savings"]'));
   await app.click(app.$('confirm-ok'));
-  await app.click(app.$('bank-tab-insights'));
+  await app.click(app.item('insights'));
   assert.deepEqual([...app.$('bank-insights-legend').querySelectorAll('li')].map((item) => app.text(item)), ['Example Current Account', 'Closing balance']);
   app.close();
 });
@@ -370,11 +369,10 @@ test('test_csd010_ac_15_1_the_figures_follow_a_change_on_the_overview', async ()
   };
   const app = await openApp({ handlers });
   await app.click(app.item('bank'));
-  await app.click(app.$('bank-tab-insights'));
+  await app.click(app.item('insights'));
   const marker = () => app.text(app.$('bank-insights-chart').querySelector('.chart-marker-label'));
   assert.equal(marker(), '2.50k');
 
-  await app.click(app.$('bank-tab-accounts'));
   await app.click(app.$('bank-entry-add'));
   const form = app.$('bank-entry-form');
   form.elements.period.value = '';
@@ -384,7 +382,7 @@ test('test_csd010_ac_15_1_the_figures_follow_a_change_on_the_overview', async ()
   await app.settle();
   assert.equal(app.callsOf('add_bank_entry').length, 1);
 
-  await app.click(app.$('bank-tab-insights'));
+  await app.click(app.item('insights'));
   assert.equal(marker(), '3.00k', 'the 2026 marker shows 3000.00');
   app.close();
 });
@@ -402,15 +400,14 @@ test('test_csd010_ac_15_2_deleting_the_last_entry_shows_the_note_again', async (
   };
   const app = await openApp({ reads, handlers });
   await app.click(app.item('bank'));
-  await app.click(app.$('bank-tab-insights'));
+  await app.click(app.item('insights'));
   assert.ok(app.$('bank-insights-chart').querySelector('svg'), 'the Insights tab showed a chart');
 
-  await app.click(app.$('bank-tab-accounts'));
   await app.click(app.document.querySelector('#bank-entries-rows [aria-label^="Delete"]'));
   await app.click(app.$('confirm-ok'));
   assert.equal(app.callsOf('delete_bank_entry').length, 1);
 
-  await app.click(app.$('bank-tab-insights'));
+  await app.click(app.item('insights'));
   assert.equal(app.textOf('bank-insights-empty'), 'No balances yet. The chart appears once there is a balance.');
   assert.equal(app.$('bank-insights-chart').querySelector('svg'), null, 'no chart is drawn');
   app.close();

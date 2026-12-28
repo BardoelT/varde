@@ -49,6 +49,10 @@ export function readsWith({ rows, count = rows.length, total = '0.00', accounts 
   const reads = exampleReads();
   reads.list_transactions = { rows, count, total };
   reads.get_transactions_overview = { ...reads.get_transactions_overview, accounts, categories, rules };
+  reads.get_budgets = {
+    ...reads.get_budgets,
+    rows: categories.map(({ id, name }) => ({ category: id, name, budget: null, single_month: false, spent: '0.00', remaining: null, bar_percent: null, over: false })),
+  };
   return reads;
 }
 
@@ -99,7 +103,7 @@ export const suggestHandlers = (extra = {}) => ({
 
 export const openSuggest = async (handlers = suggestHandlers()) => {
   const app = await transactionsPage(readsWith({ rows: [], count: 0 }), handlers);
-  await app.click(app.$('transactions-tab-rules'));
+  await app.click(app.$('transactions-open-categories'));
   await app.click(app.$('transaction-suggest'));
   return app;
 };

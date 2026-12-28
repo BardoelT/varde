@@ -6,8 +6,9 @@ import { t } from '../shared/i18n.js';
 import { createStatementFilter, renderFilteredTable } from '../shared/statement-filter.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { createRecordForm } from '../shared/record-form.js';
-import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty } from '../shared/list-rows.js';
+import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty, showFigures } from '../shared/list-rows.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
+import { initViews, openItemId } from '../shared/views.js';
 import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
 
 let accounts = [];
@@ -28,6 +29,7 @@ function renderAccounts(overview) {
     ...accounts.map((account) =>
       accountRow({
         name: account.name,
+        item: account.id,
         reveal: revealKey('investment_account', account.id),
         meta: account.period,
         tag: shareTag(ownersById[account.id]),
@@ -38,6 +40,20 @@ function renderAccounts(overview) {
     ),
   );
   showTotal('account-total', 'account-total-value', overview.total, hasAccounts);
+}
+
+/** The headline figures of the landing page: the total and the newest year, as Rust added them up. */
+function renderFigures(overview, totals) {
+  const [newest] = totals;
+  showFigures('investments-figures', [
+    [t('Total now'), overview.total === null ? '—' : formatAmount(overview.total)],
+    ...(newest
+      ? [
+          [t('Net deposits in {year}', { year: newest.year }), formatAmount(newest.net_deposits)],
+          [t('Capital growth in {year}', { year: newest.year }), formatAmount(newest.capital_growth)],
+        ]
+      : []),
+  ]);
 }
 
 /** Yearly totals over all accounts, as returned by Rust (CSD-005 REQ-26). */
@@ -112,6 +128,7 @@ export async function reloadInvestmentsOverview() {
     invoke('yearly_investment_totals'),
     statementsFilter.load('list_investment_statements', (rows) => rows.length),
   ]);
+  renderFigures(overview, totals);
   renderTotals(totals);
   showStatements(loaded);
   await keepAllStatements(loaded.result);
@@ -331,7 +348,21 @@ export function initInvestmentsOverview({ onChanged: callback }) {
   $('account-add').addEventListener('click', () => openAccountDialog(null));
   $('account-add-first').addEventListener('click', () => openAccountDialog(null));
   submitOnce($('account-form'), submitAccount);
-  $('statement-add').addEventListener('click', () => statementForm.open());
+  $('statement-add').addEventListener('click', () => {
+    statementForm.open();
+    // On the page of one item the dialog starts on it.
+    const item = openItemId('investments');
+    if (item === null) return;
+    $('statement-form').elements.account_id.value = item;
+    statementForm.apply({ resetPeriod: true });
+    recalculate();
+  });
+  initViews('investments', {
+    landing: ['accounts', 'totals', 'statements'],
+    compact: ['totals', 'statements'],
+    views: { totals: ['totals'], statements: ['statements'] },
+    item: { list: 'account-list', records: 'statements', filter: statementsFilter },
+  });
   $('statement-copy').addEventListener('click', copyPrevious);
   submitOnce($('statement-form'), submitStatement);
   const form = $('statement-form');

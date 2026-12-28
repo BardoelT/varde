@@ -16,6 +16,7 @@ const TYPING_DELAY_MS = 150;
 /** The pages in the order of the left pane, with Settings last (REQ-5): section, English name, English group. */
 const PAGES = [
   ['dashboard', 'Dashboard', 'Overview'],
+  ['update', 'Update', 'Overview'],
   ['household', 'Household', 'Overview'],
   ['income', 'Income', 'Finance'],
   ['expenses', 'Expenses', 'Finance'],
@@ -26,6 +27,7 @@ const PAGES = [
   ['debts', 'Debts', 'Liabilities'],
   ['net-worth', 'Net worth', 'Insights'],
   ['ratios', 'Ratios', 'Insights'],
+  ['insights', 'Charts', 'Insights'],
   ['settings', 'Settings', null],
 ];
 

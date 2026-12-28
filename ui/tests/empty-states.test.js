@@ -24,7 +24,7 @@ for (const { page, insights } of TAB_PAGES) {
     reads[insights] = { ...reads[insights], years: [] };
     const app = await openApp({ reads });
     await app.click(app.item(page));
-    await app.click(app.$(`${page}-tab-insights`));
+    await app.click(app.item('insights'));
     assert.equal(app.isShown(app.$(`${page}-insights-empty`)), true);
     assert.equal(app.textOf(`${page}-insights-empty`), note);
     assert.equal(app.isShown(app.$(`${page}-insights-scroll`)), false);
@@ -39,7 +39,7 @@ test('test_csd025_ac_16_1_nothing_to_draw', async () => {
     reads[insights] = { ...reads[insights], years: [] };
     const app = await openApp({ reads });
     await app.click(app.item(page));
-    await app.click(app.$(`${page}-tab-insights`));
+    await app.click(app.item('insights'));
     assert.equal(app.isShown(app.$(`${page}-insights-empty`)), true, `${page}: the note of the area is shown`);
     assert.equal(app.isShown(app.$(`${page}-insights-scroll`)), false);
     assert.equal(app.$(`${page}-insights-chart`).querySelectorAll('svg').length, 0, `${page}: no chart is drawn`);
@@ -48,17 +48,17 @@ test('test_csd025_ac_16_1_nothing_to_draw', async () => {
 });
 
 test('test_csd025_ac_16_2_the_last_figure_is_deleted', async () => {
-  for (const { page, first, insights } of TAB_PAGES) {
+  for (const { page, insights } of TAB_PAGES) {
     const app = await openApp();
     await app.click(app.item(page));
-    await app.click(app.$(`${page}-tab-insights`));
+    await app.click(app.item('insights'));
     assert.equal(app.isShown(app.$(`${page}-insights-empty`)), false);
     assert.ok(app.$(`${page}-insights-chart`).children.length > 0, 'the chart showed');
 
-    // The only figure is deleted on the first tab, so Rust now answers with no years.
-    await app.click(app.$(`${page}-tab-${first}`));
+    // The only figure is deleted on its page, so Rust now answers with no years.
+    await app.click(app.item(page));
     app.bridge.table[insights] = { ...app.bridge.table[insights], years: [] };
-    await app.click(app.$(`${page}-tab-insights`));
+    await app.click(app.item('insights'));
     assert.equal(app.isShown(app.$(`${page}-insights-empty`)), true, 'the note is shown');
     assert.equal(app.$(`${page}-insights-chart`).children.length, 0, 'no chart is drawn');
     app.close();
@@ -113,7 +113,6 @@ for (const [title, page, text, button] of FIRST_PROMPTS) {
     if (text) assert.equal(app.text(prompt.querySelector('p')), text);
     if (button) assert.equal(app.text(prompt.querySelector('button')), button);
     assert.equal(app.isShown(app.$(`${page}-content`)), false, 'no tabs, no statement or entry form');
-    assert.equal(app.isShown(app.$(`${page}-tab-insights`)), false);
     app.close();
   });
 }
@@ -124,7 +123,7 @@ test('test_csd013_ac_14_1_no_expenses', async () => {
   assert.equal(app.textOf('expense-totals-empty'), 'No totals yet. Totals appear once there is an expense.');
   assert.equal(app.isShown(app.$('expense-totals-empty')), true);
   assert.equal(app.isShown(app.$('expense-totals-table')), false);
-  await app.click(app.$('expenses-tab-expenses'));
+  await app.click(app.$('expenses-open-expenses'));
   assert.equal(app.textOf('expenses-empty'), 'No expenses yet. Add your first expense.');
   assert.equal(app.isShown(app.$('expenses-empty')), true);
   const add = [...app.document.querySelectorAll('#expenses button')].find((button) => app.text(button) === 'Add expense');
@@ -138,10 +137,9 @@ test('test_csd001_ac_13_2_jobs_without_entries_show_a_note_and_no_error', async 
   Object.assign(reads, { yearly_totals: [], list_entries: [] });
   const app = await openApp({ reads });
   await app.click(app.item('income'));
-  await app.click(app.$('income-tab-totals'));
   assert.equal(app.isShown(app.$('totals-empty')), true);
   assert.equal(app.isShown(app.$('totals-table')), false);
-  await app.click(app.$('income-tab-paychecks'));
+  await app.click(app.$('income-open-paychecks'));
   assert.equal(app.isShown(app.$('paycheck-empty')), true);
   assert.equal(app.$('toast').hidden, true);
   app.close();
@@ -151,6 +149,7 @@ test('test_csd001_ac_13_2_jobs_without_entries_show_a_note_and_no_error', async 
 
 test('test_csd004_ac_16_1_a_new_project_shows_the_welcome_hint_above_the_tiles', async () => {
   const app = await openApp({ reads: emptyReads() });
+  await app.click(app.item('dashboard'));
   const hint = app.$('dashboard-welcome');
   assert.equal(app.isShown(hint), true);
   assert.match(app.text(hint), /^Welcome to Varde/);

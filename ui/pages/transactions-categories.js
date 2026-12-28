@@ -1,30 +1,22 @@
-// The Categories tab of Transactions: the list of categories with their transaction counts, and adding,
-// renaming and deleting them (CSD-032 REQ-8, REQ-13, REQ-30). Rust holds and checks everything.
+// The categories of Transactions: what their rows of the Categories table show of the category itself, and
+// adding, renaming and deleting them (CSD-032 REQ-8, REQ-13, REQ-30). Rust holds and checks everything.
 import { invoke } from '../shared/ipc.js';
 import { $, h, iconButton, submitOnce } from '../shared/dom.js';
 import { t, tn } from '../shared/i18n.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { state, changed } from './transactions-shared.js';
-import { revealKey } from '../shared/reveal.js';
 
-export function renderCategories() {
-  $('transaction-categories').replaceChildren(
-    h('li', { class: 'job-row' }, h('span', { class: 'job-name' }, t('Uncategorized')), h('span', { class: 'job-meta' }, t('Built in'))),
-    ...state.categories.map((category) =>
-      h(
-        'li',
-        { class: 'job-row', 'data-reveal': revealKey('category', category.id) },
-        h('span', { class: 'job-name' }, category.name),
-        h('span', { class: 'job-meta rule-count' }, tn('{count} transaction', '{count} transactions', category.transaction_count)),
-        h(
-          'span',
-          { class: 'job-actions' },
-          iconButton('edit', t('Edit {name}', { name: category.name }), () => openCategoryDialog(category)),
-          iconButton('delete', t('Delete {name}', { name: category.name }), () => deleteCategory(category)),
-        ),
-      ),
-    ),
-  );
+/** The number of transactions of a category and its edit and delete buttons, for its row of the Categories table. */
+export function categoryParts(id) {
+  const category = state.categories.find((candidate) => candidate.id === id);
+  if (!category) return { count: null, buttons: [] };
+  return {
+    count: h('span', { class: 'job-meta rule-count' }, tn('{count} transaction', '{count} transactions', category.transaction_count)),
+    buttons: [
+      iconButton('edit', t('Edit {name}', { name: category.name }), () => openCategoryDialog(category)),
+      iconButton('delete', t('Delete {name}', { name: category.name }), () => deleteCategory(category)),
+    ],
+  };
 }
 
 let editingCategory = null;

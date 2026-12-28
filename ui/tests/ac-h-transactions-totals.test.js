@@ -40,7 +40,7 @@ async function totalsPage({ totals = TOTALS, preferences, handlers } = {}) {
   reads.get_transactions_overview.totals = totals;
   if (preferences) reads.get_preferences = { theme: 'system', language: 'en', number_format: 'point_comma', discrete_mode: false, ...preferences };
   const app = await transactionsPage(reads, handlers);
-  await app.click(app.$('transactions-tab-totals'));
+  await app.click(app.$('transactions-open-totals'));
   return app;
 }
 
@@ -71,7 +71,7 @@ test('test_csd032_ac_24_2_no_transactions_no_totals', async () => {
 test('test_csd032_ac_24_3_a_filter_does_not_change_the_totals', async () => {
   const app = await totalsPage();
   const before = app.callsOf('get_transactions_overview').length;
-  await app.click(app.$('transactions-tab-transactions'));
+  await app.click(app.$('transactions-open-transactions'));
   await app.click(app.$('transaction-entity-filter').querySelector('button'));
   const box = [...app.document.querySelectorAll('.filter-check input')].find((input) => input.value === GROCERIES);
   box.checked = true;
@@ -159,13 +159,13 @@ test('test_csd032_ac_24_12_the_choice_of_the_user_stays_after_a_change_and_a_new
   // After the change Rust also returns a year 2027 that the user never touched.
   reads.get_transactions_overview = () => ({ ...overview, totals: imported ? [{ ...TOTALS[0], year: 2027 }, ...TOTALS] : TOTALS });
   const app = await transactionsPage(reads, { delete_transaction: () => { imported = true; return null; } });
-  await app.click(app.$('transactions-tab-totals'));
+  await app.click(app.$('transactions-open-totals'));
   await app.click(toggle(blocks(app)[0]));
   await app.click(toggle(blocks(app)[1]));
-  await app.click(app.$('transactions-tab-transactions'));
+  await app.click(app.$('transactions-open-transactions'));
   await app.click(app.document.querySelector('[aria-label="Delete Example Shop"]'));
   await app.click(app.$('confirm-ok'));
-  await app.click(app.$('transactions-tab-totals'));
+  await app.click(app.$('transactions-open-totals'));
   const [year2027, year2026, year2025] = blocks(app);
   assert.equal(toggle(year2027).getAttribute('aria-expanded'), 'true', 'a year never touched follows the default: the newest is open');
   assert.equal(toggle(year2026).getAttribute('aria-expanded'), 'false', 'collapsed by the user');

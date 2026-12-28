@@ -5,7 +5,7 @@
 import { formatAmount } from '../shared/format.js';
 import { swatch, noSwatch, legendLabel, tooltipRow, topToBottom } from '../shared/chart.js';
 import { createYearlyChart, yearLabel } from '../shared/yearly-chart.js';
-import { fillLegend, initInsightsTabs, tooltipFrame, yearLabelLines } from '../shared/insights-page.js';
+import { fillLegend, tooltipFrame, yearLabelLines } from '../shared/insights-page.js';
 import { t } from '../shared/i18n.js';
 
 /** The categories as Rust returned them, in the fixed order, by name. */
@@ -88,5 +88,4 @@ export const reloadExpensesInsightsIfOpen = chart.reloadIfOpen;
 
 export function initExpensesInsights() {
   chart.init();
-  initInsightsTabs('expenses', chart); // opening Insights recomputes it (CSD-014 REQ-13)
 }

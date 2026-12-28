@@ -17,7 +17,7 @@ function readsWith(discreteMode, extra = {}) {
   return reads;
 }
 
-const SECTIONS = ['dashboard', 'net-worth', 'bank', 'investments', 'debts', 'houses', 'income', 'expenses'];
+const SECTIONS = ['dashboard', 'net-worth', 'ratios', 'insights', 'update', 'bank', 'investments', 'debts', 'houses', 'income', 'expenses'];
 
 /** An amount as the app writes it: grouped digits with two decimals, or a short label such as 1.50k. */
 const AMOUNT = /(?<![\d/])-?\d{1,3}(?:[.,' ]\d{3})*[.,]\d{2}(?![\d%])|\d[.,]\d\d[kM]/;
@@ -34,12 +34,10 @@ function dataTexts(app) {
   return texts;
 }
 
-/** Opens every page, and the Insights tab where there is one, so that all of them are drawn. */
+/** Opens every page, so that all of them are drawn. */
 async function visitEverything(app) {
   for (const section of SECTIONS) {
     await app.click(app.item(section));
-    const insights = app.$(`${section}-tab-insights`);
-    if (insights) await app.click(insights);
   }
 }
 

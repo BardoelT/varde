@@ -45,7 +45,7 @@ async function openInsights(houses, years, ticks = axis(0, 400000), reads = exam
   reads.get_house_insights = { axis: ticks, houses, years };
   const app = await openApp({ reads });
   await app.click(app.item('houses'));
-  await app.click(app.$('houses-tab-insights'));
+  await app.click(app.item('insights'));
   const chart = app.$('houses-insights-chart');
   const groups = () => [...chart.querySelectorAll('.chart-year-group')];
   const shapes = (group) => [...group.querySelectorAll('rect[data-legend], path[data-legend]')];
@@ -57,8 +57,7 @@ async function openInsights(houses, years, ticks = axis(0, 400000), reads = exam
   const rows = () => [...tooltip().querySelectorAll('dt')].map((dt, index) => [app.text(dt), app.text(tooltip().querySelectorAll('dd')[index])]);
   const reopen = async (answer) => {
     app.bridge.table.get_house_insights = answer;
-    await app.click(app.$('houses-tab-houses'));
-    await app.click(app.$('houses-tab-insights'));
+    await app.click(app.item('insights'));
   };
   return { app, chart, groups, shapes, hover, tooltip, rows, reopen, legend: app.$('houses-insights-legend') };
 }
@@ -75,10 +74,10 @@ const gridlines = (chart) => {
 
 // ---- REQ-1: tabs ----
 
-test('test_csd016_ac_1_1_the_first_tab_is_shown_first_with_its_three_sections', async () => {
+test('test_csd016_ac_1_1_the_landing_page_is_shown_first_with_its_three_sections', async () => {
   const app = await openApp();
   await app.click(app.item('houses'));
-  assert.equal(app.$('houses-tab-houses').getAttribute('aria-selected'), 'true');
+  assert.equal(app.$('houses').dataset.view, 'landing', 'the page opens on its landing page');
   assert.equal(app.isShown(app.$('houses-houses')), true);
   assert.equal(app.isShown(app.$('houses-insights')), false);
   const titles = app.overviewTitles('houses');
@@ -89,7 +88,7 @@ test('test_csd016_ac_1_1_the_first_tab_is_shown_first_with_its_three_sections', 
 test('test_csd016_ac_1_2_switching_to_insights_hides_the_first_panel', async () => {
   const app = await openApp();
   await app.click(app.item('houses'));
-  await app.click(app.$('houses-tab-insights'));
+  await app.click(app.item('insights'));
   assert.equal(app.isShown(app.$('houses-houses')), false);
   assert.equal(app.isShown(app.$('houses-insights')), true);
   assert.ok(app.$('houses-insights-chart').querySelector('.chart-year-group'), 'the chart is drawn');
@@ -101,8 +100,7 @@ test('test_csd016_ac_1_3_no_houses_shows_the_prompt_and_no_tabs', async () => {
   await app.click(app.item('houses'));
   assert.equal(app.isShown(app.$('houses-empty')), true);
   assert.match(app.text(app.$('houses-empty').querySelector('button')), /^Add your first /);
-  assert.equal(app.isShown(app.$('houses-tab-houses')), false);
-  assert.equal(app.isShown(app.$('houses-tab-insights')), false);
+  assert.equal(app.isShown(app.$('houses-content')), false, 'the content is hidden');
   app.close();
 });
 

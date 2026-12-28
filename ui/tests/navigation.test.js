@@ -5,11 +5,11 @@ import { openApp } from './harness.js';
 import { emptyReads, exampleReads } from './fixtures.js';
 
 const GROUPS = [
-  ['Overview', ['Dashboard', 'Household']],
-  ['Finance', ['Income', 'Expenses', 'Transactions']],
+  ['Overview', ['Dashboard', 'Update', 'Household']],
+  ['Cashflow', ['Income', 'Expenses', 'Transactions']],
   ['Wealth', ['Bank accounts', 'Investments', 'Houses']],
   ['Liabilities', ['Debts']],
-  ['Insights', ['Net worth', 'Ratios']],
+  ['Insights', ['Net worth', 'Ratios', 'Charts']],
 ];
 
 /** The left pane as it reads top to bottom: `[heading, [items]]`. */
@@ -17,7 +17,7 @@ function readPane(app) {
   const groups = [];
   for (const node of app.document.querySelector('.sidebar-nav').children) {
     if (node.classList.contains('nav-section-label')) groups.push([app.text(node), []]);
-    else groups.at(-1)[1].push(app.text(node));
+    else if (!node.hidden) groups.at(-1)[1].push(app.text(node));
   }
   return groups;
 }
@@ -35,7 +35,7 @@ test('test_csd024_ac_1_2_pages_without_a_function_are_not_offered', async () => 
   const app = await openApp();
   const texts = [...app.document.querySelectorAll('.nav-item')].map((item) => app.text(item));
   for (const name of ['Accounts', 'Budget']) assert.ok(!texts.includes(name), `${name} must not be offered`);
-  assert.equal(app.document.querySelectorAll('.nav-item').length, 12, 'eleven pages and Settings');
+  assert.equal(app.document.querySelectorAll('.nav-item:not([hidden])').length, 14, 'thirteen pages and Settings');
   app.close();
 });
 
@@ -51,7 +51,7 @@ test('test_csd024_ac_1_3_no_example_data_in_a_new_project', async () => {
 });
 
 test('test_csd024_ac_2_1_the_app_opens_on_the_dashboard', async () => {
-  const app = await openApp({ reads: emptyReads() });
+  const app = await openApp();
   assert.deepEqual(shownSections(app), ['dashboard']);
   assert.deepEqual(currentItems(app).map((item) => item.dataset.section), ['dashboard']);
   assert.equal(app.item('dashboard').getAttribute('aria-current'), 'page');
@@ -121,8 +121,8 @@ test('test_csd024_ac_4_1_settings_is_pinned_at_the_bottom', async () => {
 test('test_csd024_ac_4_2_pinned_items_stay_in_place', async () => {
   const app = await openApp();
   const sidebar = app.document.querySelector('.sidebar');
-  await app.click(app.item('net-worth'));
-  assert.deepEqual(shownSections(app), ['net-worth']);
+  await app.click(app.item('insights'));
+  assert.deepEqual(shownSections(app), ['insights']);
   assert.ok(sidebar.contains(app.item('settings')));
   assert.equal(app.item('settings').closest('.section'), null, 'Settings belongs to no page');
   assert.equal(app.isShown(app.item('settings')), true);
@@ -142,11 +142,11 @@ test('test_csd024_ac_6_1_dutch_language_dutch_left_pane', async () => {
   reads.get_preferences = { theme: 'system', language: 'nl' };
   const app = await openApp({ reads });
   assert.deepEqual(readPane(app), [
-    ['Overzicht', ['Dashboard', 'Huishouden']],
-    ['Financiën', ['Inkomen', 'Uitgaven', 'Transacties']],
+    ['Overzicht', ['Dashboard', 'Bijwerken', 'Huishouden']],
+    ['Kasstroom', ['Inkomen', 'Uitgaven', 'Transacties']],
     ['Vermogen', ['Bankrekeningen', 'Beleggingen', 'Woningen']],
     ['Verplichtingen', ['Schulden']],
-    ['Inzichten', ['Vermogen', 'Kengetallen']],
+    ['Inzichten', ['Vermogen', 'Kengetallen', 'Grafieken']],
   ]);
   assert.equal(app.text(app.item('settings')), 'Instellingen');
   app.close();

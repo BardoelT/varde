@@ -8,8 +8,9 @@ import { t } from '../shared/i18n.js';
 import { createStatementFilter, renderFilteredTable } from '../shared/statement-filter.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { createRecordForm } from '../shared/record-form.js';
-import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty } from '../shared/list-rows.js';
+import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty, showFigures } from '../shared/list-rows.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
+import { initViews, openItemId } from '../shared/views.js';
 import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
 
 let houses = [];
@@ -38,6 +39,7 @@ function renderHouses(overview) {
     ...houses.map((house) =>
       accountRow({
         name: house.name,
+        item: house.id,
         reveal: revealKey('house', house.id),
         meta: holdingText(house),
         tag: shareTag(ownersById[house.id]),
@@ -48,6 +50,15 @@ function renderHouses(overview) {
     ),
   );
   showTotal('house-total', 'house-total-value', overview.total, hasHouses);
+}
+
+/** The headline figures of the landing page: the total and the newest year, as Rust added them up. */
+function renderFigures(overview, totals) {
+  const [newest] = totals;
+  showFigures('houses-figures', [
+    [t('Total value'), overview.total === null ? '—' : formatAmount(overview.total)],
+    ...(newest ? [[t('Change in {year}', { year: newest.year }), optionalAmount(newest.change)]] : []),
+  ]);
 }
 
 /** Yearly values over all houses, as returned by Rust (CSD-015 REQ-19). */
@@ -109,6 +120,7 @@ export async function reloadHousesOverview() {
     return;
   }
   const [totals, loaded] = await Promise.all([invoke('yearly_house_values'), valuationsFilter.load('list_house_valuations', (rows) => rows.length)]);
+  renderFigures(overview, totals);
   renderTotals(totals);
   showValuations(loaded);
 }
@@ -290,7 +302,20 @@ export function initHousesOverview({ onChanged: callback }) {
   $('house-add').addEventListener('click', () => openHouseDialog(null));
   $('house-add-first').addEventListener('click', () => openHouseDialog(null));
   submitOnce($('house-form'), submitHouse);
-  $('house-valuation-add').addEventListener('click', () => valuationForm.open());
+  $('house-valuation-add').addEventListener('click', () => {
+    valuationForm.open();
+    // On the page of one item the dialog starts on it.
+    const item = openItemId('houses');
+    if (item === null) return;
+    $('house-valuation-form').elements.house_id.value = item;
+    valuationForm.apply({ resetPeriod: true });
+  });
+  initViews('houses', {
+    landing: ['houses', 'totals', 'valuations'],
+    compact: ['totals', 'valuations'],
+    views: { totals: ['totals'], valuations: ['valuations'] },
+    item: { list: 'house-list', records: 'valuations', filter: valuationsFilter },
+  });
   $('house-valuation-copy').addEventListener('click', copyPrevious);
   submitOnce($('house-valuation-form'), submitValuation);
   $('house-valuation-form').elements.house_id.addEventListener('change', () => valuationForm.apply({ resetPeriod: true }));

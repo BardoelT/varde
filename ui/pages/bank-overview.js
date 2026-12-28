@@ -6,8 +6,9 @@ import { t } from '../shared/i18n.js';
 import { createStatementFilter, renderFilteredTable } from '../shared/statement-filter.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { createRecordForm } from '../shared/record-form.js';
-import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty } from '../shared/list-rows.js';
+import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty, showFigures } from '../shared/list-rows.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
+import { initViews, openItemId } from '../shared/views.js';
 import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
 
 let accounts = [];
@@ -26,6 +27,7 @@ function renderAccounts(overview) {
     ...accounts.map((account) =>
       accountRow({
         name: account.name,
+        item: account.id,
         reveal: revealKey('bank_account', account.id),
         meta: account.period,
         tag: shareTag(ownersById[account.id]),
@@ -36,6 +38,14 @@ function renderAccounts(overview) {
     ),
   );
   showTotal('bank-account-total', 'bank-account-total-value', overview.total, hasAccounts);
+}
+
+/** The headline figures of the landing page: the total and the newest years, as Rust added them up. */
+function renderFigures(overview, totals) {
+  showFigures('bank-figures', [
+    [t('Total now'), overview.total === null ? '—' : formatAmount(overview.total)],
+    ...totals.slice(0, 2).map((total) => [t('End of {year}', { year: total.year }), formatAmount(total.closing_balance)]),
+  ]);
 }
 
 /** Yearly totals over all accounts, as returned by Rust (CSD-009 REQ-19). */
@@ -90,6 +100,7 @@ export async function reloadBankOverview() {
     return;
   }
   const [totals, loaded] = await Promise.all([invoke('yearly_bank_totals'), entryFilter.load('list_bank_entries', (rows) => rows.length)]);
+  renderFigures(overview, totals);
   renderTotals(totals);
   showEntries(loaded);
 }
@@ -219,7 +230,20 @@ export function initBankOverview({ onChanged: callback }) {
   $('bank-account-add').addEventListener('click', () => openAccountDialog(null));
   $('bank-account-add-first').addEventListener('click', () => openAccountDialog(null));
   submitOnce($('bank-account-form'), submitAccount);
-  $('bank-entry-add').addEventListener('click', () => entryForm.open());
+  $('bank-entry-add').addEventListener('click', () => {
+    entryForm.open();
+    // On the page of one item the dialog starts on it.
+    const item = openItemId('bank');
+    if (item === null) return;
+    $('bank-entry-form').elements.account_id.value = item;
+    entryForm.apply({ resetPeriod: true });
+  });
+  initViews('bank', {
+    landing: ['accounts', 'totals', 'entries'],
+    compact: ['totals', 'entries'],
+    views: { totals: ['totals'], entries: ['entries'] },
+    item: { list: 'bank-account-list', records: 'entries', filter: entryFilter },
+  });
   $('bank-entry-copy').addEventListener('click', copyPrevious);
   submitOnce($('bank-entry-form'), submitEntry);
   $('bank-entry-form').elements.account_id.addEventListener('change', () => entryForm.apply({ resetPeriod: true }));

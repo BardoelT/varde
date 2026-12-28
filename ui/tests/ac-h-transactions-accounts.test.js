@@ -9,25 +9,21 @@ import { BANK, SAVINGS, transaction, readsWith, transactionsPage } from './trans
 /** The Accounts tab with the canned accounts: "Example Bank" (3 transactions) and "Example Savings" (1). */
 async function accountsPage(handlers = {}, readsOptions = { rows: [], count: 0 }) {
   const app = await transactionsPage(readsWith(readsOptions), handlers);
-  await app.click(app.$('transactions-tab-accounts'));
   return app;
 }
 
 const accountRows = (app) => [...app.$('transaction-accounts').querySelectorAll('li')];
 const button = (row, label) => row.querySelector(`[aria-label^="${label}"]`);
 
-test('test_csd034_ac_1_3_accounts_is_the_first_tab_of_transactions_and_not_in_the_left_pane', async () => {
+test('test_csd034_ac_1_3_accounts_are_on_the_transactions_page_and_not_in_the_left_pane', async () => {
   const app = await openApp();
   const items = [...app.document.querySelectorAll('.nav-item')].map((item) => app.text(item));
   assert.ok(!items.includes('Accounts'), 'no item in the left pane');
   await app.click(app.item('transactions'));
-  const tabs = [...app.document.querySelectorAll('#transactions [role="tab"]')].map((tab) => app.text(tab));
-  assert.deepEqual(tabs, ['Accounts', 'Categories', 'Rules', 'Yearly totals', 'Transactions', 'Insights', 'Budgets']);
-  assert.equal(app.$('transactions-tab-transactions').getAttribute('aria-selected'), 'true', 'the Transactions tab stays the one shown first');
-  assert.equal(app.isShown(app.$('transactions-accounts')), false);
-  await app.click(app.$('transactions-tab-accounts'));
+  const links = [...app.$('transactions-manage').querySelectorAll('button')].map((button) => app.text(button));
+  assert.deepEqual(links, ['Categories and rules', 'Yearly totals']);
+  assert.equal(app.$('transactions').dataset.view, 'landing');
   assert.ok(app.isShown(app.$('transactions-accounts')));
-  assert.equal(app.isShown(app.$('transactions-transactions')), false);
   app.close();
 });
 test('test_csd034_ac_1_1_the_rows_show_the_name_the_count_and_the_three_buttons', async () => {
@@ -81,12 +77,11 @@ test('test_csd034_ac_2_1_adding_sends_the_name_and_a_rejection_shows_in_the_dial
       throw { code: 'TRANSACTION_ACCOUNT_NAME_TAKEN', message: 'An account with this name already exists.' };
     },
   });
-  await dutch.click(dutch.$('transactions-tab-accounts'));
   await dutch.click(dutch.$('transaction-account-add'));
   dutch.$('transaction-account-form').requestSubmit();
   await dutch.settle();
   assert.equal(dutch.textOf('transaction-account-error'), 'Er bestaat al een rekening met deze naam.');
-  assert.equal(dutch.textOf('transactions-tab-accounts'), 'Rekeningen');
+  assert.equal(dutch.text(dutch.$('transactions-accounts').querySelector('.panel-title')), 'Rekeningen');
   dutch.close();
 });
 
@@ -238,7 +233,6 @@ test('test_csd034_ac_8_2_the_bank_texts_and_errors_are_in_dutch', async () => {
       throw { code: 'TRANSACTION_ACCOUNT_BANK_REQUIRED', message: 'Choose a bank for the account.' };
     },
   });
-  await dutch.click(dutch.$('transactions-tab-accounts'));
   assert.deepEqual([...accountRows(dutch)].map((row) => dutch.text(row.querySelector('.account-bank'))), ['Knab', 'ABN AMRO']);
   await dutch.click(dutch.$('transaction-account-add'));
   const options = [...dutch.$('transaction-account-form').elements.bank.options].map((option) => dutch.text(option));

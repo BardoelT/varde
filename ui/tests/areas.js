@@ -1,4 +1,4 @@
-// The six pages whose first tab opens before Insights (CSD-035), with what the tests need to know of each.
+// The six areas with a chart on the Insights page, with their first tab and the command of their chart.
 export const TAB_PAGES = [
   { page: 'income', first: 'jobs', insights: 'get_income_insights' },
   { page: 'investments', first: 'accounts', insights: 'get_investment_insights' },

@@ -113,7 +113,7 @@ test('test_csd015_ac_21_7_the_add_buttons_sit_in_the_section_headers', async () 
   const { app, panel } = await openHouses();
   assert.deepEqual([...panel('Houses').querySelectorAll('.panel-header button')].map((node) => app.text(node)), ['Add house']);
   assert.deepEqual([...panel('Valuations').querySelectorAll('.panel-header button')].map((node) => app.text(node)), ['Add valuation']);
-  assert.equal(app.$('houses').querySelector('.section-header').querySelectorAll('button').length, 0, 'the title row holds no button');
+  assert.equal(app.$('houses').querySelector('.section-header').querySelectorAll('button:not([data-view-back])').length, 0, 'the title row holds no button');
   app.close();
 });
 
@@ -128,7 +128,7 @@ test('test_csd015_ac_21_8_the_yearly_values_section_has_year_closing_value_and_c
   assert.deepEqual([...section.querySelectorAll('thead th')].map((node) => app.text(node)), ['Year', 'Closing value', 'Change']);
   const rows = [...section.querySelectorAll('tbody tr')].map((row) => [...row.children].map((cell) => app.text(cell)));
   assert.deepEqual(rows, [['2026', '300,000.00', '40,000.00'], ['2025', '260,000.00', '—']]);
-  assert.equal(section.querySelectorAll('button').length, 0, 'no button in its header or rows');
+  assert.equal(section.querySelectorAll('button:not(.see-all)').length, 0, 'no button in its header or rows');
   app.close();
   // Not shown while no houses exist.
   const empty = await openApp({ reads: emptyReads() });
@@ -145,7 +145,7 @@ test('test_csd015_ac_22_2_a_house_without_valuations_shows_a_dash_and_the_empty_
   assert.equal(app.text(row.querySelector('.account-amount')), '—');
   assert.match(app.text(row.querySelector('.job-meta')), /^Monthly/);
   assert.doesNotMatch(app.text(row), /No valuations yet/);
-  await app.click(app.$('houses-tab-valuations'));
+  await app.click(app.$('houses-open-valuations'));
   assert.equal(app.isShown(app.$('house-valuations-empty')), true);
   assert.equal(app.textOf('house-valuations-empty'), 'No valuations yet.');
   assert.equal(app.$('toast').hidden, true, 'no error is shown');
@@ -154,7 +154,6 @@ test('test_csd015_ac_22_2_a_house_without_valuations_shows_a_dash_and_the_empty_
 
 test('test_csd015_ac_22_3_no_valuations_in_any_house_shows_the_yearly_values_note_and_no_table', async () => {
   const { app } = await openHouses({ houses: [house({ latest_period: null, latest_value: null, valuation_count: 0 })], total: null });
-  await app.click(app.$('houses-tab-totals'));
   assert.equal(app.isShown(app.$('house-totals-empty')), true);
   assert.equal(app.textOf('house-totals-empty'), 'No yearly values yet. They appear once there is a valuation.');
   assert.equal(app.isShown(app.$('house-totals-table')), false);

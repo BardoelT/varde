@@ -1,4 +1,4 @@
-// The Budgets tab of Transactions (CSD-037): the Month view (one month at a time, a row per category with its
+// The Categories table of Transactions (CSD-037, CSD-042): the Month view (one month at a time, a row per category with its
 // budget, what was spent, what remains and a bar) and the Year view (one year at a time, a grid of the budget
 // of every category in each month), and the dialog that sets or removes a budget for this month only, from
 // this month on, or for all months. Rust holds every budget and computes every figure, including the bar and
@@ -12,6 +12,8 @@ import { openDialog, saveDialog } from '../shared/crud.js';
 import { isNegative } from '../shared/yearly-chart.js';
 import { attachDatePicker } from '../shared/date-picker.js';
 import { revealKey } from '../shared/reveal.js';
+import { showFigures } from '../shared/list-rows.js';
+import { categoryParts } from './transactions-categories.js';
 
 /** `month` or `year`: the view the tab shows. It opens on the Month view and does not remember the choice (CSD-037 REQ-18). */
 let mode = 'month';
@@ -52,35 +54,49 @@ function barOf(row) {
 /** A row of the Month view as the dialog's target: the category, its budget and the month shown. */
 const targetOf = (row) => ({ category: row.category, name: row.name, month: view.month, budget: row.budget });
 
+/** The amount of the budget opens its dialog, which also removes it. */
 function budgetCell(row) {
   if (row.budget === null) {
     return h('td', { class: 'num' }, h('button', { type: 'button', class: 'btn', onclick: () => openBudgetDialog(targetOf(row), 'set') }, t('Set budget')));
   }
-  return h('td', { class: 'num' }, formatAmount(row.budget), row.single_month ? h('span', { class: 'single-month-label' }, t('This month only')) : null);
+  const edit = h('button', { type: 'button', class: 'cell-button', 'aria-label': t('Edit budget of {name}', { name: row.name }), onclick: () => openBudgetDialog(targetOf(row), 'set', { canRemove: true }) }, formatAmount(row.budget));
+  return h('td', { class: 'num' }, edit, row.single_month ? h('span', { class: 'single-month-label' }, t('This month only')) : null);
 }
 
-function actionsCell(row) {
-  if (row.budget === null) return h('td', { class: 'row-actions' });
-  return h(
-    'td',
-    { class: 'row-actions' },
-    iconButton('edit', t('Edit budget of {name}', { name: row.name }), () => openBudgetDialog(targetOf(row), 'set')),
-    iconButton('delete', t('Remove budget of {name}', { name: row.name }), () => openBudgetDialog(targetOf(row), 'remove')),
-  );
+/** A landing page shows this many categories; the view "Categories and rules" shows them all. */
+const LANDING_CATEGORIES = 10;
+
+/** The name of a category with how many transactions it has. `row.category` also finds it for the quick search. */
+function nameCell(row, count) {
+  return h('th', { scope: 'row', 'data-reveal': revealKey('budget', row.category) }, h('span', { class: 'category-name' }, row.name), count);
 }
 
-function rowOf(row) {
+function rowOf(row, index) {
+  const { count, buttons } = categoryParts(row.category);
   return h(
     'tr',
-    { 'data-reveal': revealKey('budget', row.category) },
-    h('th', { scope: 'row' }, row.name),
+    { 'data-reveal': revealKey('category', row.category), class: index >= LANDING_CATEGORIES ? 'older' : null },
+    nameCell(row, count),
     budgetCell(row),
     amountCell(row.spent),
     row.remaining === null ? h('td', { class: 'num' }) : amountCell(row.remaining, { negative: isNegative(row.remaining) }),
     barOf(row),
-    actionsCell(row),
+    h('td', { class: 'row-actions' }, buttons),
   );
 }
+
+/** The built-in category has no budget and cannot be changed (CSD-032 REQ-8). */
+const uncategorizedRow = () =>
+  h(
+    'tr',
+    { class: 'full-only' },
+    h('th', { scope: 'row' }, h('span', { class: 'category-name' }, t('Uncategorized')), h('span', { class: 'job-meta' }, t('Built in'))),
+    h('td'),
+    h('td'),
+    h('td'),
+    h('td'),
+    h('td'),
+  );
 
 /** Shows the toggle, the buttons and which of the two views is visible; the views fill their own parts. */
 function showMode() {
@@ -93,9 +109,20 @@ function showMode() {
   if (year) $('budgets-suggest').hidden = true;
 }
 
+/** The headline figures of the Transactions landing page: the current month's totals, as Rust added them up. */
+function renderFigures(data) {
+  if (!data.is_partial) return;
+  const amount = (value) => (value === null ? '—' : formatAmount(value));
+  showFigures('transactions-month-figures', [
+    [t('Spent in {month}', { month: data.month }), amount(data.total.spent)],
+    [t('Budget left'), amount(data.total.remaining)],
+  ]);
+}
+
 function render(data) {
   view = data;
   shownMonth = data.month;
+  renderFigures(data);
   if (mode !== 'month') return;
   showMode();
   $('budgets-year').hidden = true;
@@ -117,7 +144,7 @@ function render(data) {
     h('td'),
     h('td'),
   );
-  $('budgets-rows').replaceChildren(...data.rows.map(rowOf), notBudgeted, total);
+  $('budgets-rows').replaceChildren(uncategorizedRow(), ...data.rows.map(rowOf), notBudgeted, total);
 }
 
 /** "2026" or, for the current year, "2026 YTD" (CSD-037 REQ-19). */
@@ -170,9 +197,16 @@ async function loadYear(year) {
 /** Draws the view that is shown again; used when the tab opens and after a project, the language or a format changed. */
 export const reloadBudgets = () => (mode === 'year' ? loadYear(shownYear) : load(shownMonth));
 
+/** The landing page of Transactions shows the current month, whatever was shown before (CSD-042). */
+export function showCurrentBudgets() {
+  mode = 'month';
+  shownMonth = null;
+  return load(null);
+}
+
 /** Reloads only while the tab is showing (a project was opened, the language changed). */
 export async function reloadBudgetsIfOpen() {
-  if (!$('transactions-budgets').hidden) await reloadBudgets();
+  if (!$('transactions-categories').hidden) await reloadBudgets();
 }
 
 /** A new project starts on the current month again (CSD-037 REQ-2). */

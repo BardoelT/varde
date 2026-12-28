@@ -524,11 +524,18 @@ button.dp-title:hover { background: var(--bg); }
   display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
 }
 .person-select {
-  height: 30px; max-width: 180px; padding: 0 8px; font: inherit; font-size: 13px; color: var(--text);
+  height: 30px; max-width: 130px; padding: 0 8px; font: inherit; font-size: 13px; color: var(--text);
   background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
 }
 .person-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .person-select:disabled { opacity: .6; }
+
+/* The title is centred (CSD-042): in a narrow window the search field shrinks to its icon to stay clear of it. */
+@media (max-width: 1180px) {
+  .search-launcher-button { width: 32px; }
+  .search-launcher-text, .search-launcher-keys { display: none; }
+  .person-filter { right: 44px; }
+}
 
 /* The Owners block of a form: one percentage per person. */
 .owners-block { border: 0; padding: 0; min-width: 0; }

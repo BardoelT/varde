@@ -7,8 +7,9 @@ import { t } from '../shared/i18n.js';
 import { createStatementFilter, renderFilteredTable } from '../shared/statement-filter.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { createRecordForm } from '../shared/record-form.js';
-import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty } from '../shared/list-rows.js';
+import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty, showFigures } from '../shared/list-rows.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
+import { initViews, openItemId } from '../shared/views.js';
 import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
 
 let debts = [];
@@ -40,6 +41,7 @@ function renderDebts(overview) {
     ...debts.map((debt) =>
       accountRow({
         name: debt.name,
+        item: debt.id,
         reveal: revealKey('debt', debt.id),
         meta: [`${t(debt.category)} · ${t(debt.period)}${debt.house_name ? ` · ${debt.house_name}` : ''} `, debtBadge(debt)],
         tag: shareTag(ownersById[debt.id]),
@@ -50,6 +52,15 @@ function renderDebts(overview) {
     ),
   );
   showTotal('debt-total', 'debt-total-value', overview.total, hasDebts);
+}
+
+/** The headline figures of the landing page: the total and the newest year, as Rust added them up. */
+function renderFigures(overview, totals) {
+  const [newest] = totals;
+  showFigures('debts-figures', [
+    [t('Total debt'), overview.total === null ? '—' : formatAmount(overview.total)],
+    ...(newest ? [[t('Repaid in {year}', { year: newest.year }), optionalAmount(newest.repaid)]] : []),
+  ]);
 }
 
 /** Yearly totals over all debts, as returned by Rust (CSD-011 REQ-19). */
@@ -146,6 +157,7 @@ export async function reloadDebtsOverview() {
     return;
   }
   const [totals, loaded] = await Promise.all([invoke('yearly_debt_totals'), statementsFilter.load('list_debt_statements', (rows) => rows.length)]);
+  renderFigures(overview, totals);
   renderTotals(totals);
   showStatements(loaded);
   showStatementsNote(loaded.result);
@@ -376,7 +388,20 @@ export function initDebtsOverview({ onChanged: callback }) {
     followHouse();
   });
   $('debt-form').elements.house_id.addEventListener('change', followHouse);
-  $('debt-statement-add').addEventListener('click', () => statementForm.open());
+  $('debt-statement-add').addEventListener('click', () => {
+    statementForm.open();
+    // On the page of one item the dialog starts on it.
+    const item = openItemId('debts');
+    if (item === null) return;
+    $('debt-statement-form').elements.debt_id.value = item;
+    statementForm.apply({ resetPeriod: true });
+  });
+  initViews('debts', {
+    landing: ['debts', 'totals', 'statements'],
+    compact: ['totals', 'statements'],
+    views: { totals: ['totals'], statements: ['statements'] },
+    item: { list: 'debt-list', records: 'statements', filter: statementsFilter },
+  });
   $('debt-statement-copy').addEventListener('click', copyPrevious);
   submitOnce($('debt-statement-form'), submitStatement);
   $('debt-statement-form').elements.debt_id.addEventListener('change', () => statementForm.apply({ resetPeriod: true }));

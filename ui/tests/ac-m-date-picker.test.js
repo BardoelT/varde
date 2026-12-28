@@ -40,7 +40,7 @@ const arrows = (app) => [...picker(app).querySelectorAll('.dp-arrow')];
 async function bankPeriodFilter() {
   const app = await openApp();
   await app.click(app.item('bank'));
-  await app.click(app.$('bank-tab-entries'));
+  await app.click(app.$('bank-open-entries'));
   await app.click(app.$('bank-entry-period-filter').querySelector('.filter-btn'));
   return app;
 }
@@ -429,7 +429,7 @@ const SHARES = { total: '10.00', slices: [{ id: 'uncategorized', name: 'Uncatego
 async function donutFields() {
   const app = await openApp({ handlers: { transaction_spending_periods: SPENDING, transaction_spending_shares: SHARES } });
   await app.click(app.item('transactions'));
-  await app.click(app.$('transactions-tab-categories'));
+  await app.click(app.$('transactions-open-categories'));
   return app;
 }
 const monthField2 = (app) => app.$('transaction-donut-month-field');
@@ -548,7 +548,7 @@ test('test_csd036_ac_13_3_today_in_a_limited_field', async () => {
   await withClock(async () => {
     const app = await openApp({ handlers: { transaction_spending_periods: { years: [2025], months: ['2025-03'] }, transaction_spending_shares: SHARES } });
     await app.click(app.item('transactions'));
-    await app.click(app.$('transactions-tab-categories'));
+    await app.click(app.$('transactions-open-categories'));
     await click(app, monthField2(app));
     assert.equal(title(app), '2025');
     await click(app, todayButton(app));
@@ -575,7 +575,7 @@ test('test_csd036_ac_12_5_only_a_first_period_and_no_last_one', async () => {
     const empty = { month: '2026-10', is_partial: true, earliest_month: '2026-08', rows: [], not_budgeted: '0.00', total: { budget: '0.00', spent: '0.00', remaining: '0.00' } };
     const app = await openApp({ handlers: { get_budgets: empty } });
     await app.click(app.item('transactions'));
-    await app.click(app.$('transactions-tab-budgets'));
+    await app.click(app.$('transactions-open-categories'));
     await click(app, app.$('budgets-month'));
     assert.equal(title(app), '2026');
     assert.deepEqual(available(app), ['Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
