@@ -138,6 +138,7 @@ test('test_csd013_ac_13_8_notes_and_names_are_shown_as_plain_text', async () => 
 test('test_csd013_ac_13_9_the_insights_tab_shows_the_chart', async () => {
   const app = await expensesPage();
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-expenses'));
   assert.equal(app.item('insights').getAttribute('aria-current'), 'page');
   assert.equal(app.isShown(app.$('expenses-totals')), false, 'the first panel is hidden');
   assert.equal(app.isShown(app.$('expenses-insights')), true);

@@ -42,6 +42,7 @@ async function openInsights(payload, reads = exampleReads()) {
   const app = await openApp({ reads });
   await app.click(app.item('expenses'));
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-expenses'));
   return { app, chart: app.$('expenses-insights-chart'), legend: app.$('expenses-insights-legend') };
 }
 
@@ -352,6 +353,7 @@ test('test_csd014_ac_13_1_the_figures_follow_changes', async () => {
   app.bridge.table.get_expense_insights = series([year(2026, [['Home', '900.00'], ['Appliances', '650.00']], { partial: true })]);
   const before = app.callsOf('get_expense_insights').length;
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-expenses'));
   assert.equal(app.callsOf('get_expense_insights').length, before + 1, 'opening Insights asks Rust again');
   assert.match(groups(chart)[0].getAttribute('aria-label'), /total 1,550\.00/, 'the 2026 bar is 1550.00 high');
   const box = groups(chart)[0].querySelector('.chart-bar-box');
@@ -366,6 +368,7 @@ test('test_csd014_ac_13_2_the_last_expense_is_deleted', async () => {
   assert.equal(chart.querySelectorAll('svg').length > 0, true);
   app.bridge.table.get_expense_insights = series([]);
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-expenses'));
   assert.equal(app.isShown(app.$('expenses-insights-empty')), true);
   assert.equal(app.textOf('expenses-insights-empty'), 'No expenses yet. The chart appears once there is an expense.');
   assert.equal(chart.querySelectorAll('svg').length, 0, 'no chart is drawn');

@@ -23,6 +23,7 @@ async function openInsights(insights, { handlers = {}, reads = exampleReads() } 
   const app = await openApp({ reads, handlers });
   await app.click(app.item('investments'));
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-investments'));
   return { app, chart: app.$('investments-insights-chart'), legend: app.$('investments-insights-legend') };
 }
 
@@ -45,6 +46,7 @@ test('test_csd007_ac_1_2_switching_to_insights_hides_the_first_panel_and_shows_t
   const app = await openApp();
   await app.click(app.item('investments'));
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-investments'));
   assert.equal(app.isShown(app.$('investments-accounts')), false, 'the first panel is hidden');
   assert.equal(app.isShown(app.$('investments-insights')), true);
   assert.equal(app.isShown(app.$('investments-insights-scroll')), true);
@@ -230,6 +232,7 @@ test('test_csd007_ac_13_1_the_figures_follow_a_change_on_the_overview', async ()
   const app = await openApp({ handlers });
   await app.click(app.item('investments'));
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-investments'));
   const marker = () => app.text(app.$('investments-insights-chart').querySelector('.chart-marker-label'));
   assert.equal(marker(), '12.50k', 'the Insights tab showed 12500.00 for 2026');
 
@@ -243,6 +246,7 @@ test('test_csd007_ac_13_1_the_figures_follow_a_change_on_the_overview', async ()
   assert.equal(app.callsOf('add_investment_statement').length, 1);
 
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-investments'));
   assert.equal(marker(), '13.00k', 'the 2026 marker shows 13000.00');
   app.close();
 });
@@ -261,6 +265,7 @@ test('test_csd007_ac_13_2_deleting_the_last_statement_shows_the_note_again', asy
   const app = await openApp({ reads, handlers });
   await app.click(app.item('investments'));
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-investments'));
   assert.ok(app.$('investments-insights-chart').querySelector('svg'), 'the Insights tab showed a chart');
 
   await app.click(app.document.querySelector('#statements-rows [aria-label^="Delete"]'));
@@ -268,6 +273,7 @@ test('test_csd007_ac_13_2_deleting_the_last_statement_shows_the_note_again', asy
   assert.equal(app.callsOf('delete_investment_statement').length, 1);
 
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-investments'));
   assert.equal(app.textOf('investments-insights-empty'), 'No balances yet. The chart appears once there is a balance.');
   assert.equal(app.isShown(app.$('investments-insights-empty')), true);
   assert.equal(app.$('investments-insights-chart').querySelector('svg'), null, 'no chart is drawn');

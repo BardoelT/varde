@@ -46,6 +46,7 @@ async function openInsights(houses, years, ticks = axis(0, 400000), reads = exam
   const app = await openApp({ reads });
   await app.click(app.item('houses'));
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-houses'));
   const chart = app.$('houses-insights-chart');
   const groups = () => [...chart.querySelectorAll('.chart-year-group')];
   const shapes = (group) => [...group.querySelectorAll('rect[data-legend], path[data-legend]')];
@@ -58,6 +59,7 @@ async function openInsights(houses, years, ticks = axis(0, 400000), reads = exam
   const reopen = async (answer) => {
     app.bridge.table.get_house_insights = answer;
     await app.click(app.item('insights'));
+    await app.click(app.$('charts-pick-houses'));
   };
   return { app, chart, groups, shapes, hover, tooltip, rows, reopen, legend: app.$('houses-insights-legend') };
 }
@@ -89,6 +91,7 @@ test('test_csd016_ac_1_2_switching_to_insights_hides_the_first_panel', async () 
   const app = await openApp();
   await app.click(app.item('houses'));
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-houses'));
   assert.equal(app.isShown(app.$('houses-houses')), false);
   assert.equal(app.isShown(app.$('houses-insights')), true);
   assert.ok(app.$('houses-insights-chart').querySelector('.chart-year-group'), 'the chart is drawn');

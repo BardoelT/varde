@@ -156,3 +156,33 @@ test('test_csd042_ac_12_1_the_overview_has_ten_categories_and_the_view_has_all',
   assert.ok(app.isShown(app.$('transactions-rules')));
   app.close();
 });
+
+test('test_csd042_ac_2_3_charts_shows_one_chart_chosen_with_a_chip', async () => {
+  const app = await openApp();
+  await app.click(app.item('insights'));
+  const shown = () => ['income', 'expenses', 'transactions', 'bank', 'investments', 'houses', 'debts'].filter((area) => app.isShown(app.$(`${area}-insights`)));
+  assert.deepEqual(shown(), ['income']);
+  await app.click(app.$('charts-pick-debts'));
+  assert.deepEqual(shown(), ['debts']);
+  app.close();
+});
+
+test('test_csd042_ac_2_4_the_year_range_limits_every_chart', async () => {
+  const app = await openApp();
+  await app.click(app.item('insights'));
+  const years = (area) => [...app.$(`${area}-insights-chart`).querySelectorAll('.chart-year')].map((node) => app.text(node).slice(0, 4));
+  const all = years('bank');
+  assert.ok(all.some((year) => year < '2026'), 'the fixture has an earlier year');
+  await app.type(app.$('charts-from'), '2026');
+  for (const area of ['bank', 'debts', 'expenses']) {
+    await app.click(app.$(`charts-pick-${area}`));
+    assert.ok(years(area).every((year) => year >= '2026'), area);
+  }
+  await app.type(app.$('charts-to'), '1900');
+  assert.match(app.text(app.$('expenses-insights-chart')), /No figures in these years\./);
+  await app.click(app.$('charts-all-years'));
+  assert.equal(app.$('charts-from').value + app.$('charts-to').value, '');
+  await app.click(app.$('charts-pick-bank'));
+  assert.deepEqual(years('bank'), all);
+  app.close();
+});

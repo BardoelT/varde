@@ -9,6 +9,7 @@ test('test_csd025_ac_15_1_opening_insights_requests_and_draws_every_chart', asyn
   const before = Object.fromEntries(TAB_PAGES.map(({ page, insights }) => [page, app.callsOf(insights).length]));
   await app.click(app.item('insights'));
   for (const { page, insights } of TAB_PAGES) {
+    await app.click(app.$(`charts-pick-${page}`));
     assert.equal(app.isShown(app.$(`${page}-insights-scroll`)), true, `${page}: the chart is shown`);
     assert.ok(app.$(`${page}-insights-chart`).querySelector('svg .chart-year-group'), `${page}: the chart is drawn`);
     assert.equal(app.callsOf(insights).length, before[page] + 1, `${page}: the figures are requested when the page opens`);

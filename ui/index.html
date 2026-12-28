@@ -1083,6 +1083,27 @@
           <h1 class="section-title" id="insights-title">Charts</h1>
         </div>
 
+        <div class="charts-bar">
+          <div class="chips" role="group" aria-label="Chart">
+            <button type="button" class="chip" id="charts-pick-income" aria-pressed="true">Income</button>
+            <button type="button" class="chip" id="charts-pick-expenses" aria-pressed="false">Expenses</button>
+            <button type="button" class="chip" id="charts-pick-transactions" aria-pressed="false">Transactions</button>
+            <button type="button" class="chip" id="charts-pick-bank" aria-pressed="false">Bank accounts</button>
+            <button type="button" class="chip" id="charts-pick-investments" aria-pressed="false">Investments</button>
+            <button type="button" class="chip" id="charts-pick-houses" aria-pressed="false">Houses</button>
+            <button type="button" class="chip" id="charts-pick-debts" aria-pressed="false">Debts</button>
+          </div>
+          <div class="charts-years">
+            <label class="field">From year
+              <input data-mask="month" type="text" id="charts-from" inputmode="numeric" placeholder="yyyy" maxlength="4" autocomplete="off">
+            </label>
+            <label class="field">To year
+              <input data-mask="month" type="text" id="charts-to" inputmode="numeric" placeholder="yyyy" maxlength="4" autocomplete="off">
+            </label>
+            <button type="button" class="btn" id="charts-all-years" aria-pressed="true">All years</button>
+          </div>
+        </div>
+
         <div id="income-insights">
           <div class="panel">
             <div class="panel-header insights-header">
@@ -1100,7 +1121,7 @@
           </div>
         </div>
 
-        <div id="expenses-insights">
+        <div id="expenses-insights" hidden>
           <div class="panel">
             <div class="panel-header">
               <span class="panel-title">Expenses per year</span>
@@ -1113,7 +1134,7 @@
           </div>
         </div>
 
-        <div id="transactions-insights">
+        <div id="transactions-insights" hidden>
           <div class="panel">
             <div class="panel-header insights-header">
               <span class="panel-title" id="transactions-insights-title">Spending and income per year</span>
@@ -1130,7 +1151,7 @@
           </div>
         </div>
 
-        <div id="bank-insights">
+        <div id="bank-insights" hidden>
           <div class="panel">
             <div class="panel-header">
               <span class="panel-title">Bank accounts per year</span>
@@ -1143,7 +1164,7 @@
           </div>
         </div>
 
-        <div id="investments-insights">
+        <div id="investments-insights" hidden>
           <div class="panel">
             <div class="panel-header">
               <span class="panel-title">Investments per year</span>
@@ -1156,7 +1177,7 @@
           </div>
         </div>
 
-        <div id="houses-insights">
+        <div id="houses-insights" hidden>
           <div class="panel">
             <div class="panel-header">
               <span class="panel-title">Houses per year</span>
@@ -1169,7 +1190,7 @@
           </div>
         </div>
 
-        <div id="debts-insights">
+        <div id="debts-insights" hidden>
           <div class="panel">
             <div class="panel-header">
               <span class="panel-title">Debts per year</span>

@@ -64,6 +64,7 @@ async function openChart(payload, reads = exampleReads()) {
   const app = await openApp({ reads });
   await app.click(app.item('debts'));
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-debts'));
   return { app, chart: app.$('debts-insights-chart'), legend: app.$('debts-insights-legend') };
 }
 
@@ -108,6 +109,7 @@ test('test_csd012_ac_1_2_switching_to_insights', async () => {
   const app = await openApp();
   await app.click(app.item('debts'));
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-debts'));
   assert.equal(app.isShown(app.$('debts-debts')), false, 'the first panel is hidden');
   assert.equal(app.isShown(app.$('debts-insights-scroll')), true, 'the insights chart is shown');
   assert.ok(app.$('debts-insights-chart').querySelector('svg .chart-year-group'));
@@ -311,6 +313,7 @@ test('test_csd012_ac_9_5_a_deleted_debt_leaves_the_legend', async () => {
   // The student loan is deleted on the Overview tab: Rust now answers without it.
   app.bridge.table.get_debt_insights = series(debtList(['Example Mortgage']), [debtYear(2026, [['id-1', '150000.00']])]);
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-debts'));
   assert.deepEqual([...app.$('debts-insights-legend').querySelectorAll('li')].map((item) => app.text(item)), ['Example Mortgage', 'Total debt']);
   app.close();
 });
@@ -513,6 +516,7 @@ test('test_csd012_ac_13_1_the_plot_and_the_slot_width_are_those_of_the_bank_acco
   const app = await openApp({ reads });
   await app.click(app.item('bank'));
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-debts'));
   const bank = app.$('bank-insights-chart');
   assert.equal(bank.querySelector('svg').getAttribute('viewBox'), debtBox, 'the same plot');
   assert.deepEqual([...bank.querySelectorAll('.chart-year')].map((node) => num(node, 'x')), debtCentres, 'and the same slot width');

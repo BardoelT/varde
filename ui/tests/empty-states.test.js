@@ -25,6 +25,7 @@ for (const { page, insights } of TAB_PAGES) {
     const app = await openApp({ reads });
     await app.click(app.item(page));
     await app.click(app.item('insights'));
+    await app.click(app.$(`charts-pick-${page}`));
     assert.equal(app.isShown(app.$(`${page}-insights-empty`)), true);
     assert.equal(app.textOf(`${page}-insights-empty`), note);
     assert.equal(app.isShown(app.$(`${page}-insights-scroll`)), false);
@@ -40,6 +41,7 @@ test('test_csd025_ac_16_1_nothing_to_draw', async () => {
     const app = await openApp({ reads });
     await app.click(app.item(page));
     await app.click(app.item('insights'));
+    await app.click(app.$(`charts-pick-${page}`));
     assert.equal(app.isShown(app.$(`${page}-insights-empty`)), true, `${page}: the note of the area is shown`);
     assert.equal(app.isShown(app.$(`${page}-insights-scroll`)), false);
     assert.equal(app.$(`${page}-insights-chart`).querySelectorAll('svg').length, 0, `${page}: no chart is drawn`);
@@ -52,6 +54,7 @@ test('test_csd025_ac_16_2_the_last_figure_is_deleted', async () => {
     const app = await openApp();
     await app.click(app.item(page));
     await app.click(app.item('insights'));
+    await app.click(app.$(`charts-pick-${page}`));
     assert.equal(app.isShown(app.$(`${page}-insights-empty`)), false);
     assert.ok(app.$(`${page}-insights-chart`).children.length > 0, 'the chart showed');
 
@@ -59,6 +62,7 @@ test('test_csd025_ac_16_2_the_last_figure_is_deleted', async () => {
     await app.click(app.item(page));
     app.bridge.table[insights] = { ...app.bridge.table[insights], years: [] };
     await app.click(app.item('insights'));
+    await app.click(app.$(`charts-pick-${page}`));
     assert.equal(app.isShown(app.$(`${page}-insights-empty`)), true, 'the note is shown');
     assert.equal(app.$(`${page}-insights-chart`).children.length, 0, 'no chart is drawn');
     app.close();

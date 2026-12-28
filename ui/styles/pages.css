@@ -215,3 +215,12 @@
 .section[data-view="item"] :is(#job-add, #account-add, #bank-account-add, #house-add, #debt-add),
 .section[data-view="item"] .account-total,
 .section[data-view="item"] [id$="-entity-filter"] .filter-controls { display: none; }
+
+/* The Charts page: a chip per area and one range of years above the chosen chart. */
+.charts-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; margin-bottom: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 6px 14px; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+.chip[aria-pressed="true"] { color: #fff; background: var(--accent); border-color: var(--accent); }
+.charts-years { display: flex; gap: 12px; }
+.charts-years .field { width: 110px; margin: 0; }
+.charts-years { align-items: flex-end; }

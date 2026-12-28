@@ -5,6 +5,7 @@
 // A page supplies a strategy, described at `createYearlyChart`. Rust returns the
 // axis, pieces, markers and labels; this file draws them as received, so the only
 // arithmetic here is turning received values into positions (CSD-025 REQ-5).
+import { h } from './dom.js';
 import { invoke } from './ipc.js';
 import { t } from './i18n.js';
 import { formatAmountLabel } from './number-format.js';
@@ -91,6 +92,20 @@ export function levelMarker(marker, { centre, barWidth, yOf }) {
   ];
 }
 
+/** The years the charts of the Charts page show; an empty end is no limit. */
+let yearRange = { from: '', to: '' };
+/** The redraw of every chart, for a change of the range. */
+const rangeListeners = new Set();
+
+/** Limits the charts of the Charts page to the years from `from` to `to` (four digits or empty). */
+export function setYearRange(range) {
+  yearRange = range;
+  rangeListeners.forEach((listener) => listener());
+}
+
+const inRange = (row) =>
+  (yearRange.from === '' || String(row.year) >= yearRange.from) && (yearRange.to === '' || String(row.year) <= yearRange.to);
+
 /**
  * Builds a yearly chart inside the page whose root element has the id `id`.
  * Its parts are found as `${id}-legend`, `${id}-empty`, `${id}-scroll` and
@@ -118,8 +133,15 @@ export function createYearlyChart(strategy) {
 
   function draw(data) {
     drawnData = data;
-    const { axis, years } = data;
+    const { axis } = data;
     const inner = part('chart');
+    // The range is the Charts page's; a chart elsewhere shows every year.
+    const years = part().closest('#insights') ? data.years.filter(inRange) : data.years;
+    if (years.length === 0) {
+      inner.style.minWidth = '';
+      inner.replaceChildren(h('p', { class: 'empty-note' }, t('No figures in these years.')));
+      return;
+    }
     const lines = strategy.labelLines(years[0]).length;
     const margin = { ...MARGIN, bottom: 30 + 16 * (lines - 1) };
     const count = years.length;
@@ -251,6 +273,10 @@ export function createYearlyChart(strategy) {
    * loaded while its pane or tab was hidden was measured at zero, and switching back must fix it.
    */
   function init() {
+    // A hidden chart is left alone: it redraws once it shows.
+    rangeListeners.add(() => {
+      if (drawnData && !part('scroll').hidden && !part().closest('[hidden]')) redraw();
+    });
     window.addEventListener('resize', redrawIfSizeChanged);
     if (typeof ResizeObserver === 'function') {
       let frame = 0;

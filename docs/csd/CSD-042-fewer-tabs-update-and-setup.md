@@ -3,7 +3,7 @@ id: CSD-042
 title: Landing pages without tabs, one Charts page, Update and Setup
 status: draft
 owner: Thijs Bardoel
-version: 0.5
+version: 0.6
 last_updated: 28/12/2026
 related: [CSD-000, CSD-022, CSD-024, CSD-025, CSD-028, CSD-035, CSD-039]
 ---
@@ -39,7 +39,19 @@ A trial of a smaller interface: no tabs, the charts under their own heading "Ins
 The app shall show, under Overview: Dashboard, Setup (REQ-4 only), Update and Household, and under Insights, last: Net worth, Ratios and Charts. No page shall have a tab "Insights".
 
 **REQ-2: The Charts page** *(event-driven)*
-When the user opens Charts, the app shall request and show, one below the other: Income, Expenses, Transactions, Bank accounts, Investments, Houses and Debts.
+When the user opens Charts, the app shall request every chart and show one: that of the area chosen with a chip (Income, Expenses, Transactions, Bank accounts, Investments, Houses or Debts; first Income). "From year" and "To year", empty at first, shall limit every chart to those years; the figures and the axis stay as Rust returned them. "All years" shall empty both fields.
+
+```gherkin
+@AC-2.3
+Scenario: One chart at a time
+  When the user opens Charts and chooses "Debts"
+  Then only the debts chart is shown
+
+@AC-2.4
+Scenario: One range for every chart
+  When the user sets "From year" to 2026
+  Then no chart shows a year before 2026
+```
 
 **REQ-3: The Update page** *(event-driven)*
 When the user opens Update, the app shall list, for the chosen month (first the current month), every bank account, investment account, held house, open debt and held job with a monthly period, with the figures already saved for that month. When the user chooses "Save all", the app shall save each changed row with the command of its own page, and shall keep a refused row as typed with its message.
@@ -246,9 +258,10 @@ Frontend only: the existing list, yearly total, insight, add, update and copy co
 `npm test`: `ui/tests/ac-q-update-setup.test.js` and `ui/tests/ac-r-landing-pages.test.js`.
 
 ## 8. Open questions
-- OQ-1: Should the charts on Charts be smaller than the window, so more than one shows at once?
+None.
 
 ## 9. Changelog
+- 0.6 (28/12/2026): Charts shows one chart, chosen with a chip, over one range of years.
 - 0.5 (28/12/2026): Update has a year view (REQ-13 to REQ-16).
 - 0.4 (28/12/2026): Categories and budgets are one table, ten on the overview.
 - 0.3 (28/12/2026): "Insights" is a group again with Net worth, Ratios and Charts; Setup follows Dashboard.

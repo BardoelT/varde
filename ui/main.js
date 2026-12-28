@@ -13,6 +13,7 @@ import { resetAllFilters } from './shared/statement-filter.js';
 import { initProject, refreshProjectStatus } from './pages/project.js';
 import { closeQuickSearch, initQuickSearch, toggleQuickSearch } from './pages/quick-search.js';
 import { initIncomeOverview, reloadIncomeOverview } from './pages/income-overview.js';
+import { initCharts, resetCharts } from './pages/charts.js';
 import { initIncomeInsights, openIncomeInsights, reloadIncomeInsightsIfOpen } from './pages/income-insights.js';
 import { initInvestmentsInsights, reloadInvestmentsInsightsIfOpen } from './pages/investments-insights.js';
 import { initInvestmentsOverview, reloadInvestmentsOverview } from './pages/investments-overview.js';
@@ -144,6 +145,7 @@ async function start() {
     },
   });
   initSetup();
+  initCharts();
   // Opening Insights recomputes every chart, so it never shows stale figures.
   const insightReloads = [
     openIncomeInsights,
@@ -217,6 +219,7 @@ async function start() {
     }, onSwitched: () => {
       switched = true;
       resetUpdate();
+      resetCharts();
       // A project that is opened starts on the whole household (CSD-041 REQ-10).
       resetPersonFilter();
       resetAllFilters();

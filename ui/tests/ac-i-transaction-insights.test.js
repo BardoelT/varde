@@ -39,6 +39,7 @@ async function insightsPage(handlers = {}, reads = exampleReads()) {
   const app = await openApp({ reads, handlers });
   await app.click(app.item('transactions'));
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-transactions'));
   return app;
 }
 
@@ -51,6 +52,7 @@ test('test_csd033_ac_9_1_the_insights_page_opens_the_chart', async () => {
   await app.click(app.item('transactions'));
   assert.equal(app.isShown(app.$('transactions-insights')), false);
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-transactions'));
   assert.ok(app.isShown(app.$('transactions-insights')));
   assert.equal(groups(app).length, 2);
   assert.equal(app.item('insights').getAttribute('aria-current'), 'page');
@@ -95,6 +97,7 @@ test('test_csd033_ac_5_4_the_choice_is_kept_while_the_tab_is_reopened', async ()
   await app.click(app.$('transactions-insights-monthly'));
   await app.click(app.$('transactions-open-transactions'));
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-transactions'));
   assert.deepEqual(labels(app), ['2026-09', '2026-10 MTD']);
   app.close();
 });
@@ -151,6 +154,7 @@ test('test_csd033_ac_13_1_opening_the_tab_again_asks_rust_again', async () => {
   const before = app.callsOf('get_transaction_insights').length;
   await app.click(app.$('transactions-open-transactions'));
   await app.click(app.item('insights'));
+  await app.click(app.$('charts-pick-transactions'));
   assert.equal(app.callsOf('get_transaction_insights').length, before + 1);
   app.close();
 });
