@@ -137,6 +137,9 @@ jobs:
           cp "$bundle"/dmg/*.dmg files/
           cp "$bundle/macos/Varde.app.tar.gz" "files/$archive"
           cp "$bundle/macos/Varde.app.tar.gz.sig" "files/$archive.sig"
+          # The example project of this version, which this version of the app can open
+          # (CSD-021 REQ-25).
+          cp "$GITHUB_WORKSPACE/examples/example.varde" files/
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

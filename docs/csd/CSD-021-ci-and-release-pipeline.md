@@ -3,8 +3,8 @@ id: CSD-021
 title: CI and release pipeline
 status: approved
 owner: Thijs Bardoel
-version: 0.19
-last_updated: 24/12/2026
+version: 0.20
+last_updated: 30/12/2026
 related: [CSD-000, CSD-023, CSD-038]
 ---
 
@@ -510,6 +510,18 @@ Scenario: A release waits for the owner
   Then the job does not start until the owner approves it
 ```
 
+**REQ-25: The example project is on the release** *(event-driven)*
+When the pipeline creates the draft release, it shall attach `example.varde`, the file `examples/example.varde` of the tagged commit, so that each release offers an example that its own app opens (GitHub issue 141).
+
+```gherkin
+@AC-25.1
+Scenario: The release carries the example of its tag
+  Given the tag "v0.5.0"
+  When the release step runs
+  Then the draft release "Varde v0.5.0" has "example.varde" attached
+  And it is the same as "examples/example.varde" of that tag
+```
+
 ## 5. Interfaces and contracts
 - `.github/workflows/release.yml`: the release workflow. It runs on tags matching `v[0-9]+.[0-9]+.[0-9]+` and holds the check jobs and the release job. There is no workflow for pull requests or pushes.
 - `.github/dependabot.yml`: one weekly entry (Sunday) each for `github-actions`, `cargo` (`/`, where `Cargo.lock` lives) and `npm` (`/`). Each entry has one group for all its updates and `target-branch: maintenance`. Dependabot is a GitHub service, not a workflow, so it is not run on a runner.
@@ -546,6 +558,7 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 | AC-8.2, AC-11.1, AC-12.1 | On the first real tag: read `latest.json` in the draft, verify the `.sig` with the public key (`minisign -V`), and after publishing fetch the endpoint URL. The CSD-023 checklist covers the install itself. |
 | AC-10.1, AC-10.2 | Confirm the repository has only the two updater key secrets, the run completes, and read the log for the key and the password. |
 | AC-24.1, AC-24.2 | Read the environment's settings. On the first tag: check that the run waits for approval. |
+| AC-25.1 | On the next tag: download `example.varde` from the draft release, compare it with `git show <tag>:examples/example.varde` and open it in the app of that release. |
 | AC-13.1 | Push a throwaway tag on a scratch fork without one of the secrets and read the run. |
 
 | AC-14.1, AC-14.2, AC-14.3, AC-15.1, AC-17.1 | Merge the config, start "Check for updates" for each ecosystem on GitHub and read the pull requests, their target branch and the `uses:` lines. Wait one Sunday for the scheduled run. |
@@ -562,6 +575,7 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 - OQ-4: (resolved 02/12/2026) The toolchain check compares the Node pin with the latest LTS release, not the latest Current, so an odd-numbered release never triggers an issue.
 
 ## 9. Changelog
+- 0.20 (30/12/2026): The draft release also carries the example project of the tagged commit (new REQ-25, AC-25.1), because an older app cannot open the newer example on `main`. GitHub issue 141. Requested and approved by the owner.
 - 0.19 (24/12/2026): The jobs `deny`, `guard` and `release` move from `macos-latest` to `ubuntu-latest` (CON-1), after release runs failed because no macOS runner was acquired. Requested by the owner.
 - 0.18 (23/12/2026): The updater key moves from the repository's secrets to the `release` environment, limited to `v*` tags and approved by the owner (new REQ-24, AC-24.1, AC-24.2; definition, AC-10.1, sections 5 and 7). GitHub issue 122. Requested by the owner.
 - 0.17 (23/12/2026): NG-7 says that CodeQL code scanning, turned on as a repository setting (GitHub issue 122), is not one of the checks it excludes. Approved by the owner.
