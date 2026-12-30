@@ -55,6 +55,18 @@ The app is not signed or notarized yet, so macOS blocks it the first time you op
 
 On macOS 14 and older you can instead right-click the app and choose **Open**.
 
+#### More than one user on a Mac
+
+Varde in Applications is there for every user of the Mac, so it is installed once. Each user has their own settings and recent projects.
+
+A standard (non-administrator) account needs an administrator for these:
+
+- Dragging Varde to Applications.
+- Allowing it with **Open Anyway**, if macOS blocks it on their first start. Expect to be asked for an administrator's name and password.
+- Installing an update of the copy in Applications.
+
+The simplest way is that an administrator installs, opens and updates Varde. Without one, a standard user can copy Varde to the `Applications` folder in their home folder, which needs no password, but **Open Anyway** may still ask for an administrator.
+
 ### Windows
 
 Download `Varde_<version>_x64-setup.exe` of the latest version from the [Releases](../../releases) page and run it. It installs for your own user, so it needs no administrator rights, and it works on Windows 10 and 11 (x64; on Windows on ARM it runs by emulation). The setup file also installs Microsoft's WebView2 runtime if your PC does not have it yet.
