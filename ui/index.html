@@ -1769,6 +1769,30 @@
     </form>
   </dialog>
 
+  <dialog id="transaction-peek-dialog" class="wide" aria-labelledby="transaction-peek-title">
+    <form method="dialog" novalidate>
+      <h2 id="transaction-peek-title">Transactions</h2>
+      <p class="peek-count" id="transaction-peek-count"></p>
+      <div class="table-wrap in-dialog suggest-wrap" id="transaction-peek-wrap">
+        <table class="data-table compact">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Counterparty</th>
+              <th scope="col">Account</th>
+              <th scope="col" class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="transaction-peek-rows"></tbody>
+        </table>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="transaction-peek-more" hidden>Load more</button>
+        <button type="button" class="btn" data-cancel>Close</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="transaction-suggest-dialog" class="wide" aria-labelledby="transaction-suggest-title">
     <form method="dialog" id="transaction-suggest-form" novalidate>
       <h2 id="transaction-suggest-title">Suggest rules</h2>

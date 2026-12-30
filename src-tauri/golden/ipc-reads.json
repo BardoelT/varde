@@ -4680,6 +4680,46 @@
       }
     ]
   },
+  "transaction_peek_category": {
+    "count": 1,
+    "rows": [
+      {
+        "account_id": "id-18",
+        "amount": "-45.10",
+        "category_id": "id-20",
+        "counterparty_iban": "NL00EXAM0000000002",
+        "counterparty_name": "Albert Heijn Example",
+        "date": "2026-10-29",
+        "description": "EXAMPLE TOWN 29-10-2026 10:02 Pas: 0001",
+        "id": "id-49",
+        "manual": false,
+        "own_account": "NL00EXAM0000000001",
+        "payment_method": "Betaalautomaat",
+        "reference": "REF0000002"
+      }
+    ],
+    "total": "-45.10"
+  },
+  "transaction_peek_rule": {
+    "count": 1,
+    "rows": [
+      {
+        "account_id": "id-18",
+        "amount": "-45.10",
+        "category_id": "id-20",
+        "counterparty_iban": "NL00EXAM0000000002",
+        "counterparty_name": "Albert Heijn Example",
+        "date": "2026-10-29",
+        "description": "EXAMPLE TOWN 29-10-2026 10:02 Pas: 0001",
+        "id": "id-49",
+        "manual": false,
+        "own_account": "NL00EXAM0000000001",
+        "payment_method": "Betaalautomaat",
+        "reference": "REF0000002"
+      }
+    ],
+    "total": "-45.10"
+  },
   "transaction_spending_periods": {
     "months": [
       "2026-10"

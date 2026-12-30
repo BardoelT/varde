@@ -2,7 +2,8 @@
 // adding, renaming and deleting them (CSD-032 REQ-8, REQ-13, REQ-30). Rust holds and checks everything.
 import { invoke } from '../shared/ipc.js';
 import { $, h, iconButton, submitOnce } from '../shared/dom.js';
-import { t, tn } from '../shared/i18n.js';
+import { t } from '../shared/i18n.js';
+import { peekCount } from './transactions-peek.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { state, changed } from './transactions-shared.js';
 
@@ -11,7 +12,7 @@ export function categoryParts(id) {
   const category = state.categories.find((candidate) => candidate.id === id);
   if (!category) return { count: null, buttons: [] };
   return {
-    count: h('span', { class: 'job-meta rule-count' }, tn('{count} transaction', '{count} transactions', category.transaction_count)),
+    count: h('span', { class: 'job-meta rule-count' }, peekCount(category.transaction_count, category.name, 'list_category_transactions', { categoryId: category.id })),
     buttons: [
       iconButton('edit', t('Edit {name}', { name: category.name }), () => openCategoryDialog(category)),
       iconButton('delete', t('Delete {name}', { name: category.name }), () => deleteCategory(category)),

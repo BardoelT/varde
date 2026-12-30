@@ -14,6 +14,7 @@ import { createStatementFilter, renderFilteredTable } from '../shared/statement-
 import { deleteWithConfirm } from '../shared/crud.js';
 import { numCell, rowHeader, showFigures } from '../shared/list-rows.js';
 import { initViews } from '../shared/views.js';
+import { initTransactionPeek } from './transactions-peek.js';
 import { state, accountName, categoryName, changed, connect, run, transactionLabel } from './transactions-shared.js';
 import { initBulk, isBulk, clearSelection, endBulk, selectBox, syncBulk, pruneSelection, renderBulkCategories } from './transactions-bulk.js';
 import { initTransactionAccounts, renderAccounts } from './transactions-accounts.js';
@@ -276,6 +277,7 @@ export function initTransactionsOverview({ onChanged }) {
   initTransactionsSpending();
   initTransactionCategories();
   initTransactionRules();
+  initTransactionPeek();
   initTransactionEntry();
   $('transaction-manual-only').addEventListener('click', () => {
     setManualOnly(!manualOnly());

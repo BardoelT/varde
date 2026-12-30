@@ -372,6 +372,7 @@ dialog.wide form { display: flex; flex-direction: column; min-height: 0; flex: 1
 .table-wrap.in-dialog.suggest-wrap { flex: 1 1 0; min-height: 120px; overflow: auto; }
 .suggest-wrap thead th { position: sticky; top: 0; z-index: 1; background: var(--card-bg); }
 .suggest-wrap input[type="text"] { width: 100%; font: inherit; }
+.peek-count { margin-bottom: 12px; font-size: 13px; color: var(--muted); }
 .row-error { display: block; margin-top: 3px; font-size: 12px; color: var(--negative); }
 .dialog-note { margin-right: auto; align-self: center; font-size: 13px; color: var(--muted); }
 

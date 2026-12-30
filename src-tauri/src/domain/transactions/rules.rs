@@ -1,12 +1,15 @@
 //! The rules that categorise the transactions (CSD-032 REQ-9, REQ-10, REQ-12,
 //! REQ-27, REQ-32).
 
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use crate::domain::error::DomainError;
 
 use super::category::{fields_of, rule_text, CompiledRules};
-use super::{Category, CategoryId, ReapplyScope, Rule, RuleId, RulePeriod, Transactions};
+use super::{
+    Category, CategoryId, ReapplyScope, Rule, RuleId, RulePeriod, TransactionId, Transactions,
+};
 
 /// What the user typed for a rule: its text and the days it is limited to. The
 /// category comes with it as a separate argument, as it may be a new one
@@ -226,6 +229,21 @@ impl Transactions {
             }
         }
         counts
+    }
+
+    /// The ids of the transactions that are not manual and whose first
+    /// matching rule is the one at `index` (REQ-27).
+    pub(super) fn first_matched_by(&self, index: usize) -> HashSet<TransactionId> {
+        let compiled = CompiledRules::new(&self.rules);
+        self.list
+            .iter()
+            .filter(|transaction| !transaction.manual)
+            .filter(|transaction| {
+                let fields = fields_of(&transaction.counterparty_name, &transaction.description);
+                compiled.first_match(transaction.date, &fields) == Some(index)
+            })
+            .map(|transaction| transaction.id)
+            .collect()
     }
 
     /// Runs the rules again on the transactions of `scope` and returns how many

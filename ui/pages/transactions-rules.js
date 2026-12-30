@@ -11,6 +11,7 @@ import { createStatementFilter } from '../shared/statement-filter.js';
 import { openDialog, saveDialog, deleteWithConfirm } from '../shared/crud.js';
 import { state, categoryName, changed, run, showResult } from './transactions-shared.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
+import { peekCount } from './transactions-peek.js';
 
 /** The rule whose handle gets the focus back after the list is drawn again, so the keys can move it on. */
 let focusRuleHandle = null;
@@ -52,7 +53,7 @@ function ruleRow(rule, locked) {
     h('td', { class: 'rule-text wrap' }, ruleName(rule)),
     h('td', { class: 'rule-category' }, categoryName(rule.category_id)),
     h('td', { class: 'rule-period' }, rulePeriodText(rule)),
-    h('td', { class: 'num rule-count' }, tn('{count} transaction', '{count} transactions', rule.transaction_count)),
+    h('td', { class: 'num rule-count' }, peekCount(rule.transaction_count, ruleName(rule), 'list_rule_transactions', { ruleId: rule.id })),
     h(
       'td',
       { class: 'row-actions' },

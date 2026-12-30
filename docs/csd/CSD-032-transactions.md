@@ -3,7 +3,7 @@ id: CSD-032
 title: Transactions
 status: approved
 owner: Thijs Bardoel
-version: 0.54
+version: 0.55
 last_updated: 30/12/2026
 related: [CSD-000, CSD-025, CSD-036, CSD-034, CSD-002, CSD-003, CSD-009, CSD-013, CSD-022, CSD-024, CSD-027, CSD-028, CSD-030, CSD-033, CSD-035, CSD-037]
 ---
@@ -96,6 +96,7 @@ The app tracks what the user owns, owes and has spent on notable purchases, but 
 - REQ-36: The rules table and its filters
 - REQ-37: Add and edit a transaction
 - REQ-38: Transaction count and "Reset all filters"
+- REQ-39: Peek at the transactions behind a count
 
 ### 4.0 Overview flow
 ```mermaid
@@ -1715,6 +1716,34 @@ Scenario: Landing page, empty project and Dutch
   And with the language Dutch the line reads "23 van 450 transacties" and the button "Alle filters wissen"
 ```
 
+**REQ-39: Peek at the transactions behind a count** *(event-driven)*
+When the user chooses the transaction count of a rule (REQ-27) or of a category (REQ-30), the app shall open a dialog that lists the transactions of that count: for a rule the transactions that are not manual and whose first matching rule it is, for a category every transaction in it, over all time, whatever month or year the table shows. The dialog is named "Transactions of {name}" and shows the number of transactions and the columns Date, Counterparty (the description when the counterparty is empty), Account and Amount, newest first as in REQ-15, 200 rows at first with "Load more" for 200 more, and a button "Close". It is read-only. A count of 0 is plain text. The row of "Uncategorized" has no count, and the counts of "Suggest rules" (REQ-29) stay as they are. Rust selects, orders and counts the transactions.
+
+```gherkin
+@AC-39.1
+Scenario: The transactions of a rule
+  Given the rule "Example Market*" above the rule "Example*", and a manual transaction of "Example Market"
+  When the user peeks at the rule "Example*"
+  Then the dialog lists the transactions that are not manual, match "Example*" and do not match "Example Market*"
+
+@AC-39.2
+Scenario: The transactions of a category
+  Given transactions of Groceries in several months, set by a rule or by hand
+  Then the peek at Groceries lists all of them, newest first
+
+@AC-39.3
+Scenario: The count is a link
+  Given a rule with 3 transactions and a rule with 0
+  Then "3 transactions" is a button that opens the dialog with 3 rows and "0 transactions" is plain text
+
+@AC-39.4
+Scenario: A long list
+  Given a category with 450 transactions
+  Then the dialog shows "450 transactions", 200 rows and "Load more"
+  When the user chooses "Load more" twice
+  Then 450 rows are shown and there is no "Load more"
+```
+
 ## 5. Interfaces and contracts
 ```mermaid
 erDiagram
@@ -1777,6 +1806,7 @@ Error codes: `TRANSACTION_IMPORT_UNREADABLE` (the file cannot be read as UTF-8 t
 - OQ-6: Resolved (22/11/2026): CSD-035 REQ-2 gets one sentence for the second panel of the Categories tab (CSD-035 v0.3).
 
 ## 9. Changelog
+- 0.55 (30/12/2026): The transaction counts of rules and categories open a read-only dialog with those transactions (new REQ-39, AC-39.1 to AC-39.4). GitHub issue 123 and the grill-me interview of 30/12/2026; approved by the owner.
 - 0.54 (30/12/2026): The full Transactions list says how many transactions it covers and has one button that clears all filters and "Manual only" (new REQ-38, AC-38.1 to AC-38.5). The other statement tables are unchanged. GitHub issue 142 and the grill-me interview of 30/12/2026; approved by the owner.
 - 0.53 (11/12/2026): A transaction can be added by hand, cash payments included, and edited (new REQ-37, AC-37.1 to AC-37.17; NG-4 narrowed; REQ-7 and REQ-23 mention the generated `manual-<id>` reference and the edit button; commands `add_transaction` and `edit_transaction`, six new error codes in section 5). GitHub issue 112 and the grill-me interview of 11/12/2026. Owner answers: a cash purse is an account with the bank "Other" (no new bank); date, signed amount, counterparty, description and category are typed, the account only when adding; imported transactions are editable too and keep their bank reference; "Automatic" lets the rules decide and a chosen category is manual; no duplicate check for manual adds; no extra badge; one undo step each; no change of the project file. My choices: the rules run again on an edit only when the date, counterparty or description changed;  the "Add transaction" button sits on the Overview tab, as the Import button lives on the Accounts tab, not next to it. Back to `draft` until re-approved.
 - 0.52 (07/12/2026): The line "n of m rules" moves from above the rules table to behind the panel title "Rules" (REQ-36, AC-36.6). GitHub issue 109, owner request.

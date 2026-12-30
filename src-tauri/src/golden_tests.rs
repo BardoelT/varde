@@ -400,6 +400,32 @@ pub(crate) fn read_everything(app: &Harness) -> Value {
             app.ok("transaction_spending_shares", json!({ "period": period })),
         );
     }
+    // The peek behind a transaction count (CSD-032 REQ-39): the first rule and
+    // category that have transactions. The keys sort late, so the placeholder
+    // ids of the other reads keep their numbers.
+    for (key, command, list, argument) in [
+        (
+            "transaction_peek_rule",
+            "list_rule_transactions",
+            "list_transaction_rules",
+            "ruleId",
+        ),
+        (
+            "transaction_peek_category",
+            "list_category_transactions",
+            "list_transaction_categories",
+            "categoryId",
+        ),
+    ] {
+        let id = out[list]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["transaction_count"] != 0)
+            .unwrap()["id"]
+            .clone();
+        out.insert(key.to_owned(), app.ok(command, json!({ argument: id })));
+    }
     // Quick search (CSD-039): three queries over the example project, one with
     // an expanded kind.
     for (key, args) in [

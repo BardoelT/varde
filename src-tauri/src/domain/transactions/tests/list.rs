@@ -425,3 +425,60 @@ fn test_csd032_ac_10_7_a_compiled_pattern_matches_like_the_text_says() {
     // The pattern is trimmed and lower-cased when compiled.
     assert!(hit("  CA* ", "cafe"));
 }
+
+#[test]
+fn test_csd032_ac_39_1_the_transactions_of_a_rule_are_those_it_counts() {
+    let mut data = imported(&[
+        simple(
+            "30-10-2026",
+            "Afschrijvingen",
+            "9,00",
+            "Example Market",
+            "R1",
+        ),
+        simple("29-10-2026", "Afschrijvingen", "5,00", "Example Cafe", "R2"),
+        simple(
+            "28-10-2026",
+            "Afschrijvingen",
+            "1,00",
+            "Example Bakery",
+            "R3",
+        ),
+    ]);
+    no_rules(&mut data);
+    let shopping = category(&data, "Shopping");
+    data.add_rule("Example Market*", shopping).unwrap();
+    data.add_rule("Example*", shopping).unwrap();
+    let bakery = find(&data, "Example Bakery").id;
+    data.set_category(bakery, Some(shopping)).unwrap();
+    let rule = data.rules()[1].id;
+    let list = data.rule_transactions(rule, 10).unwrap();
+    let names: Vec<_> = list.rows.iter().map(|row| &row.counterparty_name).collect();
+    assert_eq!(names, ["Example Cafe"]);
+    assert_eq!(list.count, data.rule_counts()[1]);
+    data.delete_rule(rule).unwrap();
+    assert!(data.rule_transactions(rule, 10).is_err());
+}
+
+#[test]
+fn test_csd032_ac_39_2_and_ac_39_4_a_category_lists_all_its_transactions() {
+    let mut data = many(450);
+    let groceries = category(&data, "Groceries");
+    let ids: Vec<TransactionId> = data.transactions().iter().map(|t| t.id).collect();
+    for id in ids {
+        data.set_category(id, Some(groceries)).unwrap();
+    }
+    let page = data.category_transactions(groceries, 200).unwrap();
+    assert_eq!((page.rows.len(), page.count), (200, 450));
+    assert!(page
+        .rows
+        .windows(2)
+        .all(|pair| pair[0].date >= pair[1].date));
+    assert_eq!(
+        data.category_transactions(groceries, 600)
+            .unwrap()
+            .rows
+            .len(),
+        450
+    );
+}

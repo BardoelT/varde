@@ -191,6 +191,8 @@ fn configure_with<R: Runtime>(
             expenses::get_expense_insights,
             transactions::import_transactions,
             transactions::list_transactions,
+            transactions::list_category_transactions,
+            transactions::list_rule_transactions,
             transactions::yearly_transaction_totals,
             transactions::get_transaction_insights,
             transactions::transaction_spending_periods,
