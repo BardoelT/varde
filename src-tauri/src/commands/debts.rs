@@ -89,7 +89,11 @@ pub fn list_debts(
 ) -> Result<DebtsView, AppError> {
     let project = state.project()?;
     let data = view_data(&project, person.as_deref())?;
-    Ok(linking::debts_view(&data.debts, &data.houses))
+    Ok(linking::debts_view(
+        &data.debts,
+        &data.houses,
+        state.today_date(),
+    ))
 }
 
 /// Reads the amounts of the debt form in the chosen number format (CSD-029 REQ-6).

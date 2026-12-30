@@ -498,9 +498,13 @@
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Houses</span>
-                <button type="button" class="btn primary" id="house-add">Add house</button>
+                <div class="panel-actions">
+                  <button type="button" class="btn" id="house-active-only" aria-pressed="false" hidden>Active only</button>
+                  <button type="button" class="btn primary" id="house-add">Add house</button>
+                </div>
               </div>
               <ul class="job-list" id="house-list"></ul>
+              <p class="empty-note active-note" id="house-none-active" hidden>No active houses.</p>
               <div class="job-row account-total" id="house-total" hidden>
                 <span class="job-name">Total value</span>
                 <span class="job-meta"></span>
@@ -578,9 +582,13 @@
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Debts</span>
-                <button type="button" class="btn primary" id="debt-add">Add debt</button>
+                <div class="panel-actions">
+                  <button type="button" class="btn" id="debt-active-only" aria-pressed="false" hidden>Active only</button>
+                  <button type="button" class="btn primary" id="debt-add">Add debt</button>
+                </div>
               </div>
               <ul class="job-list" id="debt-list"></ul>
+              <p class="empty-note active-note" id="debt-none-active" hidden>No active debts.</p>
               <div class="job-row account-total" id="debt-total" hidden>
                 <span class="job-name">Total debt</span>
                 <span class="job-meta"></span>

@@ -221,6 +221,22 @@ test('test_csd039_ac_10_1_arrow_keys_move_and_enter_reveals', async () => {
   app.close();
 });
 
+test('test_csd011_ac_37_2_a_jump_to_a_hidden_debt_switches_active_only_off', async () => {
+  const reads = exampleReads();
+  const [first] = reads.list_debts.debts;
+  reads.list_debts = { ...reads.list_debts, debts: reads.list_debts.debts.map((debt) => ({ ...debt, active: debt.id !== first.id })) };
+  const handlers = { search: searchWith({ example: answer(groupOf('debt', [result('debt', first.id, 'Example C')])) }) };
+  const app = await openApp({ reads, handlers });
+  await app.click(app.item('debts'));
+  await app.click(app.$('debt-active-only'));
+  await open(app);
+  await search(app, 'example');
+  await key(app, 'Enter');
+  assert.equal(app.$('debt-active-only').getAttribute('aria-pressed'), 'false');
+  assert.equal(app.$('debt-list').classList.contains('active-only'), false);
+  app.close();
+});
+
 test('test_csd039_ac_10_2_a_group_expands_to_all_its_results', async () => {
   const five = ['a', 'b', 'c', 'd', 'e'].map((id) => result('transaction', id, `Example Shop ${id}`));
   const twelve = [...five, ...['f', 'g', 'h', 'i', 'j', 'k', 'l'].map((id) => result('transaction', id, `Example Shop ${id}`))];

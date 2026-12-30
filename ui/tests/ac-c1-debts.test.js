@@ -223,8 +223,9 @@ test('test_csd011_ac_20_7_the_add_buttons_sit_in_the_section_headers', async () 
   const app = await openDebts();
   const panels = app.overviewPanels('debts');
   const header = (panel) => panel.querySelector('.panel-header');
-  assert.equal(app.text(header(panels[0]).querySelector('button')), 'Add debt');
-  assert.equal(header(panels[0]).lastElementChild, app.$('debt-add'), 'at the right edge of the Debts header');
+  assert.equal(app.text(app.$('debt-add')), 'Add debt');
+  // "Active only" (CSD-011 REQ-37) stands left of it.
+  assert.equal(header(panels[0]).lastElementChild.lastElementChild, app.$('debt-add'), 'at the right edge of the Debts header');
   assert.equal(app.text(header(panels[2]).querySelector('button')), 'Add balance');
   assert.equal(header(panels[2]).lastElementChild, app.$('debt-statement-add'), 'and of the Statements header');
   assert.equal(app.$('debts').querySelector('.section-header').querySelectorAll('button:not([data-view-back])').length, 0, 'the title row holds no button');

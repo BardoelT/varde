@@ -10,6 +10,7 @@ import { createRecordForm } from '../shared/record-form.js';
 import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty, showFigures } from '../shared/list-rows.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
 import { initViews, openItemId } from '../shared/views.js';
+import { initActiveOnly } from '../shared/active-only.js';
 import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
 
 let debts = [];
@@ -19,6 +20,8 @@ let ownersById = {};
 let houseOwnersById = {};
 const ownersBlock = createOwnersBlock('debt-owners');
 let onChanged = async () => {};
+/** The button "Active only" of the list. */
+let activeOnly = null;
 
 /** An amount that Rust may leave out (a change or a repaid amount of none): a dash then. */
 function optionalAmount(value) {
@@ -43,6 +46,8 @@ function renderDebts(overview) {
         name: debt.name,
         item: debt.id,
         reveal: revealKey('debt', debt.id),
+        // Only what Rust marks as ended is inactive (REQ-37).
+        active: debt.active !== false,
         meta: [`${t(debt.category)} · ${t(debt.period)}${debt.house_name ? ` · ${debt.house_name}` : ''} `, debtBadge(debt)],
         tag: shareTag(ownersById[debt.id]),
         amount: latestAmount(debt.latest_balance, debt.latest_period),
@@ -52,6 +57,7 @@ function renderDebts(overview) {
     ),
   );
   showTotal('debt-total', 'debt-total-value', overview.total, hasDebts);
+  activeOnly.render();
 }
 
 /** The headline figures of the landing page: the total and the newest year, as Rust added them up. */
@@ -380,6 +386,9 @@ function deleteStatement(statement) {
 
 export function initDebtsOverview({ onChanged: callback }) {
   onChanged = callback;
+  activeOnly = initActiveOnly({ button: 'debt-active-only', list: 'debt-list', note: 'debt-none-active' });
+  // The quick search shows a row that the button hides (CSD-039 REQ-11).
+  onReveal('debt', () => activeOnly.off());
   $('debt-add').addEventListener('click', () => openDebtDialog(null));
   $('debt-add-first').addEventListener('click', () => openDebtDialog(null));
   submitOnce($('debt-form'), submitDebt);

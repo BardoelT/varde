@@ -228,3 +228,7 @@
 .charts-years { display: flex; gap: 12px; }
 .charts-years .field { width: 110px; margin: 0; }
 .charts-years { align-items: flex-end; }
+
+/* "Active only" (CSD-011 REQ-37): the list of the landing page only; the view of one item keeps its row. */
+.section[data-view="landing"] .job-list.active-only > .inactive { display: none; }
+.section:not([data-view="landing"]) :is(.active-note, #debt-active-only, #house-active-only) { display: none; }

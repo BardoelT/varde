@@ -11,6 +11,7 @@ import { createRecordForm } from '../shared/record-form.js';
 import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty, showFigures } from '../shared/list-rows.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
 import { initViews, openItemId } from '../shared/views.js';
+import { initActiveOnly } from '../shared/active-only.js';
 import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
 
 let houses = [];
@@ -18,6 +19,8 @@ let houses = [];
 let ownersById = {};
 const ownersBlock = createOwnersBlock('house-owners');
 let onChanged = async () => {};
+/** The button "Active only" of the list. */
+let activeOnly = null;
 
 /** An amount that Rust may leave out (a change of none): a dash then. */
 function optionalAmount(value) {
@@ -41,6 +44,8 @@ function renderHouses(overview) {
         name: house.name,
         item: house.id,
         reveal: revealKey('house', house.id),
+        // Only what Rust marks as ended is inactive (REQ-31).
+        active: house.active !== false,
         meta: holdingText(house),
         tag: shareTag(ownersById[house.id]),
         amount: latestAmount(house.latest_value, house.latest_period),
@@ -50,6 +55,7 @@ function renderHouses(overview) {
     ),
   );
   showTotal('house-total', 'house-total-value', overview.total, hasHouses);
+  activeOnly.render();
 }
 
 /** The headline figures of the landing page: the total and the newest year, as Rust added them up. */
@@ -299,6 +305,9 @@ function deleteValuation(valuation) {
 
 export function initHousesOverview({ onChanged: callback }) {
   onChanged = callback;
+  activeOnly = initActiveOnly({ button: 'house-active-only', list: 'house-list', note: 'house-none-active' });
+  // The quick search shows a row that the button hides (CSD-039 REQ-11).
+  onReveal('house', () => activeOnly.off());
   $('house-add').addEventListener('click', () => openHouseDialog(null));
   $('house-add-first').addEventListener('click', () => openHouseDialog(null));
   submitOnce($('house-form'), submitHouse);

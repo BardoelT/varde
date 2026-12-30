@@ -814,7 +814,7 @@ fn test_csd026_ac_12_2_the_houses_view_lists_the_linked_debts() {
         &links(&[(mortgage, "Repaid"), (loan, "Cancelled")], false),
     )
     .unwrap();
-    let view = linking::houses_view(&data.houses, &data.debts);
+    let view = linking::houses_view(&data.houses, &data.debts, time::Date::MIN);
     let rows = &view.houses[0].linked_debts;
     assert_eq!(rows.len(), 2);
     assert!(rows.iter().any(|row| row.debt_name == "Example Loan"
@@ -828,7 +828,7 @@ fn test_csd026_ac_12_2_the_houses_view_lists_the_linked_debts() {
 #[test]
 fn test_csd020_ac_30_1_the_debts_view_names_the_house() {
     let (data, _house, _mortgage, _loan) = house_with_two_debts();
-    let view = linking::debts_view(&data.debts, &data.houses);
+    let view = linking::debts_view(&data.debts, &data.houses, time::Date::MIN);
     assert!(view
         .debts
         .iter()
@@ -1226,4 +1226,41 @@ fn test_csd020_ac_15_6_the_link_itself_refuses_a_debt_that_is_not_a_mortgage_or_
     let result = data.debts.set_house(mortgage, Some(house));
     assert_eq!(result.unwrap_err().code(), "DEBT_LINK_CATEGORY_INVALID");
     assert_eq!(data.debts.house_of(mortgage), None);
+}
+
+/// The `active` flag of each row of both views on `today`.
+fn active_on_date(data: &ProjectData, today: time::Date) -> (Vec<bool>, Vec<bool>) {
+    let debts = linking::debts_view(&data.debts, &data.houses, today);
+    let houses = linking::houses_view(&data.houses, &data.debts, today);
+    (
+        debts.debts.iter().map(|row| row.active).collect(),
+        houses.houses.iter().map(|row| row.active).collect(),
+    )
+}
+
+#[test]
+fn test_csd011_ac_37_1_a_debt_without_a_closing_is_inactive_at_a_zero_balance() {
+    let mut data = ProjectData::default();
+    let owed = debt(&mut data, "Example Loan", "Monthly");
+    statement(&mut data, owed, "2026-03", "100.00", "");
+    let paid = debt(&mut data, "Example Card", "Monthly");
+    statement(&mut data, paid, "2026-03", "0.00", "");
+    debt(&mut data, "Example New Loan", "Monthly");
+    let view = linking::debts_view(
+        &data.debts,
+        &data.houses,
+        time::Date::from_calendar_date(2026, time::Month::September, 15).unwrap(),
+    );
+    for row in view.debts {
+        let inactive = row.summary.debt.id == paid;
+        assert_eq!(row.active, !inactive, "{}", row.summary.debt.name);
+    }
+}
+
+#[test]
+fn test_csd011_ac_37_1_and_csd015_ac_31_1_a_closing_and_a_sale_count_from_their_date() {
+    let (data, _house, _mortgage) = sold_house();
+    let day = |day| time::Date::from_calendar_date(2026, time::Month::June, day).unwrap();
+    assert_eq!(active_on_date(&data, day(9)), (vec![true], vec![true]));
+    assert_eq!(active_on_date(&data, day(10)), (vec![false], vec![false]));
 }

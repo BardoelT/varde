@@ -10,6 +10,7 @@ import { onDiscreteModeChange } from './shared/discrete-mode.js';
 import './shared/hidden-amounts.js';
 import { initDateMasks } from './shared/date-mask.js';
 import { resetAllFilters } from './shared/statement-filter.js';
+import { resetActiveOnly } from './shared/active-only.js';
 import { initProject, refreshProjectStatus } from './pages/project.js';
 import { closeQuickSearch, initQuickSearch, toggleQuickSearch } from './pages/quick-search.js';
 import { initIncomeOverview, reloadIncomeOverview } from './pages/income-overview.js';
@@ -224,6 +225,7 @@ async function start() {
       resetPersonFilter();
       resetAllFilters();
       resetTransactionsManualFilter();
+      resetActiveOnly();
       resetBudgets();
       resetViews();
     },

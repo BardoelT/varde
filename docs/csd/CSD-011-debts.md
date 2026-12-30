@@ -3,8 +3,8 @@ id: CSD-011
 title: Debts
 status: approved
 owner: Thijs Bardoel
-version: 3.6
-last_updated: 23/12/2026
+version: 3.7
+last_updated: 30/12/2026
 related: [CSD-000, CSD-002, CSD-003, CSD-004, CSD-005, CSD-009, CSD-012, CSD-018, CSD-020, CSD-024, CSD-026, CSD-035, CSD-041]
 ---
 
@@ -1435,6 +1435,38 @@ Scenario: No share, not listed
   Then it is not listed
 ```
 
+**REQ-37: Active only** *(optional feature)*
+Where a debt of the Debts overview is inactive, the app shall offer a button "Active only" next to "Add debt", which hides the inactive debts from the list of the landing page while it is on and looks pressed. A debt is inactive if its closing date is today or earlier, or, without a closing, if its latest balance is 0.00; Rust decides it. The button changes the list only: the total debt, the figures, the yearly totals, the balances table and the charts keep counting every debt. It is off when a project is opened, stays on while the user moves between pages, and is never stored. With every debt hidden, the list shall read "No active debts.". A record that the quick search (CSD-039) jumps to is shown, by switching the button off.
+
+```gherkin
+@AC-37.1
+Scenario Outline: Which debts are inactive on 15/09/2026
+  Given a debt with <state>
+  Then it is <result>
+  Examples:
+    | state                                | result   |
+    | a latest balance of 100.00           | active   |
+    | no balance yet                       | active   |
+    | a latest balance of 0.00             | inactive |
+    | a closing date of 15/09/2026         | inactive |
+    | a closing date of 16/09/2026         | active   |
+
+@AC-37.2
+Scenario: The button hides inactive debts
+  Given the debts "Example Mortgage" (active) and "Example Loan" (inactive)
+  When the user turns on "Active only"
+  Then the list shows "Example Mortgage" only and the total debt is unchanged
+  When the user turns it off
+  Then both are shown
+
+@AC-37.3
+Scenario: No inactive debt, no active debt
+  Given no debt is inactive
+  Then there is no button "Active only"
+  Given every debt is inactive and "Active only" is on
+  Then the list reads "No active debts."
+```
+
 ## 5. Interfaces and contracts
 
 Periods: a monthly statement has period `YYYY-MM` and a yearly one `YYYY`, everywhere (UI, commands, project file). There is no lower or upper bound on a year or a month: any valid period is accepted, including future ones. Months are shown to the user as `YYYY-MM` (CSD-000 CON-7).
@@ -1503,6 +1535,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-3: (resolved 04/11/2026) The Opening rows are listed in the Statements table below the statements, and count as entries of the table: "No balances yet." shows only while the table holds at most one row (REQ-21, REQ-33).
 
 ## 9. Changelog
+- 3.7 (30/12/2026): A button "Active only" hides inactive debts from the Debts list (new REQ-37, AC-37.1 to AC-37.3); the rows of `list_debts` carry `active`. GitHub issue 124 and the grill-me interview of 30/12/2026; approved by the owner.
 - 3.6 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 3.5 (20/12/2026): Household (CSD-041, GitHub issue 18): debts have owner shares (new REQ-35) and the page follows the person filter (new REQ-36). Back to `draft` until re-approved.
 - 3.4 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.

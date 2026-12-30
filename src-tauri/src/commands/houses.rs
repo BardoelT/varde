@@ -57,7 +57,11 @@ pub fn list_houses(
 ) -> Result<HousesView, AppError> {
     let project = state.project()?;
     let data = view_data(&project, person.as_deref())?;
-    Ok(linking::houses_view(&data.houses, &data.debts))
+    Ok(linking::houses_view(
+        &data.houses,
+        &data.debts,
+        state.today_date(),
+    ))
 }
 
 /// The linked debts with an open balance at a sale on `sell_date`, for the

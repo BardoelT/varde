@@ -111,7 +111,9 @@ test('test_csd015_ac_21_6_a_note_is_shown_as_plain_text', async () => {
 
 test('test_csd015_ac_21_7_the_add_buttons_sit_in_the_section_headers', async () => {
   const { app, panel } = await openHouses();
-  assert.deepEqual([...panel('Houses').querySelectorAll('.panel-header button')].map((node) => app.text(node)), ['Add house']);
+  // "Active only" (CSD-015 REQ-31) stands left of "Add house", which stays at the right edge.
+  assert.deepEqual([...panel('Houses').querySelectorAll('.panel-header button')].map((node) => app.text(node)), ['Active only', 'Add house']);
+  assert.equal(panel('Houses').querySelector('.panel-header').lastElementChild.lastElementChild, app.$('house-add'));
   assert.deepEqual([...panel('Valuations').querySelectorAll('.panel-header button')].map((node) => app.text(node)), ['Add valuation']);
   assert.equal(app.$('houses').querySelector('.section-header').querySelectorAll('button:not([data-view-back])').length, 0, 'the title row holds no button');
   app.close();

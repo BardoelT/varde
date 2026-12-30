@@ -3467,6 +3467,7 @@
   "list_debts": {
     "debts": [
       {
+        "active": false,
         "category": "Loan",
         "colour_slot": 1,
         "house_id": "id-6",
@@ -3488,6 +3489,7 @@
         "statement_count": 2
       },
       {
+        "active": false,
         "category": "Mortgage",
         "colour_slot": 0,
         "house_id": "id-6",
@@ -3509,6 +3511,7 @@
         "statement_count": 3
       },
       {
+        "active": true,
         "category": "Other",
         "colour_slot": 2,
         "house_name": null,
@@ -3679,6 +3682,7 @@
   "list_houses": {
     "houses": [
       {
+        "active": false,
         "colour_slot": 0,
         "held": false,
         "id": "id-6",
@@ -3720,6 +3724,7 @@
         "valuation_count": 2
       },
       {
+        "active": true,
         "colour_slot": 1,
         "held": true,
         "id": "id-7",

@@ -81,7 +81,7 @@ export async function reveal(kind, id) {
   const key = revealKey(kind, id);
   // A filter or paging is only touched when it hides the row (CSD-039 REQ-16).
   let element = find(key);
-  if (!element) {
+  if (!element || element.matches('.active-only > .inactive')) {
     await preparers.get(kind)?.(id);
     element = find(key);
   }
