@@ -2,6 +2,8 @@
 // the tests check the links, what is asked and what the dialog shows.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { ACCOUNTS, GROCERIES, SHOPPING, readsWith, transactionsPage, rowCells } from './transactions-helpers.js';
 
 const RULES = [
@@ -76,5 +78,23 @@ test('test_csd032_ac_39_3_the_dialog_in_dutch', async () => {
   await app.click(counts(app, 'transaction-rules')[0].querySelector('button'));
   assert.equal(app.textOf('transaction-peek-title'), 'Transacties van Example Market*');
   assert.equal(app.text(app.$('transaction-peek-dialog').querySelector('[data-cancel]')), 'Sluiten');
+  app.close();
+});
+
+test('test_csd032_ac_39_4_the_dialog_is_as_tall_as_its_rows_need', () => {
+  const styles = readFileSync(fileURLToPath(new URL('../styles/components.css', import.meta.url)), 'utf8');
+  assert.match(styles, /#transaction-peek-dialog\[open\] \{ height: fit-content; max-height: /);
+});
+
+test('test_csd032_ac_39_4_no_style_rule_cuts_a_dialog_table_to_five_rows', async () => {
+  const styles = readFileSync(fileURLToPath(new URL('../styles/pages.css', import.meta.url)), 'utf8');
+  const limit = styles.split('\n').find((line) => line.includes('tbody tr:nth-child(n + 6)')).replace(/[,{]\s*$/, '');
+  const app = await page();
+  await app.click(app.document.querySelector('#budgets-table [aria-label="Show the transactions of Groceries"]'));
+  assert.equal(peekRows(app)[5].matches(limit), false, 'the sixth row of the peek');
+  // The dialog "Suggest rules" has a table of the same kind.
+  const suggestions = app.$('transaction-suggest-rows');
+  suggestions.innerHTML = '<tr></tr>'.repeat(6);
+  assert.equal(suggestions.querySelectorAll('tr')[5].matches(limit), false, 'the sixth suggestion');
   app.close();
 });

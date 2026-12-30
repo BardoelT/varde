@@ -203,7 +203,7 @@
 .see-all:hover, .back-link:hover { text-decoration: underline; }
 /* Yearly totals on a landing page: the newest five years. A year of Income can have a row per person below it,
    so there the older years carry a class and the rows are not counted. */
-.compact:not(#transactions-categories, #income-totals) tbody tr:nth-child(n + 6),
+.compact:not(table, #transactions-categories, #income-totals) tbody tr:nth-child(n + 6),
 .compact tr.older,
 .compact tr.full-only,
 .compact .col-filter,
