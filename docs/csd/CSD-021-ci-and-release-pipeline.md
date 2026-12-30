@@ -3,7 +3,7 @@ id: CSD-021
 title: CI and release pipeline
 status: approved
 owner: Thijs Bardoel
-version: 0.20
+version: 0.21
 last_updated: 30/12/2026
 related: [CSD-000, CSD-023, CSD-038]
 ---
@@ -543,7 +543,7 @@ Scenario: The release carries the example of its tag
 - CON-5: JavaScript dependencies exist only for the frontend tests, are dev-only, are installed from the lock file and never enter the app bundle; the app itself needs no Node and no build step. Rationale: `CLAUDE.md` says no npm build step, and the owner approved this tests-only exception.
 - CON-6: Every third-party action in a workflow, including the toolchain check and the maintenance flow, is pinned to a full 40-character commit SHA, with the readable version as a trailing comment. Rationale: a moved tag cannot change what a release run executes; the repository is public and builds the app people install.
 - CON-7: Cargo commands that resolve dependencies in the release run (`clippy`, `test`, `tauri build`, `install`) use `--locked`, so the run builds what `Cargo.lock` says. Rationale: a release must not pick up newer dependencies than the ones that were tested.
-- CON-8: The Rust version in `rust-toolchain.toml` and the `toolchain` of the install action in `release.yml` are the same, and change in one commit. Rationale: the checks and the release build use the compiler the owner tested with.
+- CON-8: The Rust version in `rust-toolchain.toml` and the `toolchain` of the install action in `release.yml` and `windows-test-build.yml` are the same, and change in one commit. Rationale: the checks and the release build use the compiler the owner tested with.
 
 ## 7. Verification
 Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in GitHub Actions. The Rust code is unchanged, so no `test_csd021_` tests exist.
@@ -575,6 +575,7 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 - OQ-4: (resolved 02/12/2026) The toolchain check compares the Node pin with the latest LTS release, not the latest Current, so an odd-numbered release never triggers an issue.
 
 ## 9. Changelog
+- 0.21 (30/12/2026): CON-8 also covers the Rust version of `windows-test-build.yml`, so that it cannot fall behind. GitHub issue 146. Requested and approved by the owner.
 - 0.20 (30/12/2026): The draft release also carries the example project of the tagged commit (new REQ-25, AC-25.1), because an older app cannot open the newer example on `main`. GitHub issue 141. Requested and approved by the owner.
 - 0.19 (24/12/2026): The jobs `deny`, `guard` and `release` move from `macos-latest` to `ubuntu-latest` (CON-1), after release runs failed because no macOS runner was acquired. Requested by the owner.
 - 0.18 (23/12/2026): The updater key moves from the repository's secrets to the `release` environment, limited to `v*` tags and approved by the owner (new REQ-24, AC-24.1, AC-24.2; definition, AC-10.1, sections 5 and 7). GitHub issue 122. Requested by the owner.
