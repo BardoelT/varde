@@ -6,7 +6,7 @@
 import { invoke } from '../shared/ipc.js';
 import { $, h, iconButton, confirmAction } from '../shared/dom.js';
 import { formatAmount, formatDate, formatLabel } from '../shared/format.js';
-import { t } from '../shared/i18n.js';
+import { t, tn } from '../shared/i18n.js';
 import { reloadBudgets, showCurrentBudgets } from './transactions-budgets.js';
 import { initTransactionSuggest } from './transactions-suggest.js';
 import { renderYearlyTotals } from './transactions-totals.js';
@@ -157,7 +157,21 @@ async function unsetManual(transaction) {
   );
 }
 
+/** The number of all transactions, as Rust counted them, whatever the filters show. */
+let allCount = 0;
+
+/** How many transactions the list covers, and the button that clears what narrows it (CSD-032 REQ-38). */
+function renderCount(count, hasData) {
+  const narrowed = transactionsFilter.payload() !== null || manualOnly();
+  $('transactions-count-line').hidden = !hasData;
+  $('transactions-count').textContent = narrowed
+    ? tn('{shown} of {count} transaction', '{shown} of {count} transactions', allCount, { shown: count })
+    : tn('{count} transaction', '{count} transactions', count);
+  $('transactions-reset-filters').hidden = !narrowed;
+}
+
 function renderList(list, hasData) {
+  renderCount(list.count, hasData);
   if (list.count === 0 && !transactionsFilter.payload() && !manualOnly()) $('transactions-empty').textContent = t('No transactions yet. Add an account under Accounts and import a file into it.');
   // The total of every transaction that passes the filter, as Rust added it up (CSD-032 REQ-15).
   $('transactions-total').textContent = formatAmount(list.total);
@@ -224,6 +238,7 @@ export async function reloadTransactionsOverview() {
   renderAddTransaction();
   renderBulkCategories();
   renderRules();
+  allCount = overview.summary.total;
   renderCategorisation(overview.summary);
   await loadList();
   renderYearlyTotals(overview.totals);
@@ -267,6 +282,12 @@ export function initTransactionsOverview({ onChanged }) {
     limit = PAGE_ROWS;
     clearSelection();
     reloadList();
+  });
+  $('transactions-reset-filters').addEventListener('click', () => {
+    setManualOnly(false);
+    // The button goes away with the filters, so the focus moves to the one next to the list's title.
+    $('transaction-manual-only').focus();
+    run(() => transactionsFilter.reset());
   });
   $('transactions-load-more').addEventListener('click', () => {
     limit += PAGE_ROWS;

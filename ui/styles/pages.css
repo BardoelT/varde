@@ -105,6 +105,9 @@
 
 /* Transactions (CSD-032) */
 .list-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; font-size: 13px; color: var(--muted); }
+/* The count above the Transactions list, with the button that clears its filters (CSD-032 REQ-38). */
+.list-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 20px; font-size: 13px; color: var(--muted); }
+.list-count[hidden] { display: none; }
 .table-select { max-width: 14em; font: inherit; }
 
 /* The choice between Yearly and Monthly of the transactions chart (CSD-033). */
@@ -206,6 +209,7 @@
 .compact .col-filter,
 .compact tfoot,
 .compact .list-more,
+.compact .list-count,
 .compact .bulk-bar,
 .compact :is(#transaction-bulk-toggle, #transaction-manual-only, #budgets-suggest),
 .compact .budgets-header :is(.segmented, .month-nav, .summary-note) { display: none; }
