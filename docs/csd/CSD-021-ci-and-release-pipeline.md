@@ -3,8 +3,8 @@ id: CSD-021
 title: CI and release pipeline
 status: approved
 owner: Thijs Bardoel
-version: 0.21
-last_updated: 30/12/2026
+version: 0.22
+last_updated: 31/12/2026
 related: [CSD-000, CSD-023, CSD-038]
 ---
 
@@ -494,7 +494,7 @@ Scenario: The merge cannot be made
 ```
 
 **REQ-24: The updater key is in the release environment** *(ubiquitous)*
-The repository shall keep the two updater key secrets only in the environment `release`, which only tags matching `v*` can use and whose jobs wait until the owner approves them. Every job that reads the key shall run in that environment (GitHub issue 122).
+The repository shall keep the two updater key secrets only in the environment `release`, which only tags matching `v*` can use and whose jobs wait until the owner approves them. Every job that reads the key shall run in that environment, and no other job shall, so that a release run asks for approval once; a re-run of a failed build asks again (GitHub issue 148; GitHub issue 122).
 
 ```gherkin
 @AC-24.1
@@ -508,6 +508,13 @@ Scenario: A release waits for the owner
   Given a release tag is pushed
   When the run reaches a job in the environment "release"
   Then the job does not start until the owner approves it
+
+@AC-24.3
+Scenario: One approval for a release
+  Given a release tag is pushed and the guards pass
+  When the run reaches the build jobs
+  Then both wait for approval at the same moment and one approval starts both
+  And the run asks for no other approval
 ```
 
 **REQ-25: The example project is on the release** *(event-driven)*
@@ -532,7 +539,7 @@ Scenario: The release carries the example of its tag
 - `deny.toml`: the allowed licences for `cargo deny`, checked for the two macOS targets only.
 - `src-tauri/tauri.conf.json`: `bundle.active` is `true`, the targets are `dmg` and `app`, `bundle.createUpdaterArtifacts` is `true`, and `plugins.updater` holds the public key and the endpoint (CSD-023 section 5).
 - The build runs `cargo tauri build --target universal-apple-darwin --bundles dmg,app -- --locked` with the two updater key secrets in its environment. A `jq` step writes `latest.json`: `{ "version", "notes": "", "pub_date", "platforms": { "darwin-aarch64": { "signature", "url" }, "darwin-x86_64": { "signature", "url" } } }`. `tauri-action` is not used.
-- The jobs `guard`, `build-macos` and `build-windows` name `environment: release`. The owner approves them in two steps: the guard, then both builds (REQ-24). The environment, its tag rule, its reviewer and its secrets are repository settings, not files.
+- The jobs `build-macos` and `build-windows` name `environment: release`, so the owner approves both at once, after the guards (REQ-24). The guard reads no secret and names no environment; each build job starts with the check that both secrets are set (REQ-13). The environment, its tag rule, its reviewer and its secrets are repository settings, not files.
 - GitHub serves `releases/latest/download/` only for a published release, so a draft is invisible to installed apps until the owner publishes it.
 
 ## 6. Constraints
@@ -558,6 +565,7 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 | AC-8.2, AC-11.1, AC-12.1 | On the first real tag: read `latest.json` in the draft, verify the `.sig` with the public key (`minisign -V`), and after publishing fetch the endpoint URL. The CSD-023 checklist covers the install itself. |
 | AC-10.1, AC-10.2 | Confirm the repository has only the two updater key secrets, the run completes, and read the log for the key and the password. |
 | AC-24.1, AC-24.2 | Read the environment's settings. On the first tag: check that the run waits for approval. |
+| AC-24.3 | On the next release run: one approval starts both builds and nothing else asks. |
 | AC-25.1 | On the next tag: download `example.varde` from the draft release, compare it with `git show <tag>:examples/example.varde` and open it in the app of that release. |
 | AC-13.1 | Push a throwaway tag on a scratch fork without one of the secrets and read the run. |
 
@@ -575,6 +583,7 @@ Workflow behaviour cannot be proven with `cargo test`, so ACs are checked in Git
 - OQ-4: (resolved 02/12/2026) The toolchain check compares the Node pin with the latest LTS release, not the latest Current, so an odd-numbered release never triggers an issue.
 
 ## 9. Changelog
+- 0.22 (31/12/2026): A release run asks for approval once: the guard leaves the `release` environment and each build job checks the updater key secrets itself (REQ-24, new AC-24.3, sections 5 and 7). GitHub issue 148 and the grill-me interview of 31/12/2026; approved by the owner.
 - 0.21 (30/12/2026): CON-8 also covers the Rust version of `windows-test-build.yml`, so that it cannot fall behind. GitHub issue 146. Requested and approved by the owner.
 - 0.20 (30/12/2026): The draft release also carries the example project of the tagged commit (new REQ-25, AC-25.1), because an older app cannot open the newer example on `main`. GitHub issue 141. Requested and approved by the owner.
 - 0.19 (24/12/2026): The jobs `deny`, `guard` and `release` move from `macos-latest` to `ubuntu-latest` (CON-1), after release runs failed because no macOS runner was acquired. Requested by the owner.
