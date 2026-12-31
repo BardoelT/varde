@@ -12,6 +12,7 @@ import { onReveal, revealKey } from '../shared/reveal.js';
 import { initViews, openItemId } from '../shared/views.js';
 import { initActiveOnly } from '../shared/active-only.js';
 import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
+import { createBox3Field, loadBox3Marks } from '../shared/box3.js';
 
 let debts = [];
 let houses = [];
@@ -19,6 +20,8 @@ let houses = [];
 let ownersById = {};
 let houseOwnersById = {};
 const ownersBlock = createOwnersBlock('debt-owners');
+const box3Field = createBox3Field('debt-box3');
+let box3Marks = null;
 let onChanged = async () => {};
 /** The button "Active only" of the list. */
 let activeOnly = null;
@@ -148,12 +151,14 @@ function showStatementsNote(statements) {
 /** Reloads everything from Rust. */
 export async function reloadDebtsOverview() {
   // The houses of the form are all houses, also those where the chosen person owns nothing.
-  const [overview, houseOverview, owners, houseOwners] = await Promise.all([
+  const [overview, houseOverview, owners, houseOwners, marks] = await Promise.all([
     invoke('list_debts'),
     invoke('list_houses', { person: null }),
     loadOwners('debt'),
     loadOwners('house'),
+    loadBox3Marks(),
   ]);
+  box3Marks = marks;
   houses = houseOverview.houses;
   ownersById = owners;
   houseOwnersById = houseOwners;
@@ -236,6 +241,7 @@ function openDebtDialog(debt) {
       fillHouseChoices(debt);
       fillClosing(form, debt);
       ownersBlock.fill(debt ? ownersById[debt.id] : null);
+      box3Field.fill(box3Marks, debt?.id);
     },
   });
 }
@@ -307,8 +313,8 @@ function submitDebt() {
         input.confirm_undo = true;
       }
       return editingDebt
-        ? invoke('update_debt', { debtId: editingDebt.id, input, owners: ownersBlock.read() })
-        : invoke('create_debt', { input, owners: ownersBlock.read() });
+        ? invoke('update_debt', { debtId: editingDebt.id, input, owners: ownersBlock.read(), ...box3Field.args() })
+        : invoke('create_debt', { input, owners: ownersBlock.read(), ...box3Field.args() });
     },
   });
 }

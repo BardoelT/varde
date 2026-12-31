@@ -48,6 +48,8 @@ pub struct House {
     pub purchase_amount: HouseValue,
     /// The sale, with its date and amount together or none (CSD-019 REQ-5).
     pub sale: Option<Sale>,
+    /// A second home counts for box 3; an own home does not (CSD-044 REQ-3).
+    pub second_home: bool,
 }
 
 /// The flat shape of a house in the project file and IPC. `flatten` does not
@@ -64,6 +66,8 @@ struct HouseRaw {
     purchase_amount: HouseValue,
     sell_date: Option<HouseDate>,
     sell_amount: Option<HouseValue>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    second_home: bool,
 }
 
 impl TryFrom<HouseRaw> for House {
@@ -83,6 +87,7 @@ impl TryFrom<HouseRaw> for House {
             purchase_date: raw.purchase_date,
             purchase_amount: raw.purchase_amount,
             sale,
+            second_home: raw.second_home,
         })
     }
 }
@@ -98,6 +103,7 @@ impl From<House> for HouseRaw {
             purchase_amount: house.purchase_amount,
             sell_date: house.sale.map(|sale| sale.date),
             sell_amount: house.sale.map(|sale| sale.amount),
+            second_home: house.second_home,
         }
     }
 }

@@ -16,7 +16,7 @@ The left pane groups the pages as **Overview**, **Cashflow**, **Wealth**, **Liab
 - **Investments:** any number of investment accounts, each recorded monthly or yearly. A statement holds the closing balance, the net deposits (money put in minus money taken out) and a note; the capital growth is derived from them, and the form calculates the balance or the growth from the other. Yearly totals show closing balance, net deposits and capital growth. Its chart shows opening balance, net deposits and capital growth with a closing-balance marker and the growth percentage. Individual stocks, prices and trades are not tracked.
 - **Houses:** the houses you own, each bought once and possibly sold, valued monthly or yearly, with the change since the previous valuation and yearly values. A sold house stops counting from its sale year. A debt has a category (Mortgage, Loan, Scholarship or Other), and a Mortgage or Loan can be linked to a house in the debt form; when the house is sold, each open debt is marked Repaid or Cancelled and drops to 0.00. A Repaid debt counts in full in the wealth accumulation from cash, the settled amount of a Cancelled one is taken out of that year's repaid amount. Its chart shows the value per house per year.
 - **Debts:** what you owe, each recorded monthly or yearly as a remaining balance, with the amount repaid per year. Its chart shows the debt per debt per year.
-- **Net worth:** one chart of your overall financial state: a stacked bar per year with houses, investments and cash above the zero line and debts below it, and a marker at the net worth. Every figure is the one the chart of its own area shows. A year without a record in an area counts as 0.00 there (only investments carry their last statement forward), so a forgotten year-end entry shows as a dip in net worth.
+- **Net worth:** one chart of your overall financial state: a stacked bar per year with houses, investments and cash above the zero line and debts below it, and a marker at the net worth. Every figure is the one the chart of its own area shows. A year without a record in an area counts as 0.00 there (only investments carry their last statement forward), so a forgotten year-end entry shows as a dip in net worth. For Dutch households in euros, the page can also compare your wealth on 1 January with the box 3 tax-free amount (turn it on in Settings); it is an indication, not tax advice.
 - **Ratios:** one table with the years as columns: total income, how much of it became wealth (bank increase, investment net deposits and debt repaid), the growth of the investments and of the total wealth, and the disposable income with its share of the income.
 - **Transactions:** import the transactions of a bank export (Knab CSV or ABN AMRO TAB) into an account of your own naming, have each one categorised by simple rules you control, and browse, filter and correct them. Its chart shows what you spent per category. Transactions are kept in the project file and are never part of net worth.
 - **Filters:** the tables can be narrowed by account, category or period.
@@ -158,7 +158,7 @@ src-tauri/
   src/lib.rs        app setup, command registration
   src/menu.rs       native menu bar (macOS and Windows layouts)
   src/commands/     thin #[tauri::command] handlers
-  src/domain/       pure business logic (income, expenses, bank accounts, investments, houses, debts, transactions, net worth, ratios, the shared series core, charts and money, preferences, settings, updates), unit-tested
+  src/domain/       pure business logic (income, expenses, bank accounts, investments, houses, debts, transactions, net worth, ratios, box 3, the shared series core, charts and money, preferences, settings, updates), unit-tested
   src/storage/      project file persistence (JSON, atomic write), recent projects, preferences
   src/error.rs      app error type
   capabilities/     Tauri permission files
@@ -216,6 +216,8 @@ Behaviour is defined in Capability Specification Documents in [`docs/csd/`](docs
 | [CSD-040](docs/csd/CSD-040-pension-savings.md) | Pension savings and the tax they save |
 | [CSD-041](docs/csd/CSD-041-household.md) | Household (several people, shared ownership) |
 | [CSD-042](docs/csd/CSD-042-fewer-tabs-update-and-setup.md) | Landing pages without tabs, one Charts page, Update and Setup |
+| [CSD-043](docs/csd/CSD-043-privacy.md) | Privacy |
+| [CSD-044](docs/csd/CSD-044-box3.md) | Box 3 |
 
 Only specs with `status: approved` are implemented; check a spec's status before relying on it. Tests reference acceptance criteria in their names, for example `test_csd002_ac_1_1_...` (Rust) and `test_csd024_ac_3_1_...` (DOM tests).
 

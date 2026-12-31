@@ -13,11 +13,14 @@ import { onReveal, revealKey } from '../shared/reveal.js';
 import { initViews, openItemId } from '../shared/views.js';
 import { initActiveOnly } from '../shared/active-only.js';
 import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
+import { createBox3Field, loadBox3Marks } from '../shared/box3.js';
 
 let houses = [];
 /** The owner shares of the houses by house id, loaded with the list (CSD-041 REQ-10). */
 let ownersById = {};
 const ownersBlock = createOwnersBlock('house-owners');
+const box3Field = createBox3Field('house-box3', 'second_homes');
+let box3Marks = null;
 let onChanged = async () => {};
 /** The button "Active only" of the list. */
 let activeOnly = null;
@@ -118,7 +121,8 @@ function renderValuations(valuations, hasData) {
 
 /** Reloads everything from Rust. */
 export async function reloadHousesOverview() {
-  const [overview, owners] = await Promise.all([invoke('list_houses'), loadOwners('house')]);
+  const [overview, owners, marks] = await Promise.all([invoke('list_houses'), loadOwners('house'), loadBox3Marks()]);
+  box3Marks = marks;
   ownersById = owners;
   renderHouses(overview);
   if (overview.houses.length === 0) {
@@ -182,6 +186,7 @@ function openHouseDialog(house) {
       }
       fillLinkedDebts(house);
       ownersBlock.fill(house ? ownersById[house.id] : null);
+      box3Field.fill(box3Marks, house?.id);
     },
   });
 }
@@ -226,8 +231,8 @@ function submitHouse() {
         links.confirm_undo = true;
       }
       return editingHouse
-        ? invoke('update_house', { houseId: editingHouse.id, input, links, owners: ownersBlock.read() })
-        : invoke('create_house', { input, links, owners: ownersBlock.read() });
+        ? invoke('update_house', { houseId: editingHouse.id, input, links, owners: ownersBlock.read(), ...box3Field.args() })
+        : invoke('create_house', { input, links, owners: ownersBlock.read(), ...box3Field.args() });
     },
   });
 }

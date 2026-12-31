@@ -10,11 +10,14 @@ import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeade
 import { onReveal, revealKey } from '../shared/reveal.js';
 import { initViews, openItemId } from '../shared/views.js';
 import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
+import { createBox3Field, loadBox3Marks } from '../shared/box3.js';
 
 let accounts = [];
 /** The owner shares of the accounts by account id, loaded with the list (CSD-041 REQ-10). */
 let ownersById = {};
 const ownersBlock = createOwnersBlock('bank-account-owners');
+const box3Field = createBox3Field('bank-account-box3');
+let box3Marks = null;
 let onChanged = async () => {};
 
 // ---- Rendering ----
@@ -92,7 +95,8 @@ function renderEntries(entries, hasData) {
 
 /** Reloads everything from Rust. */
 export async function reloadBankOverview() {
-  const [overview, owners] = await Promise.all([invoke('list_bank_accounts'), loadOwners('bank_account')]);
+  const [overview, owners, marks] = await Promise.all([invoke('list_bank_accounts'), loadOwners('bank_account'), loadBox3Marks()]);
+  box3Marks = marks;
   ownersById = owners;
   renderAccounts(overview);
   if (overview.accounts.length === 0) {
@@ -133,6 +137,7 @@ function openAccountDialog(account) {
         form.elements.period.value = account.period;
       }
       ownersBlock.fill(account ? ownersById[account.id] : null);
+      box3Field.fill(box3Marks, account?.id);
     },
   });
 }
@@ -149,8 +154,8 @@ function submitAccount() {
     changed,
     save: () =>
       editingAccount
-        ? invoke('update_bank_account', { accountId: editingAccount.id, input, owners: ownersBlock.read() })
-        : invoke('create_bank_account', { input, owners: ownersBlock.read() }),
+        ? invoke('update_bank_account', { accountId: editingAccount.id, input, owners: ownersBlock.read(), ...box3Field.args() })
+        : invoke('create_bank_account', { input, owners: ownersBlock.read(), ...box3Field.args() }),
   });
 }
 

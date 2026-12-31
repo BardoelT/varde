@@ -107,6 +107,7 @@ pub fn create_debt(
     state: State<'_, AppState>,
     mut input: DebtFormInput,
     owners: Option<Vec<OwnerInput>>,
+    box3: Option<bool>,
     preferences: State<'_, Preferences>,
 ) -> Result<Debt, AppError> {
     typed_debt_amounts(&mut input, preferences.load_number_format());
@@ -123,6 +124,9 @@ pub fn create_debt(
         (None, Some(house)) => follow_house(&mut project, debt.id, house),
         (owners, _) => save_owners(&mut project, ItemKind::Debt, debt.id, owners),
     }
+    if let Some(flag) = box3 {
+        project.debts_mut().set_exclude_box3(debt.id, flag)?;
+    }
     Ok(debt)
 }
 
@@ -132,6 +136,7 @@ pub fn update_debt(
     debt_id: String,
     mut input: DebtFormInput,
     owners: Option<Vec<OwnerInput>>,
+    box3: Option<bool>,
     preferences: State<'_, Preferences>,
 ) -> Result<Debt, AppError> {
     typed_debt_amounts(&mut input, preferences.load_number_format());
@@ -145,6 +150,9 @@ pub fn update_debt(
     let (houses, debts) = project.houses_and_debts_mut();
     let debt = linking::update_debt(houses, debts, DebtId::parse(&debt_id)?, &input)?;
     save_owners(&mut project, ItemKind::Debt, debt.id, owners);
+    if let Some(flag) = box3 {
+        project.debts_mut().set_exclude_box3(debt.id, flag)?;
+    }
     Ok(debt)
 }
 

@@ -553,3 +553,11 @@ button.dp-title:hover { background: var(--bg); }
 
 .household-total th, .household-total td { font-weight: 700; border-top: 1px solid var(--border); }
 .data-table td.unavailable { color: var(--muted); font-size: 12px; white-space: normal; }
+
+/* A checkbox of a form, such as the box 3 choice (CSD-044). */
+.check-field { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 12px; }
+.box3-details caption { text-align: left; padding: 14px 20px 6px; }
+.box3-details .box3-sum th { font-weight: 600; text-align: left; }
+.box3-details tr.group-row th { font-weight: 700; background: var(--bg); color: var(--text); text-align: left; }
+#box3-rows .link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
+#box3-rows .badge, .box3-details .badge { margin-left: 8px; }

@@ -1,4 +1,148 @@
 {
+  "box3_example": {
+    "enabled": true,
+    "offered": true,
+    "partner": false,
+    "partner_offered": false,
+    "years": [
+      {
+        "above": false,
+        "allowance": "60280.00",
+        "assets": [
+          {
+            "amount": "2500.50",
+            "kind": "bank_account",
+            "name": "Example Current Account"
+          },
+          {
+            "amount": "1000.00",
+            "kind": "bank_account",
+            "name": "Example Savings"
+          },
+          {
+            "amount": "100.00",
+            "kind": "bank_account",
+            "name": "Example Old Bank"
+          },
+          {
+            "amount": "12000.00",
+            "kind": "investment",
+            "name": "Example Brokerage"
+          },
+          {
+            "amount": "6000.00",
+            "kind": "investment",
+            "name": "Example Pension"
+          }
+        ],
+        "debts": [
+          {
+            "amount": "7000.00",
+            "kind": "debt",
+            "name": "Example Student Loan"
+          }
+        ],
+        "deducted": "3100.00",
+        "difference": "41779.50",
+        "left_out": [
+          {
+            "amount": "110000.00",
+            "kind": "house",
+            "name": "Example Lodge",
+            "reason": "own_home"
+          }
+        ],
+        "provisional": true,
+        "threshold": "3900.00",
+        "wealth": "18500.50",
+        "year": 2027
+      },
+      {
+        "above": false,
+        "allowance": "59357.00",
+        "assets": [
+          {
+            "amount": "2000.00",
+            "kind": "bank_account",
+            "name": "Example Current Account"
+          },
+          {
+            "amount": "1000.00",
+            "kind": "bank_account",
+            "name": "Example Savings"
+          },
+          {
+            "amount": "10000.00",
+            "kind": "investment",
+            "name": "Example Brokerage"
+          },
+          {
+            "amount": "6000.00",
+            "kind": "investment",
+            "name": "Example Pension"
+          }
+        ],
+        "debts": [
+          {
+            "amount": "8000.00",
+            "kind": "debt",
+            "name": "Example Student Loan"
+          }
+        ],
+        "deducted": "4200.00",
+        "difference": "44557.00",
+        "left_out": [
+          {
+            "amount": "260000.00",
+            "kind": "house",
+            "name": "Example House",
+            "reason": "own_home"
+          },
+          {
+            "amount": "105000.00",
+            "kind": "house",
+            "name": "Example Lodge",
+            "reason": "own_home"
+          },
+          {
+            "amount": "150000.00",
+            "kind": "debt",
+            "name": "Example Mortgage",
+            "reason": "own_home_debt"
+          }
+        ],
+        "provisional": false,
+        "threshold": "3800.00",
+        "wealth": "14800.00",
+        "year": 2026
+      },
+      {
+        "above": false,
+        "allowance": "57684.00",
+        "assets": [
+          {
+            "amount": "5000.00",
+            "kind": "investment",
+            "name": "Example Pension"
+          }
+        ],
+        "debts": [
+          {
+            "amount": "400.00",
+            "kind": "bank_account",
+            "name": "Example Savings"
+          }
+        ],
+        "deducted": "0.00",
+        "difference": "52684.00",
+        "left_out": [],
+        "provisional": false,
+        "threshold": "3800.00",
+        "wealth": "5000.00",
+        "year": 2025
+      }
+    ]
+  },
   "get_bank_insights": {
     "axis": {
       "ticks": [
@@ -563,6 +707,18 @@
         "year": 2027
       }
     ]
+  },
+  "get_box3": {
+    "enabled": false,
+    "offered": true,
+    "partner": false,
+    "partner_offered": false,
+    "years": []
+  },
+  "get_box3_marks": {
+    "excluded": [],
+    "second_homes": [],
+    "shown": false
   },
   "get_categorisation_summary": {
     "categorized": 3,

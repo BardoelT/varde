@@ -55,6 +55,7 @@ impl BankAccounts {
             name: valid.name,
             period: valid.period.unwrap_or_default(),
             colour_slot: series::next_colour_slot(self.accounts.iter().map(|a| a.colour_slot)),
+            exclude_box3: false,
         };
         self.accounts.push(account.clone());
         Ok(account)
@@ -81,6 +82,15 @@ impl BankAccounts {
         account.name = valid.name;
         account.period = period;
         Ok(account.clone())
+    }
+
+    /// Leaves an item out of box 3, or counts it again (CSD-044 REQ-3).
+    ///
+    /// # Errors
+    /// Returns the not found error of the area.
+    pub fn set_exclude_box3(&mut self, id: BankAccountId, flag: bool) -> Result<(), DomainError> {
+        self.account_mut(id)?.exclude_box3 = flag;
+        Ok(())
     }
 
     /// Removes an account and all its entries (REQ-6).

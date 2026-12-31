@@ -11,8 +11,8 @@ use tauri::{Emitter, Manager, RunEvent, Runtime, WindowEvent};
 use time::UtcOffset;
 
 use commands::{
-    bank_accounts, dashboard, debts, expenses, household, houses, income, investments, net_worth,
-    preferences, project, ratios, search, settings, transactions, updates, AppState,
+    bank_accounts, box3, dashboard, debts, expenses, household, houses, income, investments,
+    net_worth, preferences, project, ratios, search, settings, transactions, updates, AppState,
 };
 
 /// The label of the one window.
@@ -232,6 +232,9 @@ fn configure_with<R: Runtime>(
             transactions::count_transaction_rule_matches,
             transactions::add_transaction_rules,
             net_worth::get_net_worth_insights,
+            box3::get_box3,
+            box3::get_box3_marks,
+            box3::set_box3_settings,
             ratios::get_ratios,
             search::search,
             dashboard::get_dashboard,

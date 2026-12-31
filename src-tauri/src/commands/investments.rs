@@ -71,6 +71,7 @@ pub fn create_investment_account(
     state: State<'_, AppState>,
     input: InvestmentAccountInput,
     owners: Option<Vec<OwnerInput>>,
+    box3: Option<bool>,
     preferences: State<'_, Preferences>,
 ) -> Result<InvestmentAccount, AppError> {
     let mut project = state.edit(StepLabel::add(Record::InvestmentAccount))?;
@@ -82,6 +83,11 @@ pub fn create_investment_account(
     )?;
     let account = project.investments_mut().create_account(&input)?;
     save_owners(&mut project, ItemKind::Investment, account.id, owners);
+    if let Some(flag) = box3 {
+        project
+            .investments_mut()
+            .set_exclude_box3(account.id, flag)?;
+    }
     Ok(account)
 }
 
@@ -91,6 +97,7 @@ pub fn update_investment_account(
     account_id: String,
     input: InvestmentAccountInput,
     owners: Option<Vec<OwnerInput>>,
+    box3: Option<bool>,
     preferences: State<'_, Preferences>,
 ) -> Result<InvestmentAccount, AppError> {
     let mut project = state.edit(StepLabel::edit(Record::InvestmentAccount))?;
@@ -104,6 +111,11 @@ pub fn update_investment_account(
         .investments_mut()
         .update_account(InvestmentAccountId::parse(&account_id)?, &input)?;
     save_owners(&mut project, ItemKind::Investment, account.id, owners);
+    if let Some(flag) = box3 {
+        project
+            .investments_mut()
+            .set_exclude_box3(account.id, flag)?;
+    }
     Ok(account)
 }
 

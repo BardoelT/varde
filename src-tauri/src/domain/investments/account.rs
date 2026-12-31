@@ -26,6 +26,9 @@ pub struct InvestmentAccount {
     pub name: String,
     /// Whether the investment account is kept per month or per year.
     pub period: PayPeriod,
+    /// Left out of the box 3 wealth (CSD-044 REQ-3).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub exclude_box3: bool,
 }
 
 /// Account fields as typed by the user, before validation.

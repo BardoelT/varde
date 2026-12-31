@@ -70,7 +70,7 @@ fn test_csd040_ac_13_2_and_csd002_ac_41_1_a_version_8_file_opens_without_savings
     opened.save().unwrap();
     let again: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(again["format_version"], 9);
+    assert_eq!(again["format_version"], 10);
 }
 
 #[test]

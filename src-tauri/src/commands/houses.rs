@@ -92,6 +92,7 @@ pub fn create_house(
     mut input: HouseInput,
     links: Option<DebtLinksInput>,
     owners: Option<Vec<OwnerInput>>,
+    box3: Option<bool>,
     preferences: State<'_, Preferences>,
 ) -> Result<House, AppError> {
     typed_house_amounts(&mut input, preferences.load_number_format());
@@ -105,6 +106,9 @@ pub fn create_house(
     let (houses, debts) = project.houses_and_debts_mut();
     let house = linking::create_house(houses, debts, &input, &links.unwrap_or_default())?;
     save_owners(&mut project, ItemKind::House, house.id, owners);
+    if let Some(flag) = box3 {
+        project.houses_mut().set_second_home(house.id, flag)?;
+    }
     Ok(house)
 }
 
@@ -115,6 +119,7 @@ pub fn update_house(
     mut input: HouseInput,
     links: Option<DebtLinksInput>,
     owners: Option<Vec<OwnerInput>>,
+    box3: Option<bool>,
     preferences: State<'_, Preferences>,
 ) -> Result<House, AppError> {
     typed_house_amounts(&mut input, preferences.load_number_format());
@@ -134,6 +139,9 @@ pub fn update_house(
         &links.unwrap_or_default(),
     )?;
     save_owners(&mut project, ItemKind::House, house.id, owners);
+    if let Some(flag) = box3 {
+        project.houses_mut().set_second_home(house.id, flag)?;
+    }
     Ok(house)
 }
 

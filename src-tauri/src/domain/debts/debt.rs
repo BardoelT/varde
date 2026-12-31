@@ -84,6 +84,9 @@ pub struct Debt {
     /// together with the settlement statement.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) settlement: Option<Settlement>,
+    /// Left out of the box 3 wealth (CSD-044 REQ-3).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub exclude_box3: bool,
 }
 
 impl Debt {
@@ -106,6 +109,7 @@ impl Debt {
             category: DebtCategory::default(),
             house_id: None,
             settlement: None,
+            exclude_box3: false,
         }
     }
 

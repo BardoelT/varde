@@ -347,6 +347,7 @@ fn add_houses_and_debts(app: &Harness) {
 }
 
 /// Every read command the UI calls, in a fixed order.
+#[allow(clippy::too_many_lines, reason = "a flat list of every read")]
 pub(crate) fn read_everything(app: &Harness) -> Value {
     let reads = [
         "project_status",
@@ -441,6 +442,24 @@ pub(crate) fn read_everything(app: &Harness) -> Value {
     ] {
         out.insert(key.to_owned(), app.ok("search", args));
     }
+    // The box 3 table (CSD-044), read while on and turned off again, so the
+    // project file stays as it was.
+    out.insert(
+        "box3_example".to_owned(),
+        app.ok(
+            "set_box3_settings",
+            json!({ "enabled": true, "partner": true }),
+        ),
+    );
+    app.ok(
+        "set_box3_settings",
+        json!({ "enabled": false, "partner": true }),
+    );
+    out.insert(
+        "get_box3_marks".to_owned(),
+        app.ok("get_box3_marks", json!({})),
+    );
+    out.insert("get_box3".to_owned(), app.ok("get_box3", json!({})));
     Value::Object(out)
 }
 

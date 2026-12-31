@@ -15,7 +15,7 @@ use crate::domain::{
 };
 
 /// Version of the project file format this app writes and understands.
-pub const FORMAT_VERSION: u32 = 9;
+pub const FORMAT_VERSION: u32 = 10;
 
 /// The oldest version the app opens: it adds the sections the newer versions
 /// hold, empty, while reading (CSD-002 REQ-30).
@@ -201,6 +201,22 @@ fn upgrade_in_memory(value: &mut serde_json::Value, version: u64) -> Result<(), 
     Ok(())
 }
 
+/// Whether the file holds any of the box 3 choices.
+fn has_box3_fields(value: &serde_json::Value) -> bool {
+    let items = |pointer: &str, field: &str| {
+        value
+            .pointer(pointer)
+            .and_then(serde_json::Value::as_array)
+            .is_some_and(|items| items.iter().any(|item| item.get(field).is_some()))
+    };
+    value.pointer("/settings/box3").is_some()
+        || value.pointer("/settings/box3_without_partner").is_some()
+        || items("/bank_accounts/accounts", "exclude_box3")
+        || items("/investments/accounts", "exclude_box3")
+        || items("/debts/debts", "exclude_box3")
+        || items("/houses/houses", "second_home")
+}
+
 /// Gives every transaction account the bank `other` (CSD-002 REQ-37).
 fn add_bank_other(
     object: &mut serde_json::Map<String, serde_json::Value>,
@@ -290,6 +306,10 @@ pub(super) fn from_json(text: &str) -> Result<ProjectData, StorageError> {
     }
     // Pension savings came with version 9 (CSD-002 REQ-41).
     if version < 9 && value.pointer("/income/pension_savings").is_some() {
+        return Err(StorageError::InvalidFile);
+    }
+    // The box 3 choices came with version 10 (CSD-002 REQ-42).
+    if version < 10 && has_box3_fields(&value) {
         return Err(StorageError::InvalidFile);
     }
     if version < u64::from(FORMAT_VERSION) {

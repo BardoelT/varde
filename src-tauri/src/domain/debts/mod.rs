@@ -102,6 +102,15 @@ impl Debts {
         Ok(debt.clone())
     }
 
+    /// Leaves an item out of box 3, or counts it again (CSD-044 REQ-3).
+    ///
+    /// # Errors
+    /// Returns the not found error of the area.
+    pub fn set_exclude_box3(&mut self, id: DebtId, flag: bool) -> Result<(), DomainError> {
+        self.account_mut(id)?.exclude_box3 = flag;
+        Ok(())
+    }
+
     /// Removes a debt and all its statements (REQ-6).
     ///
     /// # Errors

@@ -1,6 +1,7 @@
 //! `#[tauri::command]` handlers: validate input, call the domain, map errors.
 
 pub mod bank_accounts;
+pub mod box3;
 pub mod dashboard;
 pub mod debts;
 pub mod expenses;

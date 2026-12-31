@@ -35,6 +35,7 @@ import { reloadDashboard } from './pages/dashboard.js';
 import { initHousehold, reloadHousehold } from './pages/household.js';
 import { initPersonFilter, resetPersonFilter } from './pages/person-filter.js';
 import { initNetWorth, reloadNetWorthIfOpen } from './pages/net-worth.js';
+import { initBox3, reloadBox3 } from './pages/box3.js';
 import { initRatios, reloadRatiosIfOpen } from './pages/ratios.js';
 import { initUpdate, reloadUpdateIfOpen, resetUpdate } from './pages/update.js';
 import { initSetup, reloadSetupIfOpen, startSetup } from './pages/setup.js';
@@ -130,6 +131,14 @@ async function start() {
     onChanged: refreshStatusAndSettings,
   });
   initNetWorth();
+  // The box 3 field of the forms follows the setting and the currency (CSD-044 REQ-1).
+  const reloadBox3Forms = () => reloadAll([reloadInvestmentsOverview, reloadBankOverview, reloadDebtsOverview, reloadHousesOverview]);
+  initBox3({
+    onChanged: async () => {
+      await refreshProjectStatus();
+      await reloadBox3Forms();
+    },
+  });
   initRatios();
   // Saved figures count like the ones saved on their own page.
   initUpdate({
@@ -170,6 +179,7 @@ async function start() {
   initSettings({
     onChanged: async () => {
       await refreshProjectStatus();
+      await reportFailures(reloadAll([reloadBox3]).then(async (failures) => [...failures, ...(await reloadBox3Forms())]));
     },
     onWritten: refreshProjectStatus,
   });
@@ -201,6 +211,7 @@ async function start() {
       reloadTransactionsInsightsIfOpen,
       reloadBudgetsIfOpen,
       reloadNetWorthIfOpen,
+      reloadBox3,
       reloadRatiosIfOpen,
       reloadUpdateIfOpen,
       reloadSetupIfOpen,

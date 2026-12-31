@@ -950,6 +950,23 @@
             <input type="checkbox" role="switch" class="switch" id="setting-autosave" aria-describedby="setting-autosave-help" checked>
           </div>
         </div>
+        <div class="panel" id="box3-settings" hidden>
+          <div class="panel-header"><span class="panel-title">Box 3</span></div>
+          <div class="setting-row">
+            <div class="setting-text">
+              <label class="setting-name" for="setting-box3">Show box 3</label>
+              <p class="setting-help" id="setting-box3-help">Compares your wealth with the tax-free amount, on the Net worth page.</p>
+            </div>
+            <input type="checkbox" role="switch" class="switch" id="setting-box3" aria-describedby="setting-box3-help">
+          </div>
+          <div class="setting-row" id="setting-box3-partner-row" hidden>
+            <div class="setting-text">
+              <label class="setting-name" for="setting-box3-partner">Fiscal partners</label>
+              <p class="setting-help" id="setting-box3-partner-help">Doubles the tax-free amount and the debt threshold.</p>
+            </div>
+            <input type="checkbox" role="switch" class="switch" id="setting-box3-partner" aria-describedby="setting-box3-partner-help">
+          </div>
+        </div>
         <div class="panel">
           <div class="panel-header"><span class="panel-title">Appearance</span></div>
           <div class="setting-row">
@@ -1067,6 +1084,19 @@
               <div class="chart-inner" id="net-worth-insights-chart"></div>
             </div>
           </div>
+        </div>
+
+        <div class="panel" id="box3-panel" hidden>
+          <div class="panel-header"><span class="panel-title">Box 3 per 1 January</span></div>
+          <p class="empty-note" id="box3-empty" hidden>No data yet. The table appears once an account, a second home or a debt has a balance.</p>
+          <div class="table-wrap">
+            <table class="data-table" id="box3-table" hidden>
+              <thead><tr><th scope="col">Year</th><th scope="col" class="num">Box 3 wealth</th><th scope="col" class="num">Tax-free amount</th><th scope="col" class="num">Compared</th></tr></thead>
+              <tbody id="box3-rows"></tbody>
+            </table>
+          </div>
+          <div class="table-wrap" id="box3-details"></div>
+          <p class="panel-note">An indication, not tax advice.</p>
         </div>
       </section>
 
@@ -1339,6 +1369,7 @@
         </select>
       </label>
       <p class="field-hint field-hint-attached" id="account-period-hint" data-describes="period" hidden>The balance period cannot change once the account has balances.</p>
+      <label class="check-field" id="account-box3" hidden><input type="checkbox"> <span>Exclude from box 3</span></label>
       <fieldset class="field owners-block" id="account-owners" hidden></fieldset>
       <p class="form-error" id="account-error" role="alert" hidden></p>
       <div class="dialog-actions">
@@ -1397,6 +1428,7 @@
         </select>
       </label>
       <p class="field-hint field-hint-attached" id="bank-account-period-hint" data-describes="period" hidden>The balance period cannot change once the account has balances.</p>
+      <label class="check-field" id="bank-account-box3" hidden><input type="checkbox"> <span>Exclude from box 3</span></label>
       <fieldset class="field owners-block" id="bank-account-owners" hidden></fieldset>
       <p class="form-error" id="bank-account-error" role="alert" hidden></p>
       <div class="dialog-actions">
@@ -1479,6 +1511,7 @@
         </div>
         <span class="field-hint">Debts are linked to a house in the Debts page.</span>
       </div>
+      <label class="check-field" id="house-box3" hidden><input type="checkbox"> <span>Second home (counts for box 3)</span></label>
       <fieldset class="field owners-block" id="house-owners" hidden></fieldset>
       <p class="form-error" id="house-error" role="alert" hidden></p>
       <div class="dialog-actions">
@@ -1578,6 +1611,7 @@
         </select>
       </label>
       <p class="field-hint field-hint-attached" id="debt-closing-hint" data-describes="closing_date closing_amount closing_outcome" hidden></p>
+      <label class="check-field" id="debt-box3" hidden><input type="checkbox"> <span>Exclude from box 3</span></label>
       <fieldset class="field owners-block" id="debt-owners" hidden></fieldset>
       <p class="form-error" id="debt-error" role="alert" hidden></p>
       <div class="dialog-actions">
