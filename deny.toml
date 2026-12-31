@@ -30,6 +30,30 @@ allow = [
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+# CSD-043 REQ-2: no package that sends data off the machine. Web requests come in through the updater only.
+deny = [
+    { crate = "reqwest", wrappers = ["tauri-plugin-updater"] },
+    { crate = "attohttpc" },
+    { crate = "awc" },
+    { crate = "bugsnag" },
+    { crate = "curl" },
+    { crate = "isahc" },
+    { crate = "minreq" },
+    { crate = "opentelemetry" },
+    { crate = "posthog-rs" },
+    { crate = "rollbar" },
+    { crate = "sentry" },
+    { crate = "sentry-core" },
+    { crate = "surf" },
+    { crate = "tauri-plugin-aptabase" },
+    { crate = "tauri-plugin-http" },
+    { crate = "tauri-plugin-sentry" },
+    { crate = "tauri-plugin-upload" },
+    { crate = "tauri-plugin-websocket" },
+    { crate = "tokio-tungstenite" },
+    { crate = "tungstenite" },
+    { crate = "ureq" },
+]
 
 [sources]
 unknown-registry = "deny"

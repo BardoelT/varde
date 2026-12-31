@@ -29,10 +29,21 @@ All yearly charts look and behave alike: hovering a legend item highlights that 
 
 ## Principles
 
-- **Local only.** All data lives in one project file you choose. There is no cloud sync, no backend server and no telemetry. The app makes one network call, and only when you ask: **Check for updates** on the Settings page reads a static file from this repository's GitHub releases and sends nothing about you or your project.
+- **Local only.** All data lives in one project file you choose. There is no cloud sync, no backend server and no telemetry; see [Privacy](#privacy).
 - **macOS and Windows.** macOS on Apple Silicon and Intel, Windows 10 and 11 (x64).
 - **Exact money math.** Amounts use `rust_decimal`, never floats, and are in the one currency of the project.
 - **Safe saving.** Files are written to a temporary file and renamed over the target, so a failed save never damages an existing project.
+
+## Privacy
+
+Automated checks guard these promises ([CSD-043](docs/csd/CSD-043-privacy.md)):
+
+- **One network call, only when you ask.** **Check for updates** on the Settings page reads a file from this repository's GitHub releases and, if you choose to install, downloads that release. It sends nothing about you or your project.
+- **No telemetry, analytics or crash reporting.**
+- **Few files.** The app writes your project file and its `.bak` copy (with a temporary file next to them while saving), and keeps your preferences and recent projects list in its configuration folder.
+- **Nothing financial in logs.** No amounts or account names are logged.
+
+Outside the app's control: the Windows web component (WebView2) and its diagnostics, the Windows setup file fetching that component when your PC lacks it, your operating system's download checks, and a cloud service that synchronises the folder you keep your project file in. The project file is not encrypted.
 
 ## Tech stack
 

@@ -388,3 +388,5 @@ mod ipc_tests;
 mod ipc_transactions_tests;
 #[cfg(test)]
 mod ipc_window_title_tests;
+#[cfg(test)]
+mod privacy_tests;
