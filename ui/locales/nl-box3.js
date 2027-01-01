@@ -9,7 +9,6 @@ export default {
   'Above by {amount}': '{amount} erboven',
   'Room left {amount}': '{amount} ruimte',
   'Provisional': 'Voorlopig',
-  'On 1 January {year}': 'Op 1 januari {year}',
   'Counted': 'Telt mee',
   'Left out': 'Telt niet mee',
   'Debt threshold': 'Schuldendrempel',

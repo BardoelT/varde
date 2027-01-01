@@ -42,7 +42,8 @@ test('test_csd018_ac_1_1_one_panel_and_no_tabs', async () => {
   const app = await openRatios([year({})]);
   const section = app.$('ratios');
   assert.equal(app.isShown(section), true);
-  const panels = section.querySelectorAll('.panel');
+  // The box 3 panel stays hidden while box 3 is off (CSD-044).
+  const panels = section.querySelectorAll('.panel:not([hidden])');
   assert.equal(panels.length, 1);
   const headRow = app.$('ratios-head').querySelector('tr');
   assert.equal(app.text(headRow.querySelector('th .panel-title')), 'Ratios per year');

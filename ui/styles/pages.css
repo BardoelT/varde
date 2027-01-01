@@ -203,7 +203,7 @@
 .see-all:hover, .back-link:hover { text-decoration: underline; }
 /* Yearly totals on a landing page: the newest five years. A year of Income can have a row per person below it,
    so there the older years carry a class and the rows are not counted. */
-.compact:not(table, #transactions-categories, #income-totals) tbody tr:nth-child(n + 6),
+.compact:not(table, #transactions-categories, #income-totals, #ratios-box3) tbody tr:nth-child(n + 6),
 .compact tr.older,
 .compact tr.full-only,
 .compact .col-filter,
@@ -215,7 +215,8 @@
 .compact .budgets-header :is(.segmented, .month-nav, .summary-note) { display: none; }
 .budgets-table th[scope="row"] .job-meta { margin-left: 8px; font-weight: 400; }
 [id$="-totals"].compact:not(#income-totals, :has(tbody tr:nth-child(6))) .see-all,
-#income-totals.compact:not(:has(tr.older)) .see-all { display: none; }
+#income-totals.compact:not(:has(tr.older)) .see-all,
+#ratios-box3.compact:not(:has(tr.older)) .see-all { display: none; }
 .section[data-view="item"] :is(#job-add, #account-add, #bank-account-add, #house-add, #debt-add),
 .section[data-view="item"] .account-total,
 .section[data-view="item"] [id$="-entity-filter"] .filter-controls { display: none; }

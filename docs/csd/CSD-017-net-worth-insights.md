@@ -3,8 +3,8 @@ id: CSD-017
 title: Net worth insights
 status: approved
 owner: Thijs Bardoel
-version: 1.6
-last_updated: 31/12/2026
+version: 1.7
+last_updated: 01/01/2027
 related: [CSD-000, CSD-007, CSD-010, CSD-012, CSD-016, CSD-019, CSD-024, CSD-025, CSD-041]
 ---
 
@@ -59,12 +59,12 @@ sequenceDiagram
 ```
 
 **REQ-1: The Net worth page** *(ubiquitous)*
-The app shall offer a page "Net worth" with no tabs, holding the panel "Net worth per year" with the legend and the chart, and below it, only while box 3 is on, the box 3 panel of CSD-044.
+The app shall offer a page "Net worth" with no tabs, holding one panel titled "Net worth per year" with the legend and the chart.
 
 ```gherkin
 @AC-1.1
 Scenario: One panel, no tabs
-  Given a project with a bank account entry and box 3 off
+  Given a project with a bank account entry
   When the user opens "Net worth"
   Then the page shows one panel titled "Net worth per year"
   And there are no tabs
@@ -410,6 +410,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-1: (resolved 03/11/2026) A record dated in a year after the current year is accepted and the series extends to the latest year with a record, at most 50 years back from that year (REQ-2, REQ-15). A year after the current year is not marked partial.
 
 ## 9. Changelog
+- 1.7 (01/01/2027): the box 3 panel moved to the Ratios page (CSD-018, CSD-044), so the page holds one panel again; approved by the owner.
 - 1.6 (31/12/2026): the page also holds the box 3 panel while box 3 is on (CSD-044, GitHub issue 145); approved by the owner.
 - 1.5 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 1.4 (20/12/2026): The page follows the person filter (new REQ-16, CSD-041, GitHub issue 18). Back to `draft` until re-approved.

@@ -1085,37 +1085,43 @@
             </div>
           </div>
         </div>
-
-        <div class="panel" id="box3-panel" hidden>
-          <div class="panel-header"><span class="panel-title">Box 3 per 1 January</span></div>
-          <p class="empty-note" id="box3-empty" hidden>No data yet. The table appears once an account, a second home or a debt has a balance.</p>
-          <div class="table-wrap">
-            <table class="data-table" id="box3-table" hidden>
-              <thead><tr><th scope="col">Year</th><th scope="col" class="num">Box 3 wealth</th><th scope="col" class="num">Tax-free amount</th><th scope="col" class="num">Compared</th></tr></thead>
-              <tbody id="box3-rows"></tbody>
-            </table>
-          </div>
-          <div class="table-wrap" id="box3-details"></div>
-          <p class="panel-note">An indication, not tax advice.</p>
-        </div>
       </section>
 
       <!-- Ratios -->
       <section class="section" id="ratios" aria-labelledby="ratios-title">
         <div class="section-header">
+          <button type="button" class="back-link" id="ratios-back" data-view-back hidden>Back</button>
           <h1 class="section-title" id="ratios-title">Ratios</h1>
         </div>
 
-        <div class="panel">
-          <div class="panel-header" id="ratios-header" hidden><span class="panel-title">Ratios per year</span></div>
-          <p class="empty-note" id="ratios-empty" hidden>No data yet. The table appears once there is income, a house, an investment, a bank balance, a debt or an expense.</p>
-          <div class="table-wrap">
-            <table class="data-table ratios-table" id="ratios-table" hidden>
-              <thead id="ratios-head"></thead>
-              <tbody id="ratios-rows"></tbody>
-            </table>
+        <div id="ratios-insights">
+          <div class="panel">
+            <div class="panel-header" id="ratios-header" hidden><span class="panel-title">Ratios per year</span></div>
+            <p class="empty-note" id="ratios-empty" hidden>No data yet. The table appears once there is income, a house, an investment, a bank balance, a debt or an expense.</p>
+            <div class="table-wrap">
+              <table class="data-table ratios-table" id="ratios-table" hidden>
+                <thead id="ratios-head"></thead>
+                <tbody id="ratios-rows"></tbody>
+              </table>
+            </div>
           </div>
         </div>
+
+        <div id="ratios-box3">
+          <div class="panel" id="box3-panel" hidden>
+            <div class="panel-header"><span class="panel-title">Box 3 per 1 January</span></div>
+            <p class="empty-note" id="box3-empty" hidden>No data yet. The table appears once an account, a second home or a debt has a balance.</p>
+            <div class="table-wrap">
+              <table class="data-table" id="box3-table" hidden>
+                <thead><tr><th scope="col">Year</th><th scope="col" class="num">Box 3 wealth</th><th scope="col" class="num">Tax-free amount</th><th scope="col" class="num">Compared</th></tr></thead>
+                <tbody id="box3-rows"></tbody>
+              </table>
+            </div>
+            <p class="panel-note">An indication, not tax advice.</p>
+            <button type="button" class="see-all" data-open-view="box3">See all years</button>
+          </div>
+        </div>
+
         <div class="info-popover" id="ratios-info" role="tooltip" hidden></div>
       </section>
 

@@ -76,8 +76,7 @@ async function openNetWorth(years, axis = ticks('-9000.00', '0.00', '325000.00')
 test('test_csd017_ac_1_1_one_panel_and_no_tabs', async () => {
   const { app } = await openNetWorth([cashYear(2025, '1000.00')]);
   const section = app.$('net-worth');
-  // The box 3 panel stays hidden while box 3 is off (CSD-044).
-  const panels = section.querySelectorAll('.panel:not([hidden])');
+  const panels = section.querySelectorAll('.panel');
   assert.equal(panels.length, 1);
   assert.equal(app.text(panels[0].querySelector('.panel-title')), 'Net worth per year');
   assert.equal(section.querySelectorAll('[role="tab"], [role="tablist"], .tabs').length, 0, 'there are no tabs');

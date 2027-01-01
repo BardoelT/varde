@@ -3,8 +3,8 @@ id: CSD-018
 title: Ratios
 status: approved
 owner: Thijs Bardoel
-version: 1.9
-last_updated: 23/12/2026
+version: 1.10
+last_updated: 01/01/2027
 related: [CSD-000, CSD-001, CSD-005, CSD-007, CSD-009, CSD-011, CSD-013, CSD-017, CSD-024, CSD-026, CSD-040, CSD-041]
 ---
 
@@ -60,12 +60,12 @@ sequenceDiagram
 ```
 
 **REQ-1: The Ratios page** *(ubiquitous)*
-The app shall offer a page "Ratios" with no tabs, holding one panel with the table, with the title "Ratios per year" in the first cell of the row of years, so the two share one row. While there is no table (REQ-11), the panel shall show the title above the note.
+The app shall offer a page "Ratios" with no tabs, holding the panel with the table, and below it, only while box 3 is on, the box 3 panel of CSD-044. The table panel has the title "Ratios per year" in the first cell of the row of years, so the two share one row. While there is no table (REQ-11), the panel shall show the title above the note.
 
 ```gherkin
 @AC-1.1
 Scenario: One panel, no tabs
-  Given a project with an expense
+  Given a project with an expense and box 3 off
   When the user opens "Ratios"
   Then the page shows one panel titled "Ratios per year"
   And the title and the years are in the same row of the table
@@ -469,6 +469,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 None.
 
 ## 9. Changelog
+- 1.10 (01/01/2027): the page also holds the box 3 panel while box 3 is on (CSD-044, GitHub issue 145); approved by the owner.
 - 1.9 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 1.8 (23/12/2026): The title "Ratios per year" moves into the row of years; it stays above the note when there is no table (REQ-1, new AC-1.2, GitHub issue 134). Approved by the owner.
 - 1.7 (23/12/2026): NG-1 says that pension savings (CSD-040) do not enter the ratios. Back to `draft` until re-approved.

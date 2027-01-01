@@ -14,11 +14,12 @@ function onReads() {
 
 async function open(reads = onReads(), handlers = {}) {
   const app = await openApp({ reads, handlers });
-  await app.click(app.item('net-worth'));
+  await app.click(app.item('ratios'));
   return app;
 }
 
-const rows = (app) => [...app.$('box3-rows').querySelectorAll('tr')];
+const rows = (app) => [...app.$('box3-rows').querySelectorAll('tr.year-row')];
+const lines = (app) => app.$('box3-rows').querySelectorAll('tr:not(.year-row)');
 
 test('test_csd044_ac_1_2_nothing_is_shown_while_box_3_is_off', async () => {
   const app = await open(exampleReads());
@@ -42,15 +43,31 @@ test('test_csd044_ac_4_2_a_row_per_year_as_rust_sends_it', async () => {
 
 test('test_csd044_ac_8_1_choosing_a_year_shows_what_counted_and_what_did_not', async () => {
   const app = await open();
-  assert.equal(app.$('box3-details').children.length, 0);
+  assert.equal(lines(app).length, 0);
   await app.click(rows(app)[0].querySelector('button'));
-  const details = app.text(app.$('box3-details'));
-  for (const text of ['On 1 January 2027', 'Example Student Loan', 'Debts subtracted', 'Example Lodge', 'Own home']) {
+  const details = app.text(app.$('box3-rows'));
+  for (const text of ['Counted', 'Example Student Loan', 'Debts subtracted', 'Example Lodge', 'Own home']) {
     assert.ok(details.includes(text), text);
   }
   assert.equal(rows(app)[0].querySelector('button').getAttribute('aria-expanded'), 'true');
-  await app.click(rows(app)[0].querySelector('button'));
-  assert.equal(app.$('box3-details').children.length, 0);
+  // The whole line closes it again.
+  await app.click(rows(app)[0].querySelector('td'));
+  assert.equal(lines(app).length, 0);
+  app.close();
+});
+
+test('test_csd044_ac_4_3_older_years_are_behind_see_all_years', async () => {
+  const reads = onReads();
+  const [row] = reads.box3_example.years;
+  reads.get_box3 = { ...reads.box3_example, years: [2027, 2026, 2025, 2024, 2023, 2022].map((year) => ({ ...row, year })) };
+  const app = await open(reads);
+  assert.deepEqual(rows(app).map((tr) => tr.classList.contains('older')), [false, false, false, false, false, true]);
+  assert.equal(app.$('ratios-box3').classList.contains('compact'), true);
+  await app.click(app.$('ratios-box3').querySelector('.see-all'));
+  assert.equal(app.$('ratios-box3').classList.contains('compact'), false);
+  assert.equal(app.$('ratios-insights').hidden, true);
+  await app.click(app.$('ratios-back'));
+  assert.equal(app.$('ratios-insights').hidden, false);
   app.close();
 });
 

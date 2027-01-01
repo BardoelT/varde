@@ -3,8 +3,8 @@ id: CSD-044
 title: Box 3
 status: approved
 owner: Thijs Bardoel
-version: 0.1
-last_updated: 31/12/2026
+version: 0.3
+last_updated: 01/01/2027
 related: [CSD-000, CSD-002, CSD-003, CSD-005, CSD-009, CSD-011, CSD-015, CSD-017, CSD-020, CSD-041]
 ---
 
@@ -15,7 +15,7 @@ Dutch households pay box 3 tax on wealth above a tax-free amount (heffingsvrij v
 
 ## 2. Scope
 ### 2.1 In scope
-- A table on the Net worth page, its settings, and the choices on accounts, debts and houses.
+- A table on the Ratios page, its settings, and the choices on accounts, debts and houses.
 
 ### 2.2 Non-goals
 - NG-1: An estimate of the tax, or of a return on the wealth.
@@ -45,7 +45,7 @@ Scenario: Off or not in euros
 @AC-1.2
 Scenario: Nothing is shown while off
   Given box 3 is off
-  Then the Net worth page has no box 3 panel and the forms no box 3 field
+  Then the Ratios page has no box 3 panel and the forms no box 3 field
 ```
 
 **REQ-2: Fiscal partners** *(state-driven)*
@@ -68,7 +68,7 @@ Scenario: A setting is saved
 The forms of bank accounts, investment accounts and debts shall offer "Exclude from box 3", and the form of a house "Second home (counts for box 3)", all off by default.
 
 **REQ-4: The years** *(ubiquitous)*
-The table shall hold, newest first, every year from 2018 up to the next 1 January for which the amounts of section 5 are known and a counted item has a balance, with the columns Year, Box 3 wealth, Tax-free amount, and the room left or the amount above it.
+The table shall hold, newest first, every year from 2018 up to the next 1 January for which the amounts of section 5 are known and a counted item has a balance, with the columns Year, Box 3 wealth, Tax-free amount, and the room left or the amount above it. It looks and works like the yearly totals of Income: the page shows the newest five years, and "See all years" opens all of them with a Back button.
 
 ```gherkin
 @AC-4.1
@@ -79,6 +79,11 @@ Scenario: A year shows the balances of the year before
 @AC-4.2
 Scenario: The rows are shown as computed
   Then each year is one row
+
+@AC-4.3
+Scenario: Older years
+  Given six years
+  Then the Ratios page shows five and "See all years" shows all of them
 ```
 
 **REQ-5: Provisional** *(state-driven)*
@@ -117,7 +122,7 @@ Scenario: Debts under the threshold
 ```
 
 **REQ-8: Breakdown and household** *(event-driven)*
-When the user chooses a year, the app shall show the items counted with their amounts, the debt threshold, the amount subtracted, and the items left out with the reason. The table is for the whole household and is hidden while one person is chosen (CSD-041).
+When the user opens a year line, the app shall show below it the items counted with their amounts, the debt threshold, the amount subtracted, and the items left out with the reason. The table is for the whole household and is hidden while one person is chosen (CSD-041).
 
 ```gherkin
 @AC-8.1
@@ -150,10 +155,12 @@ Amounts per person, in EUR, built into the app and extended with a release. The 
 - CON-2: No network access.
 
 ## 7. Verification
-`domain/box3/tests.rs` covers AC-1.1, AC-2.1, AC-4.1, AC-5.1, AC-6.1, AC-6.2 and AC-7.1; `ui/tests/box3.test.js` AC-1.2, AC-2.2, AC-4.2 and AC-8.1.
+`domain/box3/tests.rs` covers AC-1.1, AC-2.1, AC-4.1, AC-5.1, AC-6.1, AC-6.2 and AC-7.1; `ui/tests/box3.test.js` AC-1.2, AC-2.2, AC-4.2, AC-4.3 and AC-8.1.
 
 ## 8. Open questions
 - OQ-1: The debt threshold of 2018 (3,000) is not confirmed on an official page. Two Belastingdienst pages disagree for 2023: the calculation page states 3,400, which is used, and the return guide 3,200.
 
 ## 9. Changelog
+- 0.3 (01/01/2027): the table moved from the Net worth page to the Ratios page, below the ratios; approved by the owner.
+- 0.2 (31/12/2026): the table follows the yearly totals of Income: rows that open in place, five years on the page and "See all years" (REQ-4, AC-4.3, REQ-8); approved by the owner.
 - 0.1 (31/12/2026): first version, from GitHub issue 145 and the grill-me interview; approved by the owner.
