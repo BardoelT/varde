@@ -46,6 +46,7 @@ fn statement(data: &mut ProjectData, id: DebtId, at: &str, balance: &str) {
 
 fn house_input(name: &str, bought: (&str, &str), sold: (&str, &str)) -> HouseInput {
     HouseInput {
+        note: None,
         name: name.to_owned(),
         period: Some("Monthly".to_owned()),
         purchase_date: Some(bought.0.to_owned()),

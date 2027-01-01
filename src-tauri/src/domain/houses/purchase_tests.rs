@@ -15,6 +15,7 @@ fn period(text: &str) -> Period {
 fn input(name: &str, kind: &str, bought: (&str, &str), sold: (&str, &str)) -> HouseInput {
     let text = |value: &str| Some(value.to_owned());
     HouseInput {
+        note: None,
         name: name.to_owned(),
         period: text(kind),
         purchase_date: text(bought.0),

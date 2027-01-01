@@ -10,7 +10,9 @@ import { createRecordForm } from '../shared/record-form.js';
 import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty, showFigures } from '../shared/list-rows.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
 import { initViews, openItemId } from '../shared/views.js';
+import { initActiveOnly } from '../shared/active-only.js';
 import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
+import { createBox3Field, loadBox3Marks } from '../shared/box3.js';
 
 let debts = [];
 let houses = [];
@@ -18,7 +20,11 @@ let houses = [];
 let ownersById = {};
 let houseOwnersById = {};
 const ownersBlock = createOwnersBlock('debt-owners');
+const box3Field = createBox3Field('debt-box3');
+let box3Marks = null;
 let onChanged = async () => {};
+/** The button "Active only" of the list. */
+let activeOnly = null;
 
 /** An amount that Rust may leave out (a change or a repaid amount of none): a dash then. */
 function optionalAmount(value) {
@@ -43,15 +49,19 @@ function renderDebts(overview) {
         name: debt.name,
         item: debt.id,
         reveal: revealKey('debt', debt.id),
+        // Only what Rust marks as ended is inactive (REQ-37).
+        active: debt.active !== false,
         meta: [`${t(debt.category)} · ${t(debt.period)}${debt.house_name ? ` · ${debt.house_name}` : ''} `, debtBadge(debt)],
         tag: shareTag(ownersById[debt.id]),
         amount: latestAmount(debt.latest_balance, debt.latest_period),
+        note: debt.note,
         edit: { label: t('Edit {name}', { name: debt.name }), onClick: () => openDebtDialog(debt) },
         remove: { label: t('Delete {name}', { name: debt.name }), onClick: () => deleteDebt(debt) },
       }),
     ),
   );
   showTotal('debt-total', 'debt-total-value', overview.total, hasDebts);
+  activeOnly.render();
 }
 
 /** The headline figures of the landing page: the total and the newest year, as Rust added them up. */
@@ -142,12 +152,14 @@ function showStatementsNote(statements) {
 /** Reloads everything from Rust. */
 export async function reloadDebtsOverview() {
   // The houses of the form are all houses, also those where the chosen person owns nothing.
-  const [overview, houseOverview, owners, houseOwners] = await Promise.all([
+  const [overview, houseOverview, owners, houseOwners, marks] = await Promise.all([
     invoke('list_debts'),
     invoke('list_houses', { person: null }),
     loadOwners('debt'),
     loadOwners('house'),
+    loadBox3Marks(),
   ]);
+  box3Marks = marks;
   houses = houseOverview.houses;
   ownersById = owners;
   houseOwnersById = houseOwners;
@@ -221,6 +233,7 @@ function openDebtDialog(debt) {
       form.elements.period.disabled = locked;
       setHint('debt-period-hint', locked);
       if (debt) {
+        form.elements.note.value = debt.note ?? '';
         form.elements.name.value = debt.name;
         form.elements.period.value = debt.period;
         form.elements.category.value = debt.category;
@@ -230,6 +243,7 @@ function openDebtDialog(debt) {
       fillHouseChoices(debt);
       fillClosing(form, debt);
       ownersBlock.fill(debt ? ownersById[debt.id] : null);
+      box3Field.fill(box3Marks, debt?.id);
     },
   });
 }
@@ -265,6 +279,7 @@ function submitDebt() {
     house_id: ['Mortgage', 'Loan'].includes(category) ? form.elements.house_id.value : '',
     opening_date: form.elements.opening_date.value,
     opening_amount: form.elements.opening_amount.value,
+    note: form.elements.note.value,
     closing: {
       date: form.elements.closing_date.value,
       amount: form.elements.closing_amount.value,
@@ -301,8 +316,8 @@ function submitDebt() {
         input.confirm_undo = true;
       }
       return editingDebt
-        ? invoke('update_debt', { debtId: editingDebt.id, input, owners: ownersBlock.read() })
-        : invoke('create_debt', { input, owners: ownersBlock.read() });
+        ? invoke('update_debt', { debtId: editingDebt.id, input, owners: ownersBlock.read(), ...box3Field.args() })
+        : invoke('create_debt', { input, owners: ownersBlock.read(), ...box3Field.args() });
     },
   });
 }
@@ -380,6 +395,9 @@ function deleteStatement(statement) {
 
 export function initDebtsOverview({ onChanged: callback }) {
   onChanged = callback;
+  activeOnly = initActiveOnly({ button: 'debt-active-only', list: 'debt-list', note: 'debt-none-active' });
+  // The quick search shows a row that the button hides (CSD-039 REQ-11).
+  onReveal('debt', () => activeOnly.off());
   $('debt-add').addEventListener('click', () => openDebtDialog(null));
   $('debt-add-first').addEventListener('click', () => openDebtDialog(null));
   submitOnce($('debt-form'), submitDebt);

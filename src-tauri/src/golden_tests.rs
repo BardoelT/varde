@@ -168,7 +168,7 @@ fn add_budgets(app: &Harness, categories: &Value) {
 fn add_income(app: &Harness) {
     let monthly = app.ok(
         "create_job",
-        json!({ "input": { "employer": "Example Employer", "title": "Engineer", "start_date": "01/01/2024" } }),
+        json!({ "input": { "employer": "Example Employer", "title": "Engineer", "start_date": "01/01/2024", "note": "Example contract of 36 hours a week" } }),
     );
     let yearly = app.ok(
         "create_job",
@@ -201,7 +201,7 @@ fn add_income(app: &Harness) {
 fn add_investments(app: &Harness) {
     let brokerage = app.ok(
         "create_investment_account",
-        json!({ "input": { "name": "Example Brokerage", "period": "Monthly" } }),
+        json!({ "input": { "name": "Example Brokerage", "period": "Monthly", "note": "Example index funds only" } }),
     );
     let pension = app.ok(
         "create_investment_account",
@@ -228,7 +228,7 @@ fn add_investments(app: &Harness) {
 fn add_bank_accounts(app: &Harness) {
     let current = app.ok(
         "create_bank_account",
-        json!({ "input": { "name": "Example Current Account", "period": "Monthly" } }),
+        json!({ "input": { "name": "Example Current Account", "period": "Monthly", "note": "Example account for daily costs" } }),
     );
     let savings = app.ok(
         "create_bank_account",
@@ -282,7 +282,7 @@ fn add_expenses(app: &Harness) {
 fn add_houses_and_debts(app: &Harness) {
     let sold = app.ok(
         "create_house",
-        json!({ "input": { "name": "Example House", "period": "Monthly", "purchase_date": "15/03/2024", "purchase_amount": "250000.00" } }),
+        json!({ "input": { "name": "Example House", "period": "Monthly", "purchase_date": "15/03/2024", "purchase_amount": "250000.00", "note": "Example house with a garden" } }),
     );
     let held = app.ok(
         "create_house",
@@ -313,7 +313,7 @@ fn add_houses_and_debts(app: &Harness) {
     );
     let student = app.ok(
         "create_debt",
-        json!({ "input": { "opening_date": "01/01/2000", "opening_amount": "8000.00", "name": "Example Student Loan", "period": "Yearly", "category": "Other" } }),
+        json!({ "input": { "opening_date": "01/01/2000", "opening_amount": "8000.00", "name": "Example Student Loan", "period": "Yearly", "note": "Example loan with a low interest rate", "category": "Other" } }),
     );
     for (debt, period, balance) in [
         (&mortgage, "2025-12", "150000.00"),
@@ -347,6 +347,7 @@ fn add_houses_and_debts(app: &Harness) {
 }
 
 /// Every read command the UI calls, in a fixed order.
+#[allow(clippy::too_many_lines, reason = "a flat list of every read")]
 pub(crate) fn read_everything(app: &Harness) -> Value {
     let reads = [
         "project_status",
@@ -400,6 +401,32 @@ pub(crate) fn read_everything(app: &Harness) -> Value {
             app.ok("transaction_spending_shares", json!({ "period": period })),
         );
     }
+    // The peek behind a transaction count (CSD-032 REQ-39): the first rule and
+    // category that have transactions. The keys sort late, so the placeholder
+    // ids of the other reads keep their numbers.
+    for (key, command, list, argument) in [
+        (
+            "transaction_peek_rule",
+            "list_rule_transactions",
+            "list_transaction_rules",
+            "ruleId",
+        ),
+        (
+            "transaction_peek_category",
+            "list_category_transactions",
+            "list_transaction_categories",
+            "categoryId",
+        ),
+    ] {
+        let id = out[list]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["transaction_count"] != 0)
+            .unwrap()["id"]
+            .clone();
+        out.insert(key.to_owned(), app.ok(command, json!({ argument: id })));
+    }
     // Quick search (CSD-039): three queries over the example project, one with
     // an expanded kind.
     for (key, args) in [
@@ -415,6 +442,24 @@ pub(crate) fn read_everything(app: &Harness) -> Value {
     ] {
         out.insert(key.to_owned(), app.ok("search", args));
     }
+    // The box 3 table (CSD-044), read while on and turned off again, so the
+    // project file stays as it was.
+    out.insert(
+        "box3_example".to_owned(),
+        app.ok(
+            "set_box3_settings",
+            json!({ "enabled": true, "partner": true }),
+        ),
+    );
+    app.ok(
+        "set_box3_settings",
+        json!({ "enabled": false, "partner": true }),
+    );
+    out.insert(
+        "get_box3_marks".to_owned(),
+        app.ok("get_box3_marks", json!({})),
+    );
+    out.insert("get_box3".to_owned(), app.ok("get_box3", json!({})));
     Value::Object(out)
 }
 

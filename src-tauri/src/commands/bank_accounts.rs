@@ -60,6 +60,7 @@ pub fn create_bank_account(
     state: State<'_, AppState>,
     input: BankAccountInput,
     owners: Option<Vec<OwnerInput>>,
+    box3: Option<bool>,
     preferences: State<'_, Preferences>,
 ) -> Result<BankAccount, AppError> {
     let mut project = state.edit(StepLabel::add(Record::BankAccount))?;
@@ -71,6 +72,11 @@ pub fn create_bank_account(
     )?;
     let account = project.bank_accounts_mut().create_account(&input)?;
     save_owners(&mut project, ItemKind::BankAccount, account.id, owners);
+    if let Some(flag) = box3 {
+        project
+            .bank_accounts_mut()
+            .set_exclude_box3(account.id, flag)?;
+    }
     Ok(account)
 }
 
@@ -80,6 +86,7 @@ pub fn update_bank_account(
     account_id: String,
     input: BankAccountInput,
     owners: Option<Vec<OwnerInput>>,
+    box3: Option<bool>,
     preferences: State<'_, Preferences>,
 ) -> Result<BankAccount, AppError> {
     let mut project = state.edit(StepLabel::edit(Record::BankAccount))?;
@@ -93,6 +100,11 @@ pub fn update_bank_account(
         .bank_accounts_mut()
         .update_account(BankAccountId::parse(&account_id)?, &input)?;
     save_owners(&mut project, ItemKind::BankAccount, account.id, owners);
+    if let Some(flag) = box3 {
+        project
+            .bank_accounts_mut()
+            .set_exclude_box3(account.id, flag)?;
+    }
     Ok(account)
 }
 

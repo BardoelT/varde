@@ -33,6 +33,7 @@ fn one_of_each() -> ProjectData {
     let job = data
         .income
         .create_job(&JobInput {
+            note: None,
             employer: "Example Employer".into(),
             title: Some("Engineer".into()),
             start_date: Some("01/01/2024".into()),
@@ -50,6 +51,7 @@ fn one_of_each() -> ProjectData {
     let invest = data
         .investments
         .create_account(&InvestmentAccountInput {
+            note: None,
             name: "Example Broker".into(),
             period: None,
         })
@@ -66,6 +68,7 @@ fn one_of_each() -> ProjectData {
     let bank = data
         .bank_accounts
         .create_account(&BankAccountInput {
+            note: None,
             name: "Example Savings".into(),
             period: None,
         })
@@ -81,6 +84,7 @@ fn one_of_each() -> ProjectData {
     let house = data
         .houses
         .create_house(&HouseInput {
+            note: None,
             name: "Example House".into(),
             period: None,
             purchase_date: Some("15/03/2024".into()),
@@ -332,6 +336,7 @@ fn test_csd039_ac_8_1_a_sold_house_has_a_status() {
     let mut data = ProjectData::default();
     data.houses
         .create_house(&HouseInput {
+            note: None,
             name: "Example House".into(),
             period: None,
             purchase_date: Some("15/03/2024".into()),

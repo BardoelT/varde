@@ -58,6 +58,7 @@ export default {
   'Account': 'Rekening',
   'Balance': 'Saldo',
   'Note': 'Notitie',
+  'A note can be up to 2000 characters.': 'Een notitie mag maximaal 2000 tekens bevatten.',
   'Investments per year': 'Beleggingen per jaar',
   'No balances yet. The chart appears once there is a balance.': 'Nog geen saldi. De grafiek verschijnt zodra er een saldo is.',
   'No bank accounts yet. Add your first bank account to start tracking its balance.': 'Nog geen bankrekeningen. Voeg je eerste bankrekening toe om het saldo bij te houden.',

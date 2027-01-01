@@ -35,6 +35,7 @@ fn add_cash(data: &mut ProjectData, kind: &str, entries: &[(&str, &str)]) {
     let id = data
         .bank_accounts
         .create_account(&BankInput {
+            note: None,
             name: "Example Bank".to_owned(),
             period: Some(kind.to_owned()),
         })
@@ -56,6 +57,7 @@ fn add_investment(data: &mut ProjectData, at: &str, balance: &str) {
     let id = data
         .investments
         .create_account(&InvestmentInput {
+            note: None,
             name: "Example Brokerage".to_owned(),
             period: Some("Yearly".to_owned()),
         })

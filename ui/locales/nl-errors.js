@@ -156,6 +156,7 @@ export default {
   'code:JOB_OWNER_NOT_ADULT': 'Een baan kan alleen van een volwassene zijn.',
   'code:PENSION_SAVING_AMOUNT_INVALID': 'Vul een bedrag boven 0 in.',
   'code:PENSION_SAVING_DATE_INVALID': 'Vul de datum in als dd/mm/jjjj.',
+  'code:RECORD_NOTE_TOO_LONG': 'Houd de notitie onder de 2.000 tekens.',
   'code:PENSION_SAVING_NOTE_TOO_LONG': 'Houd de notitie onder de 2.000 tekens.',
   'code:PENSION_SAVING_OWNER_NOT_ADULT': 'Pensioeninleg kan alleen van een volwassene zijn.',
   'code:PENSION_SAVING_NOT_FOUND': 'Die pensioeninleg bestaat niet.',

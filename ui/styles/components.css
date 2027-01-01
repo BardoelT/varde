@@ -187,6 +187,10 @@
   padding: 11px 20px;
 }
 .job-name { font-size: 14px; font-weight: 600; }
+/* The note of a house, debt, account or job: on its own line, only while the item is open (CSD-045 REQ-3). */
+.item-note { display: none; }
+.section[data-view="item"] .job-row { flex-wrap: wrap; }
+.section[data-view="item"] .item-note { display: block; order: 1; flex-basis: 100%; font-size: 13px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 .badge { display: inline-block; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; font-size: 11px; color: var(--muted); }
 .debt-choice { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-weight: 400; }
 .settle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--border); }
@@ -372,6 +376,10 @@ dialog.wide form { display: flex; flex-direction: column; min-height: 0; flex: 1
 .table-wrap.in-dialog.suggest-wrap { flex: 1 1 0; min-height: 120px; overflow: auto; }
 .suggest-wrap thead th { position: sticky; top: 0; z-index: 1; background: var(--card-bg); }
 .suggest-wrap input[type="text"] { width: 100%; font: inherit; }
+/* The peek is only as tall as its rows need, up to the window; then the table scrolls (CSD-032 REQ-39). */
+#transaction-peek-dialog[open] { height: fit-content; max-height: min(1000px, calc(100vh - 96px)); }
+#transaction-peek-dialog .table-wrap.in-dialog.suggest-wrap { flex: 0 1 auto; min-height: 0; }
+.peek-count { margin-bottom: 12px; font-size: 13px; color: var(--muted); }
 .row-error { display: block; margin-top: 3px; font-size: 12px; color: var(--negative); }
 .dialog-note { margin-right: auto; align-self: center; font-size: 13px; color: var(--muted); }
 
@@ -549,3 +557,8 @@ button.dp-title:hover { background: var(--bg); }
 
 .household-total th, .household-total td { font-weight: 700; border-top: 1px solid var(--border); }
 .data-table td.unavailable { color: var(--muted); font-size: 12px; white-space: normal; }
+
+/* A checkbox of a form, such as the box 3 choice (CSD-044). */
+.check-field { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 12px; }
+#box3-rows .group-row th { font-weight: 700; color: var(--muted); text-align: left; padding-left: 36px; }
+#box3-rows .badge { margin-left: 8px; }

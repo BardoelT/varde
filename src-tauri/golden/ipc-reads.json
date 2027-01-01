@@ -1,4 +1,145 @@
 {
+  "box3_example": {
+    "enabled": true,
+    "offered": true,
+    "partner": false,
+    "partner_offered": false,
+    "years": [
+      {
+        "allowance": "60280.00",
+        "assets": [
+          {
+            "amount": "2500.50",
+            "kind": "bank_account",
+            "name": "Example Current Account"
+          },
+          {
+            "amount": "1000.00",
+            "kind": "bank_account",
+            "name": "Example Savings"
+          },
+          {
+            "amount": "100.00",
+            "kind": "bank_account",
+            "name": "Example Old Bank"
+          },
+          {
+            "amount": "12000.00",
+            "kind": "investment",
+            "name": "Example Brokerage"
+          },
+          {
+            "amount": "6000.00",
+            "kind": "investment",
+            "name": "Example Pension"
+          }
+        ],
+        "debts": [
+          {
+            "amount": "7000.00",
+            "kind": "debt",
+            "name": "Example Student Loan"
+          }
+        ],
+        "deducted": "3100.00",
+        "left_out": [
+          {
+            "amount": "110000.00",
+            "kind": "house",
+            "name": "Example Lodge",
+            "reason": "own_home"
+          }
+        ],
+        "provisional": true,
+        "room": "41779.50",
+        "threshold": "3900.00",
+        "wealth": "18500.50",
+        "year": 2027
+      },
+      {
+        "allowance": "59357.00",
+        "assets": [
+          {
+            "amount": "2000.00",
+            "kind": "bank_account",
+            "name": "Example Current Account"
+          },
+          {
+            "amount": "1000.00",
+            "kind": "bank_account",
+            "name": "Example Savings"
+          },
+          {
+            "amount": "10000.00",
+            "kind": "investment",
+            "name": "Example Brokerage"
+          },
+          {
+            "amount": "6000.00",
+            "kind": "investment",
+            "name": "Example Pension"
+          }
+        ],
+        "debts": [
+          {
+            "amount": "8000.00",
+            "kind": "debt",
+            "name": "Example Student Loan"
+          }
+        ],
+        "deducted": "4200.00",
+        "left_out": [
+          {
+            "amount": "260000.00",
+            "kind": "house",
+            "name": "Example House",
+            "reason": "own_home"
+          },
+          {
+            "amount": "105000.00",
+            "kind": "house",
+            "name": "Example Lodge",
+            "reason": "own_home"
+          },
+          {
+            "amount": "150000.00",
+            "kind": "debt",
+            "name": "Example Mortgage",
+            "reason": "own_home_debt"
+          }
+        ],
+        "provisional": false,
+        "room": "44557.00",
+        "threshold": "3800.00",
+        "wealth": "14800.00",
+        "year": 2026
+      },
+      {
+        "allowance": "57684.00",
+        "assets": [
+          {
+            "amount": "5000.00",
+            "kind": "investment",
+            "name": "Example Pension"
+          }
+        ],
+        "debts": [
+          {
+            "amount": "400.00",
+            "kind": "bank_account",
+            "name": "Example Savings"
+          }
+        ],
+        "deducted": "0.00",
+        "left_out": [],
+        "provisional": false,
+        "room": "52684.00",
+        "threshold": "3800.00",
+        "wealth": "5000.00",
+        "year": 2025
+      }
+    ]
+  },
   "get_bank_insights": {
     "axis": {
       "ticks": [
@@ -563,6 +704,18 @@
         "year": 2027
       }
     ]
+  },
+  "get_box3": {
+    "enabled": false,
+    "offered": true,
+    "partner": false,
+    "partner_offered": false,
+    "years": []
+  },
+  "get_box3_marks": {
+    "excluded": [],
+    "second_homes": [],
+    "shown": false
   },
   "get_categorisation_summary": {
     "categorized": 3,
@@ -3275,6 +3428,7 @@
         "latest_balance": "2500.50",
         "latest_period": "2026-08",
         "name": "Example Current Account",
+        "note": "Example account for daily costs",
         "period": "Monthly"
       },
       {
@@ -3467,6 +3621,7 @@
   "list_debts": {
     "debts": [
       {
+        "active": false,
         "category": "Loan",
         "colour_slot": 1,
         "house_id": "id-6",
@@ -3488,6 +3643,7 @@
         "statement_count": 2
       },
       {
+        "active": false,
         "category": "Mortgage",
         "colour_slot": 0,
         "house_id": "id-6",
@@ -3509,6 +3665,7 @@
         "statement_count": 3
       },
       {
+        "active": true,
         "category": "Other",
         "colour_slot": 2,
         "house_name": null,
@@ -3516,6 +3673,7 @@
         "latest_balance": "7000.00",
         "latest_period": "2026",
         "name": "Example Student Loan",
+        "note": "Example loan with a low interest rate",
         "opening_amount": "8000.00",
         "opening_date": "2000-01-01",
         "period": "Yearly",
@@ -3679,6 +3837,7 @@
   "list_houses": {
     "houses": [
       {
+        "active": false,
         "colour_slot": 0,
         "held": false,
         "id": "id-6",
@@ -3711,6 +3870,7 @@
           }
         ],
         "name": "Example House",
+        "note": "Example house with a garden",
         "period": "Monthly",
         "purchase_amount": "250000.00",
         "purchase_date": "2024-03-15",
@@ -3720,6 +3880,7 @@
         "valuation_count": 2
       },
       {
+        "active": true,
         "colour_slot": 1,
         "held": true,
         "id": "id-7",
@@ -3745,6 +3906,7 @@
         "latest_balance": "12000.00",
         "latest_period": "2026-08",
         "name": "Example Brokerage",
+        "note": "Example index funds only",
         "period": "Monthly",
         "statement_count": 3
       },
@@ -3813,6 +3975,7 @@
       "end_date": null,
       "entry_count": 4,
       "id": "id-9",
+      "note": "Example contract of 36 hours a week",
       "period": "Monthly",
       "start_date": "2024-01-01",
       "title": "Engineer"
@@ -4674,6 +4837,46 @@
         "total": 1
       }
     ]
+  },
+  "transaction_peek_category": {
+    "count": 1,
+    "rows": [
+      {
+        "account_id": "id-18",
+        "amount": "-45.10",
+        "category_id": "id-20",
+        "counterparty_iban": "NL00EXAM0000000002",
+        "counterparty_name": "Albert Heijn Example",
+        "date": "2026-10-29",
+        "description": "EXAMPLE TOWN 29-10-2026 10:02 Pas: 0001",
+        "id": "id-49",
+        "manual": false,
+        "own_account": "NL00EXAM0000000001",
+        "payment_method": "Betaalautomaat",
+        "reference": "REF0000002"
+      }
+    ],
+    "total": "-45.10"
+  },
+  "transaction_peek_rule": {
+    "count": 1,
+    "rows": [
+      {
+        "account_id": "id-18",
+        "amount": "-45.10",
+        "category_id": "id-20",
+        "counterparty_iban": "NL00EXAM0000000002",
+        "counterparty_name": "Albert Heijn Example",
+        "date": "2026-10-29",
+        "description": "EXAMPLE TOWN 29-10-2026 10:02 Pas: 0001",
+        "id": "id-49",
+        "manual": false,
+        "own_account": "NL00EXAM0000000001",
+        "payment_method": "Betaalautomaat",
+        "reference": "REF0000002"
+      }
+    ],
+    "total": "-45.10"
   },
   "transaction_spending_periods": {
     "months": [

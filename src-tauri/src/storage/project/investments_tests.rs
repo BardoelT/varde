@@ -9,6 +9,7 @@ fn account(project: &mut Project, name: &str, period: &str) -> crate::domain::In
     project
         .investments_mut()
         .create_account(&InvestmentAccountInput {
+            note: None,
             name: name.to_owned(),
             period: Some(period.to_owned()),
         })
@@ -46,7 +47,7 @@ fn test_csd005_ac_19_1_investments_survive_save_and_open_including_notes() {
     // The section sits next to income and settings; the version stays 1.
     let value: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(value["format_version"], 9);
+    assert_eq!(value["format_version"], 10);
     assert_eq!(
         value["investments"]["accounts"][0]["name"],
         "Example Pension"

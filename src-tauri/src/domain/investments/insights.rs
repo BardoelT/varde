@@ -77,18 +77,16 @@ impl Investments {
         series_years(totals.keys().copied(), today.year())
             .into_iter()
             .map(|year| {
-                let (net_deposits, capital_growth, closing_balance, statement_count) =
-                    totals.get(&year).map_or_else(
-                        || (Money::ZERO, Money::ZERO, Money::ZERO, 0),
-                        |total| {
-                            (
-                                total.net_deposits,
-                                total.capital_growth,
-                                total.closing_balance,
-                                total.statement_count,
-                            )
-                        },
-                    );
+                let (net_deposits, capital_growth, closing_balance, statement_count) = totals
+                    .get(&year)
+                    .map_or((Money::ZERO, Money::ZERO, Money::ZERO, 0), |total| {
+                        (
+                            total.net_deposits,
+                            total.capital_growth,
+                            total.closing_balance,
+                            total.statement_count,
+                        )
+                    });
                 let opening_balance = self.opening_balance(year);
                 let growth_percent =
                     growth_percent(self.growth_with_opening(year), opening_balance);

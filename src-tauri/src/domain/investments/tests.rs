@@ -77,6 +77,7 @@ fn account_with_august() -> (Investments, InvestmentAccountId) {
 
 fn input(name: &str, period: Option<&str>) -> InvestmentAccountInput {
     InvestmentAccountInput {
+        note: None,
         name: name.to_owned(),
         period: period.map(str::to_owned),
     }

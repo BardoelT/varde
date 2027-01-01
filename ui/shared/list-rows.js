@@ -71,13 +71,15 @@ export const recordActions = (options) => actions('td', 'row-actions', options);
  * latest amount and the edit and delete buttons. `reveal` is the key the quick search finds the row by;
  * `tag` (optional) is a node after the meta line, such as the "Share 50.00%" of a person filter.
  */
-export function accountRow({ name, meta, amount, edit, remove, reveal, tag = null, item = null }) {
+export function accountRow({ name, meta, amount, edit, remove, reveal, tag = null, item = null, active = true, note = '' }) {
   return h(
     'li',
-    { class: 'job-row', 'data-reveal': reveal, 'data-item': item },
+    { class: active ? 'job-row' : 'job-row inactive', 'data-reveal': reveal, 'data-item': item },
     item === null ? h('span', { class: 'job-name' }, name) : h('button', { type: 'button', class: 'job-name item-link', 'data-open-item': item }, name),
     h('span', { class: 'job-meta' }, meta, tag),
     amount,
+    // Shown only when the item is opened, on a line of its own below (CSD-045 REQ-3).
+    note ? h('p', { class: 'item-note' }, note) : null,
     actions('span', 'job-actions', { edit, remove }),
   );
 }

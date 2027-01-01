@@ -11,6 +11,12 @@ use super::money::Currency;
 pub struct Settings {
     /// The one currency of every amount in the project; a new project uses EUR.
     pub currency: Currency,
+    /// Whether the box 3 table is shown (CSD-044 REQ-1).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub box3: bool,
+    /// Set when two adults are not fiscal partners (CSD-044 REQ-2).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub box3_without_partner: bool,
 }
 
 impl Settings {

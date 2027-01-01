@@ -3,8 +3,8 @@ id: CSD-002
 title: Project file (save, open, new)
 status: approved
 owner: Thijs Bardoel
-version: 3.9
-last_updated: 23/12/2026
+version: 3.11
+last_updated: 01/01/2027
 related: [CSD-001, CSD-003, CSD-004, CSD-005, CSD-008, CSD-009, CSD-011, CSD-013, CSD-015, CSD-017, CSD-018, CSD-019, CSD-020, CSD-022, CSD-024, CSD-026, CSD-027, CSD-032, CSD-034, CSD-037, CSD-038, CSD-040, CSD-041]
 ---
 
@@ -349,7 +349,7 @@ Scenario Outline: The file cannot be opened
     | on a drive that is not mounted                       | PROJECT_OPEN_FAILED  |
     | in a folder that no longer exists                    | PROJECT_OPEN_FAILED  |
     | not a valid project file                             | PROJECT_INVALID_FILE |
-    | from a newer version of the app (format_version 9)   | PROJECT_FILE_NEWER   |
+    | from a newer version of the app (format_version 11)   | PROJECT_FILE_NEWER   |
 
 # @AC-11.2 (removed in v1.0): the notice is not repeated once the path is forgotten, see AC-12.2.
 ```
@@ -403,7 +403,7 @@ Scenario Outline: A file that exists but cannot be used keeps its path
   Examples:
     | problem                                            | code                 |
     | not a valid project file                           | PROJECT_INVALID_FILE |
-    | from a newer version of the app (format_version 9) | PROJECT_FILE_NEWER   |
+    | from a newer version of the app (format_version 11) | PROJECT_FILE_NEWER   |
 
 @AC-13.4
 Scenario Outline: A parent folder that is missing or unreadable keeps the path
@@ -475,7 +475,7 @@ The project file shall hold a `format_version` and the sections `income`, `inves
 Scenario: A saved empty project has every section
   Given a new project
   When the user saves it to "example-a.varde"
-  Then the file has "format_version" 9
+  Then the file has "format_version" 10
   And the file has the sections "income", "investments", "bank_accounts", "debts", "expenses", "houses", "people", "settings", "transactions", "transaction_accounts", "transaction_categories", "transaction_rules" and "budgets"
 ```
 
@@ -507,7 +507,7 @@ If the `format_version` of a project file is higher than the version the app und
 ```gherkin
 @AC-18.1
 Scenario: File from a newer app version is rejected with its own message
-  Given a project file with "format_version" 10 and the app understands version 9
+  Given a project file with "format_version" 11 and the app understands version 10
   And the app holds 1 job in memory
   When the user opens it
   Then an error with code "PROJECT_FILE_NEWER" is shown
@@ -890,12 +890,12 @@ Scenario: The copy fails
 ```
 
 **REQ-29: An older file has its own error** *(unwanted behaviour)*
-If the `format_version` of a project file is at least 1, lower than the version the app understands and not 4 (REQ-30), not 5 (REQ-37), not 6 (REQ-38), not 7 (REQ-39) and not 8 (REQ-41), then the app shall reject the file with the error code `PROJECT_FILE_OLDER`, whose message says that the file was made by an older version of the app and has to be upgraded first, and leave the in-memory project unchanged. A missing or zero version stays `PROJECT_INVALID_FILE` (REQ-18).
+If the `format_version` of a project file is at least 1, lower than the version the app understands and not 4 (REQ-30), not 5 (REQ-37), not 6 (REQ-38), not 7 (REQ-39) and not 8 (REQ-41) and not 9 (REQ-42), then the app shall reject the file with the error code `PROJECT_FILE_OLDER`, whose message says that the file was made by an older version of the app and has to be upgraded first, and leave the in-memory project unchanged. A missing or zero version stays `PROJECT_INVALID_FILE` (REQ-18).
 
 ```gherkin
 @AC-29.1
 Scenario Outline: An older file is refused with its own message
-  Given a project file with "format_version" <version> and the app understands version 9
+  Given a project file with "format_version" <version> and the app understands version 10
   And the app holds 1 job in memory
   When the user opens it
   Then an error with code "PROJECT_FILE_OLDER" is shown
@@ -921,11 +921,11 @@ Scenario: A version 4 file opens
   And "old.varde" is unchanged and the unsaved indicator is not shown
 
 @AC-30.2
-Scenario: The first save writes version 9
+Scenario: The first save writes version 10
   Given the project of AC-30.1 is open
   When the user saves it
   Then "old.varde.bak" is the original version 4 file
-  And "old.varde" has "format_version" 9 and the section "budgets"
+  And "old.varde" has "format_version" 10 and the section "budgets"
 
 @AC-30.3
 Scenario: A version 4 file with a budgets section
@@ -956,7 +956,7 @@ Scenario: The first save writes version 8
   Given the project of AC-37.1 is open
   When the user saves it
   Then "old.varde.bak" is the original version 5 file
-  And "old.varde" has "format_version" 9 and the "bank" "other" on the account
+  And "old.varde" has "format_version" 10 and the "bank" "other" on the account
 
 @AC-37.3
 Scenario: A version 5 file with a bank
@@ -987,7 +987,7 @@ Scenario: The first save writes version 8
   Given the project of AC-38.1 is open
   When the user saves it
   Then "old.varde.bak" is the original version 6 file
-  And "old.varde" has "format_version" 9 and the "colour_slot" of each job
+  And "old.varde" has "format_version" 10 and the "colour_slot" of each job
 
 @AC-38.3
 Scenario: A version 6 file with a colour slot
@@ -1283,7 +1283,7 @@ Scenario: The first save writes version 8
   Given the project of AC-39.1 is open
   When the user saves it
   Then "old.varde.bak" is the original version 7 file
-  And "old.varde" has "format_version" 9, the section "people" and the "owners" of the account
+  And "old.varde" has "format_version" 10, the section "people" and the "owners" of the account
 
 @AC-39.3
 Scenario: A version 7 file with people
@@ -1315,11 +1315,35 @@ Scenario: A version 8 file opens
   And "old.varde" is unchanged and the unsaved indicator is not shown
 
 @AC-41.2
-Scenario: The first save writes version 9
+Scenario: The first save writes version 10
   Given the project of AC-41.1 is open
   When the user saves it
   Then "old.varde.bak" is the original version 8 file
-  And "old.varde" has "format_version" 9
+  And "old.varde" has "format_version" 10
+```
+
+**REQ-42: A version 9 file is upgraded on opening** *(event-driven)*
+When the user opens a project file with `format_version` 9, the app shall open it as a version 10 project with box 3 turned off and no box 3 choice on any item (CSD-044), without changing the file on disk and without marking the project unsaved, and the next save shall write it as version 10 after the backup copy of REQ-28. A file below version 10 that has `box3`, `box3_without_partner`, `exclude_box3` or `second_home`, or a `note` on an account, house, debt or job, is invalid (REQ-17). Version 10 adds these as optional fields: the two settings, `exclude_box3` on a bank account, investment account or debt, and `second_home` on a house, each written only when true; and `note` on a bank account, investment account, debt, house or job (CSD-045), written only when not empty.
+
+```gherkin
+@AC-42.1
+Scenario: A version 9 file opens
+  Given a valid project file "old.varde" with "format_version" 9
+  When the user opens it
+  Then box 3 is off
+  And "old.varde" is unchanged and the unsaved indicator is not shown
+
+@AC-42.2
+Scenario: An older file with a box 3 field
+  Given a project file with "format_version" 9 and the setting "box3"
+  When the user opens it
+  Then an error with code "PROJECT_INVALID_FILE" is shown
+
+@AC-42.3
+Scenario: An older file with a note on an item
+  Given a project file with "format_version" 9 and a note on a house
+  When the user opens it
+  Then an error with code "PROJECT_INVALID_FILE" is shown
 ```
 
 ## 5. Interfaces and contracts
@@ -1406,6 +1430,8 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-7: (resolved 06/12/2026) Should a version 5 file be upgraded in the app on opening or by the script of REQ-20? In the app, as REQ-30 does for version 4 (REQ-37); the script is not changed.
 
 ## 9. Changelog
+- 3.11 (01/01/2027): version 10 also holds the notes of houses, debts, accounts and jobs (CSD-045): REQ-42 and new AC-42.3. Approved by the owner.
+- 3.10 (31/12/2026): `format_version` 10 adds the box 3 choices (CSD-044, GitHub issue 145): new REQ-42, and the upgrade chain and newer-file examples move up one version; approved by the owner.
 - 3.9 (23/12/2026): `format_version` 9 adds pension savings (CSD-040, GitHub issue 125): new REQ-41, and the upgrade chain and newer-file examples move up one version. Back to `draft` until re-approved.
 - 3.8 (20/12/2026): The project file has `format_version` 8: a `people` section and owners on accounts, investment accounts, houses, debts and jobs (CSD-041, GitHub issue 18). A version 7 file is upgraded in the app on opening (new REQ-39), the household is validated (new REQ-40), and the examples of newer and older files move up by one version. Back to `draft` until re-approved.
 - 3.7 (11/12/2026): The project file has `format_version` 7: every job has a required `colour_slot` (CSD-001 v2.3 REQ-33, for the per-job income chart of CSD-006 v1.5, GitHub issue 107). A version 6 file is upgraded in the app on opening, the jobs getting slots in start order (new REQ-38, AC-38.1 to AC-38.4; REQ-29, REQ-30, REQ-37 and section 5 follow); the examples of a newer file are version 8. `examples/example.varde` is regenerated (REQ-21). Back to `draft` until re-approved.

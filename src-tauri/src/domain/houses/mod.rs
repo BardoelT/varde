@@ -75,6 +75,8 @@ impl Houses {
             purchase_date: valid.purchase_date,
             purchase_amount: valid.purchase_amount,
             sale: valid.sale,
+            second_home: false,
+            note: valid.note.unwrap_or_default(),
         };
         self.houses.push(house.clone());
         Ok(house)
@@ -102,6 +104,9 @@ impl Houses {
         updated.purchase_date = valid.purchase_date;
         updated.purchase_amount = valid.purchase_amount;
         updated.sale = valid.sale;
+        if let Some(note) = valid.note {
+            updated.note = note;
+        }
         if self
             .valuations
             .iter()
@@ -111,6 +116,15 @@ impl Houses {
         }
         *self.account_mut(id)? = updated.clone();
         Ok(updated)
+    }
+
+    /// Marks a house as a second home or an own home (CSD-044 REQ-3).
+    ///
+    /// # Errors
+    /// Returns `HouseNotFound`.
+    pub fn set_second_home(&mut self, id: HouseId, flag: bool) -> Result<(), DomainError> {
+        self.account_mut(id)?.second_home = flag;
+        Ok(())
     }
 
     /// Removes a house and all its valuations (REQ-6). Only

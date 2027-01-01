@@ -64,6 +64,9 @@ pub struct AccountInput {
     /// `None` means Monthly when creating and "unchanged" when editing.
     #[serde(default)]
     pub period: Option<String>,
+    /// `None` means empty when creating and "unchanged" when editing.
+    #[serde(default)]
+    pub note: Option<String>,
 }
 
 /// A trimmed, non-empty name and the period the user chose, if any.

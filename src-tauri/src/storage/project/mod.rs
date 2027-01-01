@@ -569,6 +569,8 @@ mod ac_tests_csd013;
 #[cfg(test)]
 mod bank_accounts_tests;
 #[cfg(test)]
+mod box3_tests;
+#[cfg(test)]
 mod budgets_tests;
 #[cfg(test)]
 mod debts_tests;
@@ -584,6 +586,8 @@ mod houses_tests;
 mod investments_tests;
 #[cfg(test)]
 mod job_slots_tests;
+#[cfg(test)]
+mod notes_tests;
 #[cfg(test)]
 mod opening_tests;
 #[cfg(test)]

@@ -3,8 +3,8 @@ id: CSD-005
 title: Investments
 status: approved
 owner: Thijs Bardoel
-version: 2.4
-last_updated: 23/12/2026
+version: 2.5
+last_updated: 01/01/2027
 related: [CSD-000, CSD-001, CSD-002, CSD-003, CSD-007, CSD-025, CSD-035, CSD-041]
 ---
 
@@ -36,7 +36,7 @@ The app tracks wealth but has no view of what the user has invested. This capabi
 - NG-5: Negative balances, such as margin debt.
 - NG-6: A currency per account. All amounts are in the project currency (CSD-003).
 - NG-7: Aligning the latest balances of different accounts to one date, or estimating a balance for a period without a statement.
-- NG-8: A note on the account itself, an account type and an institution name.
+- NG-8: An account type and an institution name. (A note on the account is CSD-045.)
 - NG-9: Import of statements (PDF, CSV, broker export).
 - NG-10: Rich text or attachments in notes.
 - NG-11: Moving a statement to another account. Only the period of a statement can change (REQ-28).
@@ -1308,6 +1308,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-4: (resolved 03/11/2026) The Insights series of CSD-007 runs from the earliest year with a statement to the later of the current year and the latest year with a statement, so a statement after the current year gets a slot, and spans at most 50 years back from its last year. A statement older than that gets no slot but still counts in the yearly totals of REQ-26 and in every total and ratio (CSD-007 REQ-2).
 
 ## 9. Changelog
+- 2.5 (01/01/2027): an item can have a note (CSD-045, GitHub issue 68): NG-8 no longer excludes it. Approved by the owner.
 - 2.4 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 2.3 (20/12/2026): Household (CSD-041, GitHub issue 18): investment accounts have owner shares (new REQ-31) and the page follows the person filter (new REQ-32). Back to `draft` until re-approved.
 - 2.2 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.

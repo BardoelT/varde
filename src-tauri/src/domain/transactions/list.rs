@@ -2,9 +2,10 @@
 
 use serde::Serialize;
 
+use crate::domain::error::DomainError;
 use crate::domain::money::Money;
 
-use super::{Transaction, TransactionFilter, TransactionId, Transactions};
+use super::{CategoryId, RuleId, Transaction, TransactionFilter, TransactionId, Transactions};
 
 /// The most rows one answer holds, a bound on what the frontend can ask for.
 pub const MAX_ROWS: usize = 20_000;
@@ -61,11 +62,19 @@ impl Transactions {
         manual_only: bool,
         limit: usize,
     ) -> TransactionList {
+        self.newest_first(limit, |transaction| {
+            passes(transaction, filter, manual_only)
+        })
+    }
+
+    /// The transactions that `keep` accepts, in the order and cut of
+    /// [`Transactions::list_filtered`].
+    fn newest_first(&self, limit: usize, keep: impl Fn(&Transaction) -> bool) -> TransactionList {
         let mut matches: Vec<(usize, &Transaction)> = self
             .transactions()
             .iter()
             .enumerate()
-            .filter(|(_, transaction)| passes(transaction, filter, manual_only))
+            .filter(|(_, transaction)| keep(transaction))
             .collect();
         matches.sort_by(|(left_index, left), (right_index, right)| {
             right.date.cmp(&left.date).then(right_index.cmp(left_index))
@@ -79,5 +88,40 @@ impl Transactions {
             .map(|(_, transaction)| transaction.clone())
             .collect();
         TransactionList { rows, count, total }
+    }
+
+    /// Every transaction of a category, set by a rule or by hand: what the
+    /// count of the category covers (REQ-39).
+    ///
+    /// # Errors
+    /// Returns `TransactionCategoryNotFound`.
+    pub fn category_transactions(
+        &self,
+        id: CategoryId,
+        limit: usize,
+    ) -> Result<TransactionList, DomainError> {
+        if !self.categories().iter().any(|category| category.id == id) {
+            return Err(DomainError::TransactionCategoryNotFound);
+        }
+        Ok(self.newest_first(limit, |transaction| transaction.category_id == Some(id)))
+    }
+
+    /// The transactions that the count of a rule covers: not manual, with this
+    /// rule as the first that matches (REQ-27, REQ-39).
+    ///
+    /// # Errors
+    /// Returns `TransactionRuleNotFound`.
+    pub fn rule_transactions(
+        &self,
+        id: RuleId,
+        limit: usize,
+    ) -> Result<TransactionList, DomainError> {
+        let index = self
+            .rules()
+            .iter()
+            .position(|rule| rule.id == id)
+            .ok_or(DomainError::TransactionRuleNotFound)?;
+        let matching = self.first_matched_by(index);
+        Ok(self.newest_first(limit, |transaction| matching.contains(&transaction.id)))
     }
 }

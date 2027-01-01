@@ -3,8 +3,8 @@ id: CSD-015
 title: Houses
 status: approved
 owner: Thijs Bardoel
-version: 2.3
-last_updated: 20/12/2026
+version: 2.5
+last_updated: 01/01/2027
 related: [CSD-000, CSD-002, CSD-003, CSD-009, CSD-011, CSD-016, CSD-019, CSD-020, CSD-026, CSD-035, CSD-041]
 ---
 
@@ -30,7 +30,7 @@ The app tracks bank accounts, investments and debts, but has no view of the hous
 
 ### 2.2 Non-goals
 - NG-1: Depreciation, appreciation rates and any forecast of a value. (The purchase price is part of the purchase of CSD-019.)
-- NG-2: Any kind of property other than a house (a car, land, a business), a house type, an address and other details of the house: a name is the only identifier. Every record of this capability is a house.
+- NG-2: Any kind of property other than a house (a car, land, a business), a house type, an address and other details of the house: a name is the only identifier. Every record of this capability is a house. (A note on the house is CSD-045.)
 - NG-3: (removed in v0.5) A debt linked to a house is now CSD-020.
 - NG-4: Netting the houses against debts, bank accounts and investments on the Houses page, and integration with the dashboard (CSD-004). The integration with net worth is specified in CSD-017.
 - NG-5: Data fetched from a valuation service, and import of valuations (CSV, PDF).
@@ -1055,6 +1055,27 @@ Scenario: No share, not listed
   Then it is not listed
 ```
 
+**REQ-31: Active only** *(optional feature)*
+Where a house of the Houses overview is inactive, the app shall offer a button "Active only" next to "Add house", with the behaviour of CSD-011 REQ-37. A house is inactive if its sell date is today or earlier; Rust decides it. The button changes the list only, and with every house hidden the list shall read "No active houses.".
+
+```gherkin
+@AC-31.1
+Scenario Outline: Which houses are inactive on 15/09/2026
+  Given a house with <state>
+  Then it is <result>
+  Examples:
+    | state                     | result   |
+    | no sale                   | active   |
+    | a sell date of 15/09/2026 | inactive |
+    | a sell date of 16/09/2026 | active   |
+
+@AC-31.2
+Scenario: The button hides sold houses
+  Given the houses "Example Home" (held) and "Example House" (sold in the past)
+  When the user turns on "Active only"
+  Then the list shows "Example Home" only and the total value is unchanged
+```
+
 ## 5. Interfaces and contracts
 
 Periods: a monthly valuation has period `YYYY-MM` and a yearly one `YYYY`, everywhere (UI, commands, project file). There is no lower or upper bound on a period. Months are shown to the user as `YYYY-MM` (CSD-000 CON-7).
@@ -1122,6 +1143,8 @@ None open. (OQ-1, the position in the left pane, is settled by REQ-26 and CSD-02
 - OQ-2: (resolved 03/11/2026) The sale fields keep the names `sell_date` and `sell_amount` in the data model, IPC and the project file (section 5, CSD-002, CSD-019).
 
 ## 9. Changelog
+- 2.5 (01/01/2027): an item can have a note (CSD-045, GitHub issue 68): NG-2 no longer excludes it. Approved by the owner.
+- 2.4 (30/12/2026): A button "Active only" hides sold houses from the Houses list (new REQ-31, AC-31.1, AC-31.2); the rows of `list_houses` carry `active`. GitHub issue 124 and the grill-me interview of 30/12/2026; approved by the owner.
 - 2.3 (20/12/2026): Household (CSD-041, GitHub issue 18): houses have owner shares (new REQ-29) and the page follows the person filter (new REQ-30). Back to `draft` until re-approved.
 - 2.2 (18/11/2026): The Overview tab is split into one tab per panel and removed; CSD-035 (Page tabs) governs the tabs of this page (GitHub issue 73). No other change. Back to `draft` until re-approved.
 - 2.1 (04/11/2026): Wording follows the UI; no behaviour change: period field label and placeholder (AC-16.1, AC-16.2), amounts grouped as in CSD-022 AC-10.1 and the table dash written as "—" (AC-21.2, AC-21.3, AC-21.8, AC-22.2). Back to `draft` until re-approved.

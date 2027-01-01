@@ -6,6 +6,7 @@
 
 use crate::domain::money::Money;
 use serde::{Deserialize, Serialize};
+use time::Date;
 
 use crate::domain::debts::{
     ClosingInput, Debt, DebtCategory, DebtId, DebtInput, DebtSummary, Debts, OpenDebt, Outcome,
@@ -427,6 +428,8 @@ pub struct HouseRow {
     pub summary: HouseSummary,
     /// The debts linked to the house.
     pub linked_debts: Vec<LinkedDebt>,
+    /// Whether the house is not sold as of today (CSD-015 REQ-31).
+    pub active: bool,
 }
 
 /// The houses overview with the linked debts of each house.
@@ -447,6 +450,8 @@ pub struct DebtRow {
     pub summary: DebtSummary,
     /// Name of the linked house, `None` when the debt is not linked.
     pub house_name: Option<String>,
+    /// Whether the debt is still running as of today (CSD-011 REQ-37).
+    pub active: bool,
 }
 
 /// The debts overview with the house of each debt.
@@ -460,7 +465,7 @@ pub struct DebtsView {
 
 /// The houses overview (CSD-015 REQ-17) with the debts linked to each house.
 #[must_use]
-pub fn houses_view(houses: &Houses, debts: &Debts) -> HousesView {
+pub fn houses_view(houses: &Houses, debts: &Debts, today: Date) -> HousesView {
     let overview = houses.overview();
     let summaries = debts.overview().debts;
     let rows = overview
@@ -478,9 +483,14 @@ pub fn houses_view(houses: &Houses, debts: &Debts) -> HousesView {
                     settlement: row.debt.settlement().cloned(),
                 })
                 .collect();
+            let active = summary
+                .house
+                .sale
+                .is_none_or(|sale| sale.date.date() > today);
             HouseRow {
                 summary,
                 linked_debts,
+                active,
             }
         })
         .collect();
@@ -492,7 +502,7 @@ pub fn houses_view(houses: &Houses, debts: &Debts) -> HousesView {
 
 /// The debts overview (CSD-011 REQ-17) with the name of each linked house.
 #[must_use]
-pub fn debts_view(debts: &Debts, houses: &Houses) -> DebtsView {
+pub fn debts_view(debts: &Debts, houses: &Houses, today: Date) -> DebtsView {
     let overview = debts.overview();
     let rows = overview
         .debts
@@ -503,9 +513,15 @@ pub fn debts_view(debts: &Debts, houses: &Houses) -> DebtsView {
                 .house_id()
                 .and_then(|id| houses.get(id))
                 .map(|house| house.name.clone());
+            // A closing counts from its date; without one, a balance of 0.00 ends the debt.
+            let active = summary
+                .debt
+                .settlement()
+                .map_or(!summary.repaid, |closing| closing.date.date() > today);
             DebtRow {
                 summary,
                 house_name,
+                active,
             }
         })
         .collect();

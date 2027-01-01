@@ -598,6 +598,9 @@ pub enum DomainError {
     /// Reported as: "Keep the note to 2,000 characters."
     #[error("Keep the note to 2,000 characters.")]
     PensionSavingNoteTooLong,
+    /// Reported as: "Keep the note to 2,000 characters."
+    #[error("Keep the note to 2,000 characters.")]
+    RecordNoteTooLong,
     /// Reported as: "A pension saving can only belong to an adult."
     #[error("A pension saving can only belong to an adult.")]
     PensionSavingOwnerNotAdult,
@@ -806,6 +809,7 @@ impl DomainError {
             Self::PensionSavingAmountInvalid => "PENSION_SAVING_AMOUNT_INVALID",
             Self::PensionSavingDateInvalid => "PENSION_SAVING_DATE_INVALID",
             Self::PensionSavingNoteTooLong => "PENSION_SAVING_NOTE_TOO_LONG",
+            Self::RecordNoteTooLong => "RECORD_NOTE_TOO_LONG",
             Self::PensionSavingOwnerNotAdult => "PENSION_SAVING_OWNER_NOT_ADULT",
             Self::PensionSavingNotFound => "PENSION_SAVING_NOT_FOUND",
             Self::PensionRatesUnavailable => "PENSION_RATES_UNAVAILABLE",

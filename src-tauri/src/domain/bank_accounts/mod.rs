@@ -25,6 +25,7 @@ pub use insights::BankInsights;
 pub use overview::BankOverview;
 pub use totals::BankYearlyTotal;
 
+use crate::domain::common::typed_record_note;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::common::{Note, Period};
@@ -48,6 +49,7 @@ impl BankAccounts {
     /// # Errors
     /// Returns the name errors of REQ-2 or `BankAccountPeriodUnsupported`.
     pub fn create_account(&mut self, input: &BankAccountInput) -> Result<BankAccount, DomainError> {
+        let note = typed_record_note(input.note.as_deref())?;
         let valid = series::validate_identity::<Self>(&input.name, input.period.as_deref())?;
         self.check_name_free(&valid.name, None)?;
         let account = BankAccount {
@@ -55,6 +57,8 @@ impl BankAccounts {
             name: valid.name,
             period: valid.period.unwrap_or_default(),
             colour_slot: series::next_colour_slot(self.accounts.iter().map(|a| a.colour_slot)),
+            exclude_box3: false,
+            note: note.unwrap_or_default(),
         };
         self.accounts.push(account.clone());
         Ok(account)
@@ -72,6 +76,7 @@ impl BankAccounts {
         id: BankAccountId,
         input: &BankAccountInput,
     ) -> Result<BankAccount, DomainError> {
+        let note = typed_record_note(input.note.as_deref())?;
         let valid = series::validate_identity::<Self>(&input.name, input.period.as_deref())?;
         let current = self.account(id)?.period;
         self.check_name_free(&valid.name, Some(id))?;
@@ -80,7 +85,19 @@ impl BankAccounts {
         let account = self.account_mut(id)?;
         account.name = valid.name;
         account.period = period;
+        if let Some(note) = note {
+            account.note = note;
+        }
         Ok(account.clone())
+    }
+
+    /// Leaves an item out of box 3, or counts it again (CSD-044 REQ-3).
+    ///
+    /// # Errors
+    /// Returns the not found error of the area.
+    pub fn set_exclude_box3(&mut self, id: BankAccountId, flag: bool) -> Result<(), DomainError> {
+        self.account_mut(id)?.exclude_box3 = flag;
+        Ok(())
     }
 
     /// Removes an account and all its entries (REQ-6).

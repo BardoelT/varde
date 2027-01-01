@@ -13,6 +13,7 @@ fn balance(text: &str) -> BankBalance {
 
 fn input(name: &str, period: &str) -> BankAccountInput {
     BankAccountInput {
+        note: None,
         name: name.to_owned(),
         period: Some(period.to_owned()),
     }
@@ -49,6 +50,7 @@ fn test_csd009_ac_1_1_an_account_is_monthly_by_default() {
     let mut banks = BankAccounts::default();
     let created = banks
         .create_account(&BankAccountInput {
+            note: None,
             name: "Example Current Account".to_owned(),
             period: None,
         })

@@ -5,7 +5,7 @@ use crate::domain::money::Money;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::common::Period;
-use crate::domain::common::{ColourSlot, PayPeriod};
+use crate::domain::common::{typed_record_note, ColourSlot, Note, PayPeriod};
 use crate::domain::common::{Id, IdKind};
 use crate::domain::error::DomainError;
 use crate::domain::series::{self, SeriesAccount};
@@ -48,6 +48,10 @@ pub struct House {
     pub purchase_amount: HouseValue,
     /// The sale, with its date and amount together or none (CSD-019 REQ-5).
     pub sale: Option<Sale>,
+    /// A second home counts for box 3; an own home does not (CSD-044 REQ-3).
+    pub second_home: bool,
+    /// Free text about it, empty when there is none (CSD-045).
+    pub note: Note,
 }
 
 /// The flat shape of a house in the project file and IPC. `flatten` does not
@@ -64,6 +68,10 @@ struct HouseRaw {
     purchase_amount: HouseValue,
     sell_date: Option<HouseDate>,
     sell_amount: Option<HouseValue>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    second_home: bool,
+    #[serde(default, skip_serializing_if = "Note::is_empty")]
+    note: Note,
 }
 
 impl TryFrom<HouseRaw> for House {
@@ -83,6 +91,8 @@ impl TryFrom<HouseRaw> for House {
             purchase_date: raw.purchase_date,
             purchase_amount: raw.purchase_amount,
             sale,
+            second_home: raw.second_home,
+            note: raw.note,
         })
     }
 }
@@ -98,6 +108,8 @@ impl From<House> for HouseRaw {
             purchase_amount: house.purchase_amount,
             sell_date: house.sale.map(|sale| sale.date),
             sell_amount: house.sale.map(|sale| sale.amount),
+            second_home: house.second_home,
+            note: house.note,
         }
     }
 }
@@ -180,6 +192,9 @@ pub struct HouseInput {
     /// Sale price.
     #[serde(default)]
     pub sell_amount: Option<String>,
+    /// `None` means empty when creating and "unchanged" when editing.
+    #[serde(default)]
+    pub note: Option<String>,
 }
 
 pub(super) struct ValidHouse {
@@ -188,6 +203,7 @@ pub(super) struct ValidHouse {
     pub(super) purchase_date: HouseDate,
     pub(super) purchase_amount: HouseValue,
     pub(super) sale: Option<Sale>,
+    pub(super) note: Option<Note>,
 }
 
 /// The text of an optional field, trimmed, `None` when empty.
@@ -222,7 +238,9 @@ impl HouseInput {
             }
             _ => return Err(DomainError::HouseSaleIncomplete),
         };
+        let note = typed_record_note(self.note.as_deref())?;
         Ok(ValidHouse {
+            note,
             name: identity.name,
             period: identity.period,
             purchase_date,

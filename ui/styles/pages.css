@@ -105,6 +105,9 @@
 
 /* Transactions (CSD-032) */
 .list-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; font-size: 13px; color: var(--muted); }
+/* The count above the Transactions list, with the button that clears its filters (CSD-032 REQ-38). */
+.list-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 20px; font-size: 13px; color: var(--muted); }
+.list-count[hidden] { display: none; }
 .table-select { max-width: 14em; font: inherit; }
 
 /* The choice between Yearly and Monthly of the transactions chart (CSD-033). */
@@ -200,18 +203,20 @@
 .see-all:hover, .back-link:hover { text-decoration: underline; }
 /* Yearly totals on a landing page: the newest five years. A year of Income can have a row per person below it,
    so there the older years carry a class and the rows are not counted. */
-.compact:not(#transactions-categories, #income-totals) tbody tr:nth-child(n + 6),
+.compact:not(table, #transactions-categories, #income-totals, #ratios-box3) tbody tr:nth-child(n + 6),
 .compact tr.older,
 .compact tr.full-only,
 .compact .col-filter,
 .compact tfoot,
 .compact .list-more,
+.compact .list-count,
 .compact .bulk-bar,
 .compact :is(#transaction-bulk-toggle, #transaction-manual-only, #budgets-suggest),
 .compact .budgets-header :is(.segmented, .month-nav, .summary-note) { display: none; }
 .budgets-table th[scope="row"] .job-meta { margin-left: 8px; font-weight: 400; }
 [id$="-totals"].compact:not(#income-totals, :has(tbody tr:nth-child(6))) .see-all,
-#income-totals.compact:not(:has(tr.older)) .see-all { display: none; }
+#income-totals.compact:not(:has(tr.older)) .see-all,
+#ratios-box3.compact:not(:has(tr.older)) .see-all { display: none; }
 .section[data-view="item"] :is(#job-add, #account-add, #bank-account-add, #house-add, #debt-add),
 .section[data-view="item"] .account-total,
 .section[data-view="item"] [id$="-entity-filter"] .filter-controls { display: none; }
@@ -224,3 +229,7 @@
 .charts-years { display: flex; gap: 12px; }
 .charts-years .field { width: 110px; margin: 0; }
 .charts-years { align-items: flex-end; }
+
+/* "Active only" (CSD-011 REQ-37): the list of the landing page only; the view of one item keeps its row. */
+.section[data-view="landing"] .job-list.active-only > .inactive { display: none; }
+.section:not([data-view="landing"]) :is(.active-note, #debt-active-only, #house-active-only) { display: none; }

@@ -1,5 +1,5 @@
 {
-  "format_version": 9,
+  "format_version": 10,
   "income": {
     "jobs": [
       {
@@ -7,6 +7,7 @@
         "employer": "Example Employer",
         "end_date": null,
         "id": "00000000-0000-4000-8000-000000000001",
+        "note": "Example contract of 36 hours a week",
         "owner": "00000000-0000-4000-8000-000000000002",
         "period": "Monthly",
         "start_date": "2024-01-01",
@@ -367,6 +368,7 @@
       {
         "id": "00000000-0000-4000-8000-000000000007",
         "name": "Example Brokerage",
+        "note": "Example index funds only",
         "owners": [
           {
             "person": "00000000-0000-4000-8000-000000000002",
@@ -610,6 +612,7 @@
         "colour_slot": 0,
         "id": "00000000-0000-4000-8000-000000000010",
         "name": "Example Current Account",
+        "note": "Example account for daily costs",
         "owners": [
           {
             "person": "00000000-0000-4000-8000-000000000002",
@@ -1085,6 +1088,7 @@
         "colour_slot": 3,
         "id": "00000000-0000-4000-8000-000000000018",
         "name": "Example Student Loan",
+        "note": "Example loan with a low interest rate",
         "opening_amount": "12000.00",
         "opening_date": "2023-01-01",
         "owners": [
@@ -1516,6 +1520,7 @@
         "colour_slot": 0,
         "id": "00000000-0000-4000-8000-000000000013",
         "name": "Example House",
+        "note": "Example house with a garden",
         "owners": [
           {
             "person": "00000000-0000-4000-8000-000000000002",

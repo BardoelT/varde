@@ -10,6 +10,7 @@ fn today() -> YearMonth {
 
 fn input(employer: &str, start: &str, end: &str) -> JobInput {
     JobInput {
+        note: None,
         employer: employer.to_owned(),
         title: None,
         start_date: Some(start.to_owned()),
@@ -73,10 +74,10 @@ fn test_csd001_ac_1_2_invalid_job_is_rejected() {
             DomainError::JobDateInvalid,
         ),
     ];
-    for (employer, start, end, expected) in cases {
+    for (case, (employer, start, end, expected)) in cases.into_iter().enumerate() {
         let mut income = Income::default();
         let error = income.create_job(&input(employer, start, end)).unwrap_err();
-        assert_eq!(error, expected, "{employer:?} {start:?} {end:?}");
+        assert_eq!(error, expected, "case {case}");
         assert_eq!(income.jobs().len(), 0);
     }
 }

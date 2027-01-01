@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::domain::common::Note;
 use crate::domain::common::{parse_wire_name, ColourSlot, PayPeriod};
 use crate::domain::common::{Id, IdKind};
 use crate::domain::error::DomainError;
@@ -84,6 +85,12 @@ pub struct Debt {
     /// together with the settlement statement.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) settlement: Option<Settlement>,
+    /// Left out of the box 3 wealth (CSD-044 REQ-3).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub exclude_box3: bool,
+    /// Free text about it, empty when there is none (CSD-045).
+    #[serde(default, skip_serializing_if = "Note::is_empty")]
+    pub note: Note,
 }
 
 impl Debt {
@@ -106,6 +113,8 @@ impl Debt {
             category: DebtCategory::default(),
             house_id: None,
             settlement: None,
+            exclude_box3: false,
+            note: Note::default(),
         }
     }
 
@@ -146,6 +155,7 @@ impl DebtInput {
     /// 200000.00, for tests that do not care about it.
     pub(crate) fn example() -> Self {
         Self {
+            note: None,
             name: String::new(),
             period: None,
             opening_date: "01/01/2000".to_owned(),
@@ -160,6 +170,7 @@ impl DebtInput {
         let (year, rest) = iso.split_once('-').unwrap_or_default();
         let (month, day) = rest.split_once('-').unwrap_or_default();
         Self {
+            note: None,
             name: debt.name.clone(),
             period: None,
             opening_date: format!("{day}/{month}/{year}"),
@@ -193,6 +204,9 @@ pub struct DebtInput {
     /// The amount the debt started with; required.
     #[serde(default)]
     pub opening_amount: String,
+    /// `None` means empty when creating and "unchanged" when editing.
+    #[serde(default)]
+    pub note: Option<String>,
 }
 
 impl SeriesAccount for Debt {

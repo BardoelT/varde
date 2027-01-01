@@ -10,6 +10,7 @@ fn account(project: &mut Project, name: &str, period: &str) -> BankAccountId {
     project
         .bank_accounts_mut()
         .create_account(&BankAccountInput {
+            note: None,
             name: name.to_owned(),
             period: Some(period.to_owned()),
         })
@@ -46,7 +47,7 @@ fn test_csd009_ac_23_1_bank_accounts_survive_save_and_open_including_notes_and_s
     // The section sits next to the others; the version stays 1.
     let value: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(value["format_version"], 9);
+    assert_eq!(value["format_version"], 10);
     assert_eq!(
         value["bank_accounts"]["accounts"][1]["name"],
         "Example Savings"
@@ -85,6 +86,7 @@ fn test_csd009_ac_23_4_the_other_sections_are_untouched() {
     project
         .investments_mut()
         .create_account(&crate::domain::InvestmentAccountInput {
+            note: None,
             name: "Example Brokerage".to_owned(),
             period: None,
         })

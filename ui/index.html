@@ -498,9 +498,13 @@
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Houses</span>
-                <button type="button" class="btn primary" id="house-add">Add house</button>
+                <div class="panel-actions">
+                  <button type="button" class="btn" id="house-active-only" aria-pressed="false" hidden>Active only</button>
+                  <button type="button" class="btn primary" id="house-add">Add house</button>
+                </div>
               </div>
               <ul class="job-list" id="house-list"></ul>
+              <p class="empty-note active-note" id="house-none-active" hidden>No active houses.</p>
               <div class="job-row account-total" id="house-total" hidden>
                 <span class="job-name">Total value</span>
                 <span class="job-meta"></span>
@@ -578,9 +582,13 @@
             <div class="panel">
               <div class="panel-header">
                 <span class="panel-title">Debts</span>
-                <button type="button" class="btn primary" id="debt-add">Add debt</button>
+                <div class="panel-actions">
+                  <button type="button" class="btn" id="debt-active-only" aria-pressed="false" hidden>Active only</button>
+                  <button type="button" class="btn primary" id="debt-add">Add debt</button>
+                </div>
               </div>
               <ul class="job-list" id="debt-list"></ul>
+              <p class="empty-note active-note" id="debt-none-active" hidden>No active debts.</p>
               <div class="job-row account-total" id="debt-total" hidden>
                 <span class="job-name">Total debt</span>
                 <span class="job-meta"></span>
@@ -680,6 +688,10 @@
                 <select class="table-select" id="transactions-bulk-category"></select>
                 <button type="button" class="btn" id="transactions-bulk-set">Set category</button>
                 <button type="button" class="btn danger" id="transactions-bulk-delete">Delete selected</button>
+              </div>
+              <div class="list-count" id="transactions-count-line" hidden>
+                <span id="transactions-count" role="status"></span>
+                <button type="button" class="btn" id="transactions-reset-filters" hidden>Reset all filters</button>
               </div>
               <p class="empty-note" id="transactions-empty" hidden></p>
               <p class="empty-note" id="transactions-nomatch" hidden>No transactions match the filters.</p>
@@ -938,6 +950,23 @@
             <input type="checkbox" role="switch" class="switch" id="setting-autosave" aria-describedby="setting-autosave-help" checked>
           </div>
         </div>
+        <div class="panel" id="box3-settings" hidden>
+          <div class="panel-header"><span class="panel-title">Box 3</span></div>
+          <div class="setting-row">
+            <div class="setting-text">
+              <label class="setting-name" for="setting-box3">Show box 3</label>
+              <p class="setting-help" id="setting-box3-help">Compares your wealth with the tax-free amount, on the Ratios page.</p>
+            </div>
+            <input type="checkbox" role="switch" class="switch" id="setting-box3" aria-describedby="setting-box3-help">
+          </div>
+          <div class="setting-row" id="setting-box3-partner-row" hidden>
+            <div class="setting-text">
+              <label class="setting-name" for="setting-box3-partner">Fiscal partners</label>
+              <p class="setting-help" id="setting-box3-partner-help">Doubles the tax-free amount and the debt threshold.</p>
+            </div>
+            <input type="checkbox" role="switch" class="switch" id="setting-box3-partner" aria-describedby="setting-box3-partner-help">
+          </div>
+        </div>
         <div class="panel">
           <div class="panel-header"><span class="panel-title">Appearance</span></div>
           <div class="setting-row">
@@ -1061,19 +1090,38 @@
       <!-- Ratios -->
       <section class="section" id="ratios" aria-labelledby="ratios-title">
         <div class="section-header">
+          <button type="button" class="back-link" id="ratios-back" data-view-back hidden>Back</button>
           <h1 class="section-title" id="ratios-title">Ratios</h1>
         </div>
 
-        <div class="panel">
-          <div class="panel-header" id="ratios-header" hidden><span class="panel-title">Ratios per year</span></div>
-          <p class="empty-note" id="ratios-empty" hidden>No data yet. The table appears once there is income, a house, an investment, a bank balance, a debt or an expense.</p>
-          <div class="table-wrap">
-            <table class="data-table ratios-table" id="ratios-table" hidden>
-              <thead id="ratios-head"></thead>
-              <tbody id="ratios-rows"></tbody>
-            </table>
+        <div id="ratios-insights">
+          <div class="panel">
+            <div class="panel-header" id="ratios-header" hidden><span class="panel-title">Ratios per year</span></div>
+            <p class="empty-note" id="ratios-empty" hidden>No data yet. The table appears once there is income, a house, an investment, a bank balance, a debt or an expense.</p>
+            <div class="table-wrap">
+              <table class="data-table ratios-table" id="ratios-table" hidden>
+                <thead id="ratios-head"></thead>
+                <tbody id="ratios-rows"></tbody>
+              </table>
+            </div>
           </div>
         </div>
+
+        <div id="ratios-box3">
+          <div class="panel" id="box3-panel" hidden>
+            <div class="panel-header"><span class="panel-title">Box 3 per 1 January</span></div>
+            <p class="empty-note" id="box3-empty" hidden>No data yet. The table appears once an account, a second home or a debt has a balance.</p>
+            <div class="table-wrap">
+              <table class="data-table" id="box3-table" hidden>
+                <thead><tr><th scope="col">Year</th><th scope="col" class="num">Box 3 wealth</th><th scope="col" class="num">Tax-free amount</th><th scope="col" class="num">Room left</th></tr></thead>
+                <tbody id="box3-rows"></tbody>
+              </table>
+            </div>
+            <p class="panel-note">An indication, not tax advice.</p>
+            <button type="button" class="see-all" data-open-view="box3">See all years</button>
+          </div>
+        </div>
+
         <div class="info-popover" id="ratios-info" role="tooltip" hidden></div>
       </section>
 
@@ -1251,6 +1299,10 @@
         </select>
       </label>
       <p class="field-hint field-hint-attached" id="job-period-hint" data-describes="period" hidden>The pay period cannot change once the job has paychecks or annual statements.</p>
+      <label class="field">Note
+        <textarea name="note" rows="4" autocomplete="off" aria-describedby="job-note-hint"></textarea>
+      </label>
+      <p class="field-hint field-hint-attached" id="job-note-hint">A note can be up to 2000 characters.</p>
       <label class="field" id="job-person-field" hidden>Person
         <select name="owner" id="job-owner"></select>
       </label>
@@ -1327,6 +1379,11 @@
         </select>
       </label>
       <p class="field-hint field-hint-attached" id="account-period-hint" data-describes="period" hidden>The balance period cannot change once the account has balances.</p>
+      <label class="field">Note
+        <textarea name="note" rows="4" autocomplete="off" aria-describedby="account-note-hint"></textarea>
+      </label>
+      <p class="field-hint field-hint-attached" id="account-note-hint">A note can be up to 2000 characters.</p>
+      <label class="check-field" id="account-box3" hidden><input type="checkbox"> <span>Exclude from box 3</span></label>
       <fieldset class="field owners-block" id="account-owners" hidden></fieldset>
       <p class="form-error" id="account-error" role="alert" hidden></p>
       <div class="dialog-actions">
@@ -1385,6 +1442,11 @@
         </select>
       </label>
       <p class="field-hint field-hint-attached" id="bank-account-period-hint" data-describes="period" hidden>The balance period cannot change once the account has balances.</p>
+      <label class="field">Note
+        <textarea name="note" rows="4" autocomplete="off" aria-describedby="bank-account-note-hint"></textarea>
+      </label>
+      <p class="field-hint field-hint-attached" id="bank-account-note-hint">A note can be up to 2000 characters.</p>
+      <label class="check-field" id="bank-account-box3" hidden><input type="checkbox"> <span>Exclude from box 3</span></label>
       <fieldset class="field owners-block" id="bank-account-owners" hidden></fieldset>
       <p class="form-error" id="bank-account-error" role="alert" hidden></p>
       <div class="dialog-actions">
@@ -1467,6 +1529,11 @@
         </div>
         <span class="field-hint">Debts are linked to a house in the Debts page.</span>
       </div>
+      <label class="field">Note
+        <textarea name="note" rows="4" autocomplete="off" aria-describedby="house-note-hint"></textarea>
+      </label>
+      <p class="field-hint field-hint-attached" id="house-note-hint">A note can be up to 2000 characters.</p>
+      <label class="check-field" id="house-box3" hidden><input type="checkbox"> <span>Second home (counts for box 3)</span></label>
       <fieldset class="field owners-block" id="house-owners" hidden></fieldset>
       <p class="form-error" id="house-error" role="alert" hidden></p>
       <div class="dialog-actions">
@@ -1566,6 +1633,11 @@
         </select>
       </label>
       <p class="field-hint field-hint-attached" id="debt-closing-hint" data-describes="closing_date closing_amount closing_outcome" hidden></p>
+      <label class="field">Note
+        <textarea name="note" rows="4" autocomplete="off" aria-describedby="debt-note-hint"></textarea>
+      </label>
+      <p class="field-hint field-hint-attached" id="debt-note-hint">A note can be up to 2000 characters.</p>
+      <label class="check-field" id="debt-box3" hidden><input type="checkbox"> <span>Exclude from box 3</span></label>
       <fieldset class="field owners-block" id="debt-owners" hidden></fieldset>
       <p class="form-error" id="debt-error" role="alert" hidden></p>
       <div class="dialog-actions">
@@ -1753,6 +1825,30 @@
       <div class="dialog-actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
         <button type="submit" class="btn primary">Save rule</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="transaction-peek-dialog" class="wide" aria-labelledby="transaction-peek-title">
+    <form method="dialog" novalidate>
+      <h2 id="transaction-peek-title">Transactions</h2>
+      <p class="peek-count" id="transaction-peek-count"></p>
+      <div class="table-wrap in-dialog suggest-wrap" id="transaction-peek-wrap">
+        <table class="data-table compact">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Counterparty</th>
+              <th scope="col">Account</th>
+              <th scope="col" class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="transaction-peek-rows"></tbody>
+        </table>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="transaction-peek-more" hidden>Load more</button>
+        <button type="button" class="btn" data-cancel>Close</button>
       </div>
     </form>
   </dialog>

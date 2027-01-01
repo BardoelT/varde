@@ -11,13 +11,19 @@ import { createRecordForm } from '../shared/record-form.js';
 import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeader, showTotal, toggleEmpty, showFigures } from '../shared/list-rows.js';
 import { onReveal, revealKey } from '../shared/reveal.js';
 import { initViews, openItemId } from '../shared/views.js';
+import { initActiveOnly } from '../shared/active-only.js';
 import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
+import { createBox3Field, loadBox3Marks } from '../shared/box3.js';
 
 let houses = [];
 /** The owner shares of the houses by house id, loaded with the list (CSD-041 REQ-10). */
 let ownersById = {};
 const ownersBlock = createOwnersBlock('house-owners');
+const box3Field = createBox3Field('house-box3', 'second_homes');
+let box3Marks = null;
 let onChanged = async () => {};
+/** The button "Active only" of the list. */
+let activeOnly = null;
 
 /** An amount that Rust may leave out (a change of none): a dash then. */
 function optionalAmount(value) {
@@ -41,15 +47,19 @@ function renderHouses(overview) {
         name: house.name,
         item: house.id,
         reveal: revealKey('house', house.id),
+        // Only what Rust marks as ended is inactive (REQ-31).
+        active: house.active !== false,
         meta: holdingText(house),
         tag: shareTag(ownersById[house.id]),
         amount: latestAmount(house.latest_value, house.latest_period),
+        note: house.note,
         edit: { label: t('Edit {name}', { name: house.name }), onClick: () => openHouseDialog(house) },
         remove: { label: t('Delete {name}', { name: house.name }), onClick: () => deleteHouse(house) },
       }),
     ),
   );
   showTotal('house-total', 'house-total-value', overview.total, hasHouses);
+  activeOnly.render();
 }
 
 /** The headline figures of the landing page: the total and the newest year, as Rust added them up. */
@@ -112,7 +122,8 @@ function renderValuations(valuations, hasData) {
 
 /** Reloads everything from Rust. */
 export async function reloadHousesOverview() {
-  const [overview, owners] = await Promise.all([invoke('list_houses'), loadOwners('house')]);
+  const [overview, owners, marks] = await Promise.all([invoke('list_houses'), loadOwners('house'), loadBox3Marks()]);
+  box3Marks = marks;
   ownersById = owners;
   renderHouses(overview);
   if (overview.houses.length === 0) {
@@ -167,6 +178,7 @@ function openHouseDialog(house) {
       form.elements.period.disabled = locked;
       setHint('house-period-hint', locked);
       if (house) {
+        form.elements.note.value = house.note ?? '';
         form.elements.name.value = house.name;
         form.elements.period.value = house.period;
         form.elements.purchase_date.value = formatDate(house.purchase_date);
@@ -176,6 +188,7 @@ function openHouseDialog(house) {
       }
       fillLinkedDebts(house);
       ownersBlock.fill(house ? ownersById[house.id] : null);
+      box3Field.fill(box3Marks, house?.id);
     },
   });
 }
@@ -188,6 +201,7 @@ function submitHouse() {
     purchase_amount: form.elements.purchase_amount.value,
     sell_date: form.elements.sell_date.value,
     sell_amount: form.elements.sell_amount.value,
+    note: form.elements.note.value,
   };
   if (!form.elements.period.disabled) {
     input.period = form.elements.period.value;
@@ -220,8 +234,8 @@ function submitHouse() {
         links.confirm_undo = true;
       }
       return editingHouse
-        ? invoke('update_house', { houseId: editingHouse.id, input, links, owners: ownersBlock.read() })
-        : invoke('create_house', { input, links, owners: ownersBlock.read() });
+        ? invoke('update_house', { houseId: editingHouse.id, input, links, owners: ownersBlock.read(), ...box3Field.args() })
+        : invoke('create_house', { input, links, owners: ownersBlock.read(), ...box3Field.args() });
     },
   });
 }
@@ -299,6 +313,9 @@ function deleteValuation(valuation) {
 
 export function initHousesOverview({ onChanged: callback }) {
   onChanged = callback;
+  activeOnly = initActiveOnly({ button: 'house-active-only', list: 'house-list', note: 'house-none-active' });
+  // The quick search shows a row that the button hides (CSD-039 REQ-11).
+  onReveal('house', () => activeOnly.off());
   $('house-add').addEventListener('click', () => openHouseDialog(null));
   $('house-add-first').addEventListener('click', () => openHouseDialog(null));
   submitOnce($('house-form'), submitHouse);

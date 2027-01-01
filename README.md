@@ -17,8 +17,9 @@ The left pane groups the pages as **Overview**, **Cashflow**, **Wealth**, **Liab
 - **Houses:** the houses you own, each bought once and possibly sold, valued monthly or yearly, with the change since the previous valuation and yearly values. A sold house stops counting from its sale year. A debt has a category (Mortgage, Loan, Scholarship or Other), and a Mortgage or Loan can be linked to a house in the debt form; when the house is sold, each open debt is marked Repaid or Cancelled and drops to 0.00. A Repaid debt counts in full in the wealth accumulation from cash, the settled amount of a Cancelled one is taken out of that year's repaid amount. Its chart shows the value per house per year.
 - **Debts:** what you owe, each recorded monthly or yearly as a remaining balance, with the amount repaid per year. Its chart shows the debt per debt per year.
 - **Net worth:** one chart of your overall financial state: a stacked bar per year with houses, investments and cash above the zero line and debts below it, and a marker at the net worth. Every figure is the one the chart of its own area shows. A year without a record in an area counts as 0.00 there (only investments carry their last statement forward), so a forgotten year-end entry shows as a dip in net worth.
-- **Ratios:** one table with the years as columns: total income, how much of it became wealth (bank increase, investment net deposits and debt repaid), the growth of the investments and of the total wealth, and the disposable income with its share of the income.
+- **Ratios:** one table with the years as columns: total income, how much of it became wealth (bank increase, investment net deposits and debt repaid), the growth of the investments and of the total wealth, and the disposable income with its share of the income. For Dutch households in euros, the page can also compare your wealth on 1 January with the box 3 tax-free amount (turn it on in Settings); it is an indication, not tax advice.
 - **Transactions:** import the transactions of a bank export (Knab CSV or ABN AMRO TAB) into an account of your own naming, have each one categorised by simple rules you control, and browse, filter and correct them. Its chart shows what you spent per category. Transactions are kept in the project file and are never part of net worth.
+- **Notes:** a free-text note on a job, house, debt, bank account or investment account, shown when you open it.
 - **Filters:** the tables can be narrowed by account, category or period.
 - **Undo and redo:** ⌘Z and ⇧⌘Z undo and redo changes to the project during the session.
 - **Settings:** the currency (EUR, USD or GBP) of the whole project, the theme (System, Light or Dark), the language (English or Dutch), the number format, Discrete mode (hides every amount, for showing the app to someone), Autosave, and updates. Changing the currency does not convert any amount.
@@ -29,10 +30,21 @@ All yearly charts look and behave alike: hovering a legend item highlights that 
 
 ## Principles
 
-- **Local only.** All data lives in one project file you choose. There is no cloud sync, no backend server and no telemetry. The app makes one network call, and only when you ask: **Check for updates** on the Settings page reads a static file from this repository's GitHub releases and sends nothing about you or your project.
+- **Local only.** All data lives in one project file you choose. There is no cloud sync, no backend server and no telemetry; see [Privacy](#privacy).
 - **macOS and Windows.** macOS on Apple Silicon and Intel, Windows 10 and 11 (x64).
 - **Exact money math.** Amounts use `rust_decimal`, never floats, and are in the one currency of the project.
 - **Safe saving.** Files are written to a temporary file and renamed over the target, so a failed save never damages an existing project.
+
+## Privacy
+
+Automated checks guard these promises ([CSD-043](docs/csd/CSD-043-privacy.md)):
+
+- **One network call, only when you ask.** **Check for updates** on the Settings page reads a file from this repository's GitHub releases and, if you choose to install, downloads that release. It sends nothing about you or your project.
+- **No telemetry, analytics or crash reporting.**
+- **Few files.** The app writes your project file and its `.bak` copy (with a temporary file next to them while saving), and keeps your preferences and recent projects list in its configuration folder.
+- **Nothing financial in logs.** No amounts or account names are logged.
+
+Outside the app's control: the Windows web component (WebView2) and its diagnostics, the Windows setup file fetching that component when your PC lacks it, your operating system's download checks, and a cloud service that synchronises the folder you keep your project file in. The project file is not encrypted.
 
 ## Tech stack
 
@@ -54,6 +66,18 @@ The app is not signed or notarized yet, so macOS blocks it the first time you op
 3. Confirm with your password or Touch ID. macOS remembers the choice.
 
 On macOS 14 and older you can instead right-click the app and choose **Open**.
+
+#### More than one user on a Mac
+
+Varde in Applications is there for every user of the Mac, so it is installed once. Each user has their own settings and recent projects.
+
+A standard (non-administrator) account needs an administrator for these:
+
+- Dragging Varde to Applications.
+- Allowing it with **Open Anyway**, if macOS blocks it on their first start. Expect to be asked for an administrator's name and password.
+- Installing an update of the copy in Applications.
+
+The simplest way is that an administrator installs, opens and updates Varde. Without one, a standard user can copy Varde to the `Applications` folder in their home folder, which needs no password, but **Open Anyway** may still ask for an administrator.
 
 ### Windows
 
@@ -100,7 +124,7 @@ The app has no frontend build step and no runtime npm dependency. `ui/` is serve
 - **Project actions** live in the native **File** menu: New (⌘N), Open… (⌘O), Save (⌘S) and Save As… (⇧⌘S); on Windows the shortcuts use Ctrl instead of ⌘ (Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S). An indicator at the bottom of the left pane shows unsaved changes, and the app asks before you quit or replace a project with unsaved edits. **Open Recent** (below Open…) lists your last 10 files, and double-clicking a `.varde` file in Finder or Explorer opens it in Varde. On start, the app reopens the last project you used.
 - **Settings** open from the Settings item at the bottom of the left pane, or from the app menu with ⌘, (on Windows from File > Settings… with Ctrl+,). On Windows, Ctrl+Y also redoes, and About Varde is in the Help menu.
 - **Dates** are shown and typed as `dd/mm/yyyy`, and months as `YYYY-MM`.
-- **Try it:** open [`examples/example.varde`](examples/example.varde) with File > Open… to see every page filled with synthetic data (income, investments, bank accounts, expenses, houses, debts, net worth and ratios). Save it under another name before you edit it.
+- **Try it:** download [`example.varde`](https://github.com/BardoelT/varde/releases/latest/download/example.varde) of the latest version and open it with File > Open… to see every page filled with synthetic data (income, investments, bank accounts, expenses, houses, debts, net worth and ratios). Save it under another name before you edit it. An older app may not open a newer example: update the app, or take `example.varde` from the release of your version, where it is attached from version 0.5.0.
 
 > **Project files hold real financial data** and are plain, unencrypted JSON. `*.varde` is git-ignored, with one exception: the synthetic example above. Never commit any other one.
 
@@ -135,7 +159,7 @@ src-tauri/
   src/lib.rs        app setup, command registration
   src/menu.rs       native menu bar (macOS and Windows layouts)
   src/commands/     thin #[tauri::command] handlers
-  src/domain/       pure business logic (income, expenses, bank accounts, investments, houses, debts, transactions, net worth, ratios, the shared series core, charts and money, preferences, settings, updates), unit-tested
+  src/domain/       pure business logic (income, expenses, bank accounts, investments, houses, debts, transactions, net worth, ratios, box 3, the shared series core, charts and money, preferences, settings, updates), unit-tested
   src/storage/      project file persistence (JSON, atomic write), recent projects, preferences
   src/error.rs      app error type
   capabilities/     Tauri permission files
@@ -193,6 +217,9 @@ Behaviour is defined in Capability Specification Documents in [`docs/csd/`](docs
 | [CSD-040](docs/csd/CSD-040-pension-savings.md) | Pension savings and the tax they save |
 | [CSD-041](docs/csd/CSD-041-household.md) | Household (several people, shared ownership) |
 | [CSD-042](docs/csd/CSD-042-fewer-tabs-update-and-setup.md) | Landing pages without tabs, one Charts page, Update and Setup |
+| [CSD-043](docs/csd/CSD-043-privacy.md) | Privacy |
+| [CSD-044](docs/csd/CSD-044-box3.md) | Box 3 |
+| [CSD-045](docs/csd/CSD-045-record-notes.md) | Notes on records |
 
 Only specs with `status: approved` are implemented; check a spec's status before relying on it. Tests reference acceptance criteria in their names, for example `test_csd002_ac_1_1_...` (Rust) and `test_csd024_ac_3_1_...` (DOM tests).
 

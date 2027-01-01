@@ -10,11 +10,14 @@ import { accountRow, latestAmount, numCell, recordActions, renderTable, rowHeade
 import { onReveal, revealKey } from '../shared/reveal.js';
 import { initViews, openItemId } from '../shared/views.js';
 import { createOwnersBlock, loadOwners, shareTag } from '../shared/owners.js';
+import { createBox3Field, loadBox3Marks } from '../shared/box3.js';
 
 let accounts = [];
 /** The owner shares of the accounts by account id, loaded with the list (CSD-041 REQ-10). */
 let ownersById = {};
 const ownersBlock = createOwnersBlock('account-owners');
+const box3Field = createBox3Field('account-box3');
+let box3Marks = null;
 let statementRows = [];
 let onChanged = async () => {};
 
@@ -34,6 +37,7 @@ function renderAccounts(overview) {
         meta: account.period,
         tag: shareTag(ownersById[account.id]),
         amount: latestAmount(account.latest_balance, account.latest_period),
+        note: account.note,
         edit: { label: t('Edit {name}', { name: account.name }), onClick: () => openAccountDialog(account) },
         remove: { label: t('Delete {name}', { name: account.name }), onClick: () => deleteAccount(account) },
       }),
@@ -116,7 +120,8 @@ function renderStatements(statements, hasData) {
 
 /** Reloads everything from Rust. */
 export async function reloadInvestmentsOverview() {
-  const [overview, owners] = await Promise.all([invoke('list_investment_accounts'), loadOwners('investment')]);
+  const [overview, owners, marks] = await Promise.all([invoke('list_investment_accounts'), loadOwners('investment'), loadBox3Marks()]);
+  box3Marks = marks;
   ownersById = owners;
   renderAccounts(overview);
   if (overview.accounts.length === 0) {
@@ -158,17 +163,19 @@ function openAccountDialog(account) {
       form.elements.period.disabled = locked;
       setHint('account-period-hint', locked);
       if (account) {
+        form.elements.note.value = account.note ?? '';
         form.elements.name.value = account.name;
         form.elements.period.value = account.period;
       }
       ownersBlock.fill(account ? ownersById[account.id] : null);
+      box3Field.fill(box3Marks, account?.id);
     },
   });
 }
 
 function submitAccount() {
   const form = $('account-form');
-  const input = { name: form.elements.name.value };
+  const input = { name: form.elements.name.value, note: form.elements.note.value };
   if (!form.elements.period.disabled) {
     input.period = form.elements.period.value;
   }
@@ -178,8 +185,8 @@ function submitAccount() {
     changed,
     save: () =>
       editingAccount
-        ? invoke('update_investment_account', { accountId: editingAccount.id, input, owners: ownersBlock.read() })
-        : invoke('create_investment_account', { input, owners: ownersBlock.read() }),
+        ? invoke('update_investment_account', { accountId: editingAccount.id, input, owners: ownersBlock.read(), ...box3Field.args() })
+        : invoke('create_investment_account', { input, owners: ownersBlock.read(), ...box3Field.args() }),
   });
 }
 

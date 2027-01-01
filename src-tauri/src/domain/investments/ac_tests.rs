@@ -13,6 +13,7 @@ fn brokerage(statements: &[(&str, &str, &str)]) -> Investments {
     let mut investments = Investments::default();
     let id = investments
         .create_account(&InvestmentAccountInput {
+            note: None,
             name: "Example Brokerage".to_owned(),
             period: Some("Monthly".to_owned()),
         })

@@ -52,6 +52,7 @@ function renderJobs() {
         reveal: revealKey('job', job.id),
         meta: jobMeta(job),
         tag: shareTag(ownersById[job.id]),
+        note: job.note,
         edit: { label: t('Edit {name}', { name: job.employer }), onClick: () => openJobDialog(job) },
         remove: { label: t('Delete {name}', { name: job.employer }), onClick: () => deleteJob(job) },
       }),
@@ -275,6 +276,7 @@ function openJobDialog(job) {
       setHint('job-period-hint', locked);
       if (job) {
         form.elements.period.value = job.period;
+        form.elements.note.value = job.note ?? '';
         form.elements.employer.value = job.employer;
         form.elements.title.value = job.title ?? '';
         form.elements.start_date.value = formatDate(job.start_date);
@@ -292,6 +294,7 @@ function submitJob() {
     title: form.elements.title.value,
     start_date: form.elements.start_date.value,
     end_date: form.elements.end_date.value,
+    note: form.elements.note.value,
   };
   if (!form.elements.period.disabled) input.period = form.elements.period.value;
   return saveDialog({

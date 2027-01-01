@@ -50,7 +50,7 @@ fn test_csd015_ac_24_1_houses_survive_save_and_open_including_notes_and_slots() 
     // The section sits next to the others; the version stays 1.
     let value: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(value["format_version"], 9);
+    assert_eq!(value["format_version"], 10);
     assert_eq!(value["houses"]["houses"][1]["name"], "Example Lodge");
     assert_eq!(value["houses"]["houses"][1]["colour_slot"], 1);
     assert_eq!(value["houses"]["valuations"][0]["value"], "8000.00");
@@ -86,6 +86,7 @@ fn test_csd015_ac_24_4_the_other_sections_are_untouched() {
     project
         .bank_accounts_mut()
         .create_account(&crate::domain::bank_accounts::BankAccountInput {
+            note: None,
             name: "Example Current Account".to_owned(),
             period: None,
         })
@@ -93,6 +94,7 @@ fn test_csd015_ac_24_4_the_other_sections_are_untouched() {
     project
         .investments_mut()
         .create_account(&crate::domain::InvestmentAccountInput {
+            note: None,
             name: "Example Brokerage".to_owned(),
             period: None,
         })

@@ -237,8 +237,8 @@ fn test_csd002_ac_18_1_file_from_newer_version_is_rejected_with_its_own_code() {
     let (mut project, path) = saved_project(&dir, "example-a.varde");
     let newer = fs::read_to_string(&path)
         .unwrap()
-        .replace("\"format_version\": 9", "\"format_version\": 10");
-    assert!(newer.contains("\"format_version\": 10"));
+        .replace("\"format_version\": 10", "\"format_version\": 11");
+    assert!(newer.contains("\"format_version\": 11"));
     let newer_path = dir.path().join("newer.varde");
     fs::write(&newer_path, newer).unwrap();
     let before = project.income().clone();
@@ -356,6 +356,7 @@ fn test_csd005_ac_28_8_a_move_is_an_unsaved_change() {
     let account = project
         .investments_mut()
         .create_account(&InvestmentAccountInput {
+            note: None,
             name: "Example Brokerage".to_owned(),
             period: Some("Monthly".to_owned()),
         })
@@ -586,7 +587,7 @@ fn assert_starts_empty_with_notice(project: &mut Project, code: &str, name: &str
 
 #[test]
 fn test_csd002_ac_11_1_the_file_cannot_be_opened() {
-    let newer = r#"{"format_version":10}"#;
+    let newer = r#"{"format_version":11}"#;
     let cases = [
         ("deleted", None, "PROJECT_OPEN_FAILED"),
         (
@@ -673,7 +674,7 @@ fn test_csd002_ac_13_3_a_file_that_exists_but_cannot_be_used_keeps_its_path() {
             "this is not a project file",
             "PROJECT_INVALID_FILE",
         ),
-        ("newer", r#"{"format_version":10}"#, "PROJECT_FILE_NEWER"),
+        ("newer", r#"{"format_version":11}"#, "PROJECT_FILE_NEWER"),
     ];
     for (name, content, code) in cases {
         let dir = TempDir::new().unwrap();
@@ -945,7 +946,7 @@ fn test_csd001_the_file_keeps_pay_periods_and_statements_in_their_own_list() {
 
     let value: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(value["format_version"], 9);
+    assert_eq!(value["format_version"], 10);
     let periods: Vec<&str> = value["income"]["jobs"]
         .as_array()
         .unwrap()

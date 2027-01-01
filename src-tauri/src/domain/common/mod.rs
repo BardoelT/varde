@@ -14,6 +14,7 @@ mod year_month;
 
 pub use colour_slot::ColourSlot;
 pub use id::{Id, IdKind};
+pub(crate) use note::typed_record_note;
 pub use note::Note;
 pub use pay_period::PayPeriod;
 pub use period::Period;

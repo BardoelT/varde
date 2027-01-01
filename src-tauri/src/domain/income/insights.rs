@@ -166,8 +166,8 @@ impl Income {
                     .map(|total| (total.series.clone(), total.total_gross)),
             );
             let (gross_salary, holiday_pay, bonus, total_gross, entry_count) =
-                totals.get(&year).map_or_else(
-                    || (Money::ZERO, Money::ZERO, Money::ZERO, Money::ZERO, 0),
+                totals.get(&year).map_or(
+                    (Money::ZERO, Money::ZERO, Money::ZERO, Money::ZERO, 0),
                     |t| {
                         (
                             t.gross_salary,

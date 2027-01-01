@@ -21,7 +21,7 @@ jobs:
       # Pinned to the version in rust-toolchain.toml: keep the two in sync.
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - if: runner.os == 'macOS'
@@ -42,18 +42,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # Installed with cargo: the EmbarkStudios action is not on the repository's list of allowed actions.
       - run: cargo install cargo-deny --locked
       - run: cargo deny --all-features check
 
   # The guards on the tag, the same for every build (CSD-021 REQ-5, REQ-6, REQ-9, REQ-13).
-  # The jobs that read the updater key run in the release environment, which only v* tags can use and
-  # which waits for the owner's approval (CSD-021 REQ-24).
+  # The guard reads no secret and stays outside the release environment, so that one run asks for one
+  # approval (CSD-021 REQ-24).
   guard:
     needs: [check, deny]
-    environment: release
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -90,6 +89,16 @@ jobs:
             exit 1
           fi
 
+  # The builds read the updater key, so they run in the release environment, which only v* tags can use
+  # and which waits for the owner's approval. Both wait at the same moment (CSD-021 REQ-24).
+  build-macos:
+    needs: guard
+    environment: release
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # CSD-021 REQ-13: no updater key, no build and no release. Only the presence is tested; the
       # values are never printed.
       - name: Check the updater key secrets are set
@@ -103,18 +112,9 @@ jobs:
               exit 1
             fi
           done
-
-  build-macos:
-    needs: guard
-    environment: release
-    runs-on: macos-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
           targets: aarch64-apple-darwin,x86_64-apple-darwin
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo install tauri-cli --version "^2" --locked
@@ -137,6 +137,9 @@ jobs:
           cp "$bundle"/dmg/*.dmg files/
           cp "$bundle/macos/Varde.app.tar.gz" "files/$archive"
           cp "$bundle/macos/Varde.app.tar.gz.sig" "files/$archive.sig"
+          # The example project of this version, which this version of the app can open
+          # (CSD-021 REQ-25).
+          cp "$GITHUB_WORKSPACE/examples/example.varde" files/
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -156,9 +159,22 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # CSD-021 REQ-13: no updater key, no build and no release. Only the presence is tested; the
+      # values are never printed.
+      - name: Check the updater key secrets are set
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          for name in TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "The Actions secret $name is not set"
+              exit 1
+            fi
+          done
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
           targets: x86_64-pc-windows-msvc
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo install tauri-cli --version "^2" --locked

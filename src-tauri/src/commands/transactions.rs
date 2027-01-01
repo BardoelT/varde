@@ -146,6 +146,36 @@ pub fn list_transactions(
     ))
 }
 
+/// The transactions behind the count of a category, newest first, `limit` rows
+/// of them (CSD-032 REQ-39).
+#[tauri::command]
+pub fn list_category_transactions(
+    state: State<'_, AppState>,
+    category_id: String,
+    limit: Option<usize>,
+) -> Result<TransactionList, AppError> {
+    let id = CategoryId::parse(&category_id)?;
+    let project = state.project()?;
+    Ok(project
+        .transactions()
+        .category_transactions(id, limit.unwrap_or(PAGE_ROWS))?)
+}
+
+/// The transactions behind the count of a rule, newest first, `limit` rows of
+/// them (CSD-032 REQ-39).
+#[tauri::command]
+pub fn list_rule_transactions(
+    state: State<'_, AppState>,
+    rule_id: String,
+    limit: Option<usize>,
+) -> Result<TransactionList, AppError> {
+    let id = RuleId::parse(&rule_id)?;
+    let project = state.project()?;
+    Ok(project
+        .transactions()
+        .rule_transactions(id, limit.unwrap_or(PAGE_ROWS))?)
+}
+
 /// Yearly totals over all transactions, newest year first (CSD-032 REQ-24).
 #[tauri::command]
 pub fn yearly_transaction_totals(

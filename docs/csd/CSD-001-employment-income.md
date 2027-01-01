@@ -3,8 +3,8 @@ id: CSD-001
 title: Employment income tracking
 status: approved
 owner: Thijs Bardoel
-version: 2.6
-last_updated: 23/12/2026
+version: 2.7
+last_updated: 01/01/2027
 related: [CSD-000, CSD-002, CSD-003, CSD-006, CSD-025, CSD-035, CSD-040, CSD-041]
 ---
 
@@ -990,6 +990,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-7: (reversed in v1.1) Deleting a paycheck or an annual statement asks for confirmation, see REQ-31.
 
 ## 9. Changelog
+- 2.7 (01/01/2027): a job can have a note (CSD-045, GitHub issue 68). Approved by the owner.
 - 2.6 (23/12/2026): The yearly totals no longer have Gross salary, Holiday pay and Bonus columns (REQ-11, AC-11.1, AC-11.3, AC-11.5). Requested by the owner.
 - 2.5 (23/12/2026): Pension savings (CSD-040, GitHub issue 125): NG-1, REQ-11, REQ-23, REQ-31 and REQ-35 refer to them. Back to `draft` until re-approved.
 - 2.4 (20/12/2026): Household (CSD-041, GitHub issue 18): a job has one owner (new REQ-34), and the page follows the person filter (new REQ-35). NG: a job cannot be split between people. Back to `draft` until re-approved.
