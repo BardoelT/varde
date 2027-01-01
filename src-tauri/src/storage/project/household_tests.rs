@@ -15,6 +15,7 @@ fn account(project: &mut Project, name: &str) -> BankAccountId {
     project
         .bank_accounts_mut()
         .create_account(&BankAccountInput {
+            note: None,
             name: name.to_owned(),
             period: Some("Monthly".to_owned()),
         })

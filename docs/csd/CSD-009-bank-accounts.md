@@ -3,8 +3,8 @@ id: CSD-009
 title: Bank accounts
 status: approved
 owner: Thijs Bardoel
-version: 2.6
-last_updated: 23/12/2026
+version: 2.7
+last_updated: 01/01/2027
 related: [CSD-000, CSD-002, CSD-003, CSD-005, CSD-010, CSD-025, CSD-035, CSD-041]
 ---
 
@@ -31,7 +31,7 @@ The app tracks wealth, but has no view of the money the user keeps in bank accou
 - NG-1: Individual transactions in this capability, categories, budgets and standing orders. (Importing and categorising bank transactions is the separate capability CSD-032, which does not change any balance recorded here. Changed in v2.2. Budgets of bank transactions are CSD-037 and never change a balance either. Changed in v2.4.)
 - NG-2: Live or imported data: bank connections, PSD2, any data fetched from the network.
 - NG-3: Import of statements (CSV, PDF, bank export).
-- NG-4: Bank identifiers and other account details: IBAN, account number, institution name, account type, an overdraft limit, and a note on the account itself.
+- NG-4: Bank identifiers and other account details: IBAN, account number, institution name, account type and an overdraft limit. (A note on the account is CSD-045.)
 - NG-5: A currency per account. All amounts are in the project currency (CSD-003).
 - NG-6: Interest, returns, growth, year-over-year change, and any other derived figure than the latest balance, the total and the yearly totals of REQ-17 and REQ-19.
 - NG-7: Integration with the dashboard (CSD-004). The integration with net worth is specified in CSD-017.
@@ -1009,6 +1009,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-2: Whether `docs/architecture.md` and the layout line of `CLAUDE.md` ("money, income, investments") get a bank accounts mention when this CSD is implemented. Owner: Thijs. Blocks: none.
 
 ## 9. Changelog
+- 2.7 (01/01/2027): an item can have a note (CSD-045, GitHub issue 68): NG-4 no longer excludes it. Approved by the owner.
 - 2.6 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 2.5 (20/12/2026): Household (CSD-041, GitHub issue 18): bank accounts have owner shares (new REQ-26) and the page follows the person filter (new REQ-27). Back to `draft` until re-approved.
 - 2.4 (22/11/2026): NG-1 points to CSD-037 for budgets of bank transactions, which change no balance (GitHub issue 82). No behaviour change. Back to `draft` until re-approved.

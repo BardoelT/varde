@@ -41,6 +41,7 @@ fn add_income(data: &mut ProjectData, year: &str, gross: &str) {
     let job = data
         .income
         .create_job(&JobInput {
+            note: None,
             employer: "Example Employer".to_owned(),
             title: None,
             start_date: Some("01/01/2020".to_owned()),
@@ -75,6 +76,7 @@ fn add_bank(data: &mut ProjectData, closing: &str) {
     let id = data
         .bank_accounts
         .create_account(&BankInput {
+            note: None,
             name: "Example Bank".to_owned(),
             period: Some("Yearly".to_owned()),
         })
@@ -192,6 +194,7 @@ fn statement(data: &mut ProjectData, id: DebtId, at: &str, balance: &str) {
 
 fn house_input(sold_on: &str) -> HouseInput {
     HouseInput {
+        note: None,
         name: "Example House".to_owned(),
         period: Some("Monthly".to_owned()),
         purchase_date: Some("15/03/2024".to_owned()),

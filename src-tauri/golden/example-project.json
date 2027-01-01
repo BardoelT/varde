@@ -7,6 +7,7 @@
         "employer": "Example Employer",
         "end_date": null,
         "id": "id-1",
+        "note": "Example contract of 36 hours a week",
         "owner": "id-2",
         "period": "Monthly",
         "start_date": "2024-01-01",
@@ -83,6 +84,7 @@
       {
         "id": "id-4",
         "name": "Example Brokerage",
+        "note": "Example index funds only",
         "owners": [
           {
             "person": "id-2",
@@ -147,6 +149,7 @@
         "colour_slot": 0,
         "id": "id-6",
         "name": "Example Current Account",
+        "note": "Example account for daily costs",
         "owners": [
           {
             "person": "id-2",
@@ -270,6 +273,7 @@
         "colour_slot": 2,
         "id": "id-12",
         "name": "Example Student Loan",
+        "note": "Example loan with a low interest rate",
         "opening_amount": "8000.00",
         "opening_date": "2000-01-01",
         "owners": [
@@ -378,6 +382,7 @@
         "colour_slot": 0,
         "id": "id-9",
         "name": "Example House",
+        "note": "Example house with a garden",
         "owners": [
           {
             "person": "id-2",

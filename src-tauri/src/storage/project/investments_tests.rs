@@ -9,6 +9,7 @@ fn account(project: &mut Project, name: &str, period: &str) -> crate::domain::In
     project
         .investments_mut()
         .create_account(&InvestmentAccountInput {
+            note: None,
             name: name.to_owned(),
             period: Some(period.to_owned()),
         })

@@ -35,6 +35,7 @@ pub use settlement::{OpenDebt, Origin, Outcome, Settlement};
 pub use statement::{parse_period, DebtStatement, DebtStatementPrefill};
 pub use totals::DebtYearlyTotal;
 
+use crate::domain::common::typed_record_note;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::common::{Note, Period};
@@ -59,11 +60,12 @@ impl Debts {
     /// Returns the name errors of REQ-2, `DebtPeriodUnsupported` or the
     /// `DebtOpening*` errors of REQ-30 and REQ-31.
     pub fn create_debt(&mut self, input: &DebtInput) -> Result<Debt, DomainError> {
+        let note = typed_record_note(input.note.as_deref())?;
         let valid = series::validate_identity::<Self>(&input.name, input.period.as_deref())?;
         self.check_name_free(&valid.name, None)?;
         let (opening_date, opening_amount) =
             opening::parse_opening(&input.opening_date, &input.opening_amount)?;
-        let debt = Debt::new(
+        let mut debt = Debt::new(
             DebtId::new(),
             valid.name,
             valid.period.unwrap_or_default(),
@@ -71,6 +73,7 @@ impl Debts {
             opening_date,
             opening_amount,
         );
+        debt.note = note.unwrap_or_default();
         self.debts.push(debt.clone());
         Ok(debt)
     }
@@ -85,6 +88,7 @@ impl Debts {
     /// `DebtSettledLocked`, `DebtPeriodLocked`, the `DebtOpening*` errors,
     /// `DebtClosingBeforeOpening` or `DebtDatesExcludeStatements`.
     pub fn update_debt(&mut self, id: DebtId, input: &DebtInput) -> Result<Debt, DomainError> {
+        let note = typed_record_note(input.note.as_deref())?;
         let valid = series::validate_identity::<Self>(&input.name, input.period.as_deref())?;
         let (opening_date, opening_amount) =
             opening::parse_opening(&input.opening_date, &input.opening_amount)?;
@@ -99,6 +103,9 @@ impl Debts {
         let debt = self.account_mut(id)?;
         debt.name = valid.name;
         debt.period = period;
+        if let Some(note) = note {
+            debt.note = note;
+        }
         Ok(debt.clone())
     }
 

@@ -356,6 +356,7 @@ fn test_csd005_ac_28_8_a_move_is_an_unsaved_change() {
     let account = project
         .investments_mut()
         .create_account(&InvestmentAccountInput {
+            note: None,
             name: "Example Brokerage".to_owned(),
             period: Some("Monthly".to_owned()),
         })

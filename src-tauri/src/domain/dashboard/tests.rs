@@ -31,6 +31,7 @@ fn period(text: &str) -> Period {
 fn job(data: &mut ProjectData, yearly: bool) -> crate::domain::income::JobId {
     data.income
         .create_job(&JobInput {
+            note: None,
             employer: "Example Employer".to_owned(),
             title: None,
             start_date: Some("01/01/2020".to_owned()),
@@ -77,6 +78,7 @@ fn bank(data: &mut ProjectData, name: &str, yearly: bool, entries: &[(&str, &str
     let id = data
         .bank_accounts
         .create_account(&BankInput {
+            note: None,
             name: name.to_owned(),
             period: Some(if yearly { "Yearly" } else { "Monthly" }.to_owned()),
         })
@@ -98,6 +100,7 @@ fn investment(data: &mut ProjectData, entries: &[(&str, &str)]) {
     let id = data
         .investments
         .create_account(&InvestmentInput {
+            note: None,
             name: "Example Brokerage".to_owned(),
             period: Some("Monthly".to_owned()),
         })
@@ -142,6 +145,7 @@ fn house(data: &mut ProjectData, bought: &str, sold: Option<&str>, valuations: &
     let id = data
         .houses
         .create_house(&HouseInput {
+            note: None,
             name: format!("Example House {bought}"),
             period: Some("Monthly".to_owned()),
             purchase_date: Some(bought.to_owned()),

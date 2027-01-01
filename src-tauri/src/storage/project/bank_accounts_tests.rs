@@ -10,6 +10,7 @@ fn account(project: &mut Project, name: &str, period: &str) -> BankAccountId {
     project
         .bank_accounts_mut()
         .create_account(&BankAccountInput {
+            note: None,
             name: name.to_owned(),
             period: Some(period.to_owned()),
         })
@@ -85,6 +86,7 @@ fn test_csd009_ac_23_4_the_other_sections_are_untouched() {
     project
         .investments_mut()
         .create_account(&crate::domain::InvestmentAccountInput {
+            note: None,
             name: "Example Brokerage".to_owned(),
             period: None,
         })

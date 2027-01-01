@@ -3428,6 +3428,7 @@
         "latest_balance": "2500.50",
         "latest_period": "2026-08",
         "name": "Example Current Account",
+        "note": "Example account for daily costs",
         "period": "Monthly"
       },
       {
@@ -3672,6 +3673,7 @@
         "latest_balance": "7000.00",
         "latest_period": "2026",
         "name": "Example Student Loan",
+        "note": "Example loan with a low interest rate",
         "opening_amount": "8000.00",
         "opening_date": "2000-01-01",
         "period": "Yearly",
@@ -3868,6 +3870,7 @@
           }
         ],
         "name": "Example House",
+        "note": "Example house with a garden",
         "period": "Monthly",
         "purchase_amount": "250000.00",
         "purchase_date": "2024-03-15",
@@ -3903,6 +3906,7 @@
         "latest_balance": "12000.00",
         "latest_period": "2026-08",
         "name": "Example Brokerage",
+        "note": "Example index funds only",
         "period": "Monthly",
         "statement_count": 3
       },
@@ -3971,6 +3975,7 @@
       "end_date": null,
       "entry_count": 4,
       "id": "id-9",
+      "note": "Example contract of 36 hours a week",
       "period": "Monthly",
       "start_date": "2024-01-01",
       "title": "Engineer"

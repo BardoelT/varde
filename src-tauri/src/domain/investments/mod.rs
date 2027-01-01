@@ -26,6 +26,7 @@ pub use overview::InvestmentsOverview;
 pub use statement::{InvestmentStatement, InvestmentStatementPrefill};
 pub use totals::InvestmentYearlyTotal;
 
+use crate::domain::common::typed_record_note;
 use crate::domain::money::Money;
 use serde::{Deserialize, Serialize};
 
@@ -51,6 +52,7 @@ impl Investments {
         &mut self,
         input: &InvestmentAccountInput,
     ) -> Result<InvestmentAccount, DomainError> {
+        let note = typed_record_note(input.note.as_deref())?;
         let valid = series::validate_identity::<Self>(&input.name, input.period.as_deref())?;
         self.check_name_free(&valid.name, None)?;
         let account = InvestmentAccount {
@@ -58,6 +60,7 @@ impl Investments {
             name: valid.name,
             period: valid.period.unwrap_or_default(),
             exclude_box3: false,
+            note: note.unwrap_or_default(),
         };
         self.accounts.push(account.clone());
         Ok(account)
@@ -74,6 +77,7 @@ impl Investments {
         id: InvestmentAccountId,
         input: &InvestmentAccountInput,
     ) -> Result<InvestmentAccount, DomainError> {
+        let note = typed_record_note(input.note.as_deref())?;
         let valid = series::validate_identity::<Self>(&input.name, input.period.as_deref())?;
         let current = self.account(id)?.period;
         self.check_name_free(&valid.name, Some(id))?;
@@ -82,6 +86,9 @@ impl Investments {
         let account = self.account_mut(id)?;
         account.name = valid.name;
         account.period = period;
+        if let Some(note) = note {
+            account.note = note;
+        }
         Ok(account.clone())
     }
 

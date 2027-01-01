@@ -3,8 +3,8 @@ id: CSD-011
 title: Debts
 status: approved
 owner: Thijs Bardoel
-version: 3.7
-last_updated: 30/12/2026
+version: 3.8
+last_updated: 01/01/2027
 related: [CSD-000, CSD-002, CSD-003, CSD-004, CSD-005, CSD-009, CSD-012, CSD-018, CSD-020, CSD-024, CSD-026, CSD-035, CSD-041]
 ---
 
@@ -39,7 +39,7 @@ The app tracks wealth, but has no view of what the user owes: a mortgage, a stud
 - NG-5: Money owed to the user.
 - NG-6: Data fetched from a lender, and import of statements (CSV, PDF, lender export).
 - NG-7: Archiving a debt. A debt at 0.00 stays a normal row, marked Repaid (REQ-26). (Marking it Repaid or Cancelled on the sale of its house is CSD-026.)
-- NG-8: Lender identifiers and other details: an account or contract number, a lender name apart from the name of the debt, a debt type other than the category of CSD-020 (Mortgage, Loan, Scholarship, Other), and a note on the debt itself.
+- NG-8: Lender identifiers and other details: an account or contract number, a lender name apart from the name of the debt, a debt type other than the category of CSD-020 (Mortgage, Loan, Scholarship, Other). (A note on the debt is CSD-045.)
 - NG-9: A currency per debt. All amounts are in the project currency (CSD-003).
 - NG-10: Individual payments and negative balances. (A stored original amount is no longer excluded since v3.0: it is the opening amount, REQ-30.)
 - NG-11: Aligning the latest balances of different debts to one date, or estimating a balance for a period without a statement.
@@ -1535,6 +1535,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-3: (resolved 04/11/2026) The Opening rows are listed in the Statements table below the statements, and count as entries of the table: "No balances yet." shows only while the table holds at most one row (REQ-21, REQ-33).
 
 ## 9. Changelog
+- 3.8 (01/01/2027): an item can have a note (CSD-045, GitHub issue 68): NG-8 no longer excludes it. Approved by the owner.
 - 3.7 (30/12/2026): A button "Active only" hides inactive debts from the Debts list (new REQ-37, AC-37.1 to AC-37.3); the rows of `list_debts` carry `active`. GitHub issue 124 and the grill-me interview of 30/12/2026; approved by the owner.
 - 3.6 (23/12/2026): Wording (GitHub issue 132): the tabs, buttons and messages on screen say "Balances" for investments, bank accounts and debts, and "Entries" for income. Approved by the owner.
 - 3.5 (20/12/2026): Household (CSD-041, GitHub issue 18): debts have owner shares (new REQ-35) and the page follows the person filter (new REQ-36). Back to `draft` until re-approved.

@@ -187,6 +187,10 @@
   padding: 11px 20px;
 }
 .job-name { font-size: 14px; font-weight: 600; }
+/* The note of a house, debt, account or job: on its own line, only while the item is open (CSD-045 REQ-3). */
+.item-note { display: none; }
+.section[data-view="item"] .job-row { flex-wrap: wrap; }
+.section[data-view="item"] .item-note { display: block; order: 1; flex-basis: 100%; font-size: 13px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 .badge { display: inline-block; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; font-size: 11px; color: var(--muted); }
 .debt-choice { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-weight: 400; }
 .settle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--border); }

@@ -19,6 +19,7 @@ The left pane groups the pages as **Overview**, **Cashflow**, **Wealth**, **Liab
 - **Net worth:** one chart of your overall financial state: a stacked bar per year with houses, investments and cash above the zero line and debts below it, and a marker at the net worth. Every figure is the one the chart of its own area shows. A year without a record in an area counts as 0.00 there (only investments carry their last statement forward), so a forgotten year-end entry shows as a dip in net worth.
 - **Ratios:** one table with the years as columns: total income, how much of it became wealth (bank increase, investment net deposits and debt repaid), the growth of the investments and of the total wealth, and the disposable income with its share of the income. For Dutch households in euros, the page can also compare your wealth on 1 January with the box 3 tax-free amount (turn it on in Settings); it is an indication, not tax advice.
 - **Transactions:** import the transactions of a bank export (Knab CSV or ABN AMRO TAB) into an account of your own naming, have each one categorised by simple rules you control, and browse, filter and correct them. Its chart shows what you spent per category. Transactions are kept in the project file and are never part of net worth.
+- **Notes:** a free-text note on a job, house, debt, bank account or investment account, shown when you open it.
 - **Filters:** the tables can be narrowed by account, category or period.
 - **Undo and redo:** ⌘Z and ⇧⌘Z undo and redo changes to the project during the session.
 - **Settings:** the currency (EUR, USD or GBP) of the whole project, the theme (System, Light or Dark), the language (English or Dutch), the number format, Discrete mode (hides every amount, for showing the app to someone), Autosave, and updates. Changing the currency does not convert any amount.
@@ -218,6 +219,7 @@ Behaviour is defined in Capability Specification Documents in [`docs/csd/`](docs
 | [CSD-042](docs/csd/CSD-042-fewer-tabs-update-and-setup.md) | Landing pages without tabs, one Charts page, Update and Setup |
 | [CSD-043](docs/csd/CSD-043-privacy.md) | Privacy |
 | [CSD-044](docs/csd/CSD-044-box3.md) | Box 3 |
+| [CSD-045](docs/csd/CSD-045-record-notes.md) | Notes on records |
 
 Only specs with `status: approved` are implemented; check a spec's status before relying on it. Tests reference acceptance criteria in their names, for example `test_csd002_ac_1_1_...` (Rust) and `test_csd024_ac_3_1_...` (DOM tests).
 

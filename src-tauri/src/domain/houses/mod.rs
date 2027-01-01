@@ -76,6 +76,7 @@ impl Houses {
             purchase_amount: valid.purchase_amount,
             sale: valid.sale,
             second_home: false,
+            note: valid.note.unwrap_or_default(),
         };
         self.houses.push(house.clone());
         Ok(house)
@@ -103,6 +104,9 @@ impl Houses {
         updated.purchase_date = valid.purchase_date;
         updated.purchase_amount = valid.purchase_amount;
         updated.sale = valid.sale;
+        if let Some(note) = valid.note {
+            updated.note = note;
+        }
         if self
             .valuations
             .iter()

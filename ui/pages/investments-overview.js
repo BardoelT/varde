@@ -37,6 +37,7 @@ function renderAccounts(overview) {
         meta: account.period,
         tag: shareTag(ownersById[account.id]),
         amount: latestAmount(account.latest_balance, account.latest_period),
+        note: account.note,
         edit: { label: t('Edit {name}', { name: account.name }), onClick: () => openAccountDialog(account) },
         remove: { label: t('Delete {name}', { name: account.name }), onClick: () => deleteAccount(account) },
       }),
@@ -162,6 +163,7 @@ function openAccountDialog(account) {
       form.elements.period.disabled = locked;
       setHint('account-period-hint', locked);
       if (account) {
+        form.elements.note.value = account.note ?? '';
         form.elements.name.value = account.name;
         form.elements.period.value = account.period;
       }
@@ -173,7 +175,7 @@ function openAccountDialog(account) {
 
 function submitAccount() {
   const form = $('account-form');
-  const input = { name: form.elements.name.value };
+  const input = { name: form.elements.name.value, note: form.elements.note.value };
   if (!form.elements.period.disabled) {
     input.period = form.elements.period.value;
   }

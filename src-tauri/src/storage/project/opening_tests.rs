@@ -13,6 +13,7 @@ use crate::domain::houses::linking::{self, DebtFormInput};
 fn debt_form(date: &str, amount: &str) -> DebtFormInput {
     DebtFormInput {
         debt: DebtInput {
+            note: None,
             name: "Example Mortgage".to_owned(),
             period: None,
             opening_date: date.to_owned(),

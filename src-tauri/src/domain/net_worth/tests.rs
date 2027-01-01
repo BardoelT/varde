@@ -42,6 +42,7 @@ fn add_investment(data: &mut ProjectData, at: &str, amount: &str) {
         None => {
             data.investments
                 .create_account(&InvestmentInput {
+                    note: None,
                     name: "Example Brokerage".to_owned(),
                     period: Some("Yearly".to_owned()),
                 })
@@ -64,6 +65,7 @@ fn add_cash(data: &mut ProjectData, at: &str, amount: &str) {
     let id = data
         .bank_accounts
         .create_account(&BankInput {
+            note: None,
             name: "Example Bank".to_owned(),
             period: Some("Yearly".to_owned()),
         })
@@ -149,6 +151,7 @@ fn test_csd017_ac_2_2_accounts_without_records_give_no_years() {
     let mut data = ProjectData::default();
     data.bank_accounts
         .create_account(&BankInput {
+            note: None,
             name: "Example Bank".to_owned(),
             period: None,
         })
@@ -287,6 +290,7 @@ fn test_csd019_ac_11_1_net_worth_drops_a_sold_house() {
     let id = data
         .houses
         .create_house(&HouseInput {
+            note: None,
             name: "Example House".to_owned(),
             period: Some("Yearly".to_owned()),
             purchase_date: Some("15/03/2024".to_owned()),
@@ -312,6 +316,7 @@ fn add_named_cash(data: &mut ProjectData, name: &str, at: &str, amount: &str) {
     let id = data
         .bank_accounts
         .create_account(&BankInput {
+            note: None,
             name: name.to_owned(),
             period: Some("Yearly".to_owned()),
         })

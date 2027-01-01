@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use time::macros::format_description;
 use time::Date;
 
-use crate::domain::common::{ColourSlot, Id, IdKind, PayPeriod};
+use crate::domain::common::{typed_record_note, ColourSlot, Id, IdKind, Note, PayPeriod};
 use crate::domain::error::DomainError;
 
 const MAX_TEXT_CHARS: usize = 200;
@@ -48,6 +48,9 @@ pub struct Job {
     /// The colour of the job in the income insights, 0 to 7; given at creation
     /// and kept for the life of the job (CSD-001 REQ-33).
     pub colour_slot: ColourSlot,
+    /// Free text about it, empty when there is none (CSD-045).
+    #[serde(default, skip_serializing_if = "Note::is_empty")]
+    pub note: Note,
 }
 
 /// Job fields as typed by the user, before validation.
@@ -68,6 +71,9 @@ pub struct JobInput {
     /// `None` means Monthly when creating and "unchanged" when editing.
     #[serde(default)]
     pub period: Option<String>,
+    /// `None` means empty when creating and "unchanged" when editing.
+    #[serde(default)]
+    pub note: Option<String>,
 }
 
 pub(super) struct ValidJob {
@@ -76,6 +82,7 @@ pub(super) struct ValidJob {
     pub(super) start_date: Date,
     pub(super) end_date: Option<Date>,
     pub(super) period: Option<PayPeriod>,
+    pub(super) note: Option<Note>,
 }
 
 impl JobInput {
@@ -102,7 +109,9 @@ impl JobInput {
         if end_date.is_some_and(|end| end < start_date) {
             return Err(DomainError::JobEndBeforeStart);
         }
+        let note = typed_record_note(self.note.as_deref())?;
         Ok(ValidJob {
+            note,
             employer: employer.to_owned(),
             title: title.map(str::to_owned),
             start_date,

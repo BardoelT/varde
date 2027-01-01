@@ -1,4 +1,4 @@
-//! The optional plain-text note of a statement, entry or valuation.
+//! The optional plain-text note of a statement, entry, valuation or of a record itself.
 
 use serde::{Deserialize, Serialize};
 
@@ -24,9 +24,25 @@ impl Note {
         Ok(Self(text.to_owned()))
     }
 
+    /// Whether there is no text.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
     /// The note text.
     #[must_use]
     pub fn as_str(&self) -> &str {
         &self.0
     }
+}
+
+/// The note typed for a house, debt, account or job; `None` leaves it as it is
+/// (CSD-045 REQ-1, REQ-2).
+///
+/// # Errors
+/// Returns `RecordNoteTooLong` above 2,000 characters.
+pub(crate) fn typed_record_note(text: Option<&str>) -> Result<Option<Note>, DomainError> {
+    text.map(|text| Note::new(text).map_err(|_| DomainError::RecordNoteTooLong))
+        .transpose()
 }

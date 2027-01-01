@@ -12,6 +12,7 @@ fn saved_with_choices(dir: &TempDir) -> std::path::PathBuf {
     let id = project
         .bank_accounts_mut()
         .create_account(&BankAccountInput {
+            note: None,
             name: "Example Bank".to_owned(),
             period: None,
         })

@@ -136,7 +136,7 @@ fn build_example_project(app: &Harness) {
 fn add_income(app: &Harness) {
     let monthly = app.ok(
         "create_job",
-        json!({ "input": { "employer": "Example Employer", "title": "Engineer", "start_date": "01/01/2024" } }),
+        json!({ "input": { "employer": "Example Employer", "title": "Engineer", "start_date": "01/01/2024", "note": "Example contract of 36 hours a week" } }),
     );
     for (year, month) in months((2024, 1), (2026, 10), 1) {
         let gross = match year {
@@ -196,7 +196,7 @@ fn add_income(app: &Harness) {
 fn add_investments(app: &Harness) {
     let brokerage = app.ok(
         "create_investment_account",
-        json!({ "input": { "name": "Example Brokerage", "period": "Monthly" } }),
+        json!({ "input": { "name": "Example Brokerage", "period": "Monthly", "note": "Example index funds only" } }),
     );
     for (index, month) in (0_i64..).zip(months((2023, 1), (2026, 10), 3)) {
         let (deposits, note) = match index {
@@ -242,7 +242,7 @@ fn add_investments(app: &Harness) {
 fn add_bank_accounts(app: &Harness) {
     let current = app.ok(
         "create_bank_account",
-        json!({ "input": { "name": "Example Current Account", "period": "Monthly" } }),
+        json!({ "input": { "name": "Example Current Account", "period": "Monthly", "note": "Example account for daily costs" } }),
     );
     for (index, month) in (0_i64..).zip(months((2023, 1), (2026, 10), 1)) {
         let (balance, note) = if month == (2023, 3) {
@@ -323,6 +323,12 @@ fn add_expenses(app: &Harness) {
     }
 }
 
+/// The same form input with a note of its own.
+fn noted(mut input: Value, note: &str) -> Value {
+    input["note"] = Value::from(note);
+    input
+}
+
 fn debt_input(
     name: &str,
     period: &str,
@@ -346,7 +352,7 @@ fn debt_input(
 fn add_houses_and_debts(app: &Harness) {
     let sold = app.ok(
         "create_house",
-        json!({ "input": { "name": "Example House", "period": "Monthly", "purchase_date": "15/03/2023", "purchase_amount": "250000.00" } }),
+        json!({ "input": { "name": "Example House", "period": "Monthly", "purchase_date": "15/03/2023", "purchase_amount": "250000.00", "note": "Example house with a garden" } }),
     );
     let held = app.ok(
         "create_house",
@@ -423,7 +429,7 @@ fn add_houses_and_debts(app: &Harness) {
 fn add_debts_without_a_house(app: &Harness) {
     let student = app.ok(
         "create_debt",
-        json!({ "input": debt_input("Example Student Loan", "Yearly", "Scholarship", "01/01/2023", 12_000, &Value::Null) }),
+        json!({ "input": noted(debt_input("Example Student Loan", "Yearly", "Scholarship", "01/01/2023", 12_000, &Value::Null), "Example loan with a low interest rate") }),
     );
     for (year, balance) in [
         ("2023", 10_000),

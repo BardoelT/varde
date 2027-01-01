@@ -52,6 +52,7 @@ function renderHouses(overview) {
         meta: holdingText(house),
         tag: shareTag(ownersById[house.id]),
         amount: latestAmount(house.latest_value, house.latest_period),
+        note: house.note,
         edit: { label: t('Edit {name}', { name: house.name }), onClick: () => openHouseDialog(house) },
         remove: { label: t('Delete {name}', { name: house.name }), onClick: () => deleteHouse(house) },
       }),
@@ -177,6 +178,7 @@ function openHouseDialog(house) {
       form.elements.period.disabled = locked;
       setHint('house-period-hint', locked);
       if (house) {
+        form.elements.note.value = house.note ?? '';
         form.elements.name.value = house.name;
         form.elements.period.value = house.period;
         form.elements.purchase_date.value = formatDate(house.purchase_date);
@@ -199,6 +201,7 @@ function submitHouse() {
     purchase_amount: form.elements.purchase_amount.value,
     sell_date: form.elements.sell_date.value,
     sell_amount: form.elements.sell_amount.value,
+    note: form.elements.note.value,
   };
   if (!form.elements.period.disabled) {
     input.period = form.elements.period.value;

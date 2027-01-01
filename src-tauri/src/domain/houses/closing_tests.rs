@@ -20,6 +20,7 @@ fn code<T>(result: Result<T, DomainError>) -> &'static str {
 
 fn house_input(name: &str, sold: Option<(&str, &str)>) -> HouseInput {
     HouseInput {
+        note: None,
         name: name.to_owned(),
         period: Some("Monthly".to_owned()),
         purchase_date: Some("15/03/2024".to_owned()),
@@ -148,6 +149,7 @@ impl<'a> Save<'a> {
         let (opening_date, opening_amount) = self.opening.unwrap_or(("01/01/2000", "200000.00"));
         let mut form = DebtFormInput {
             debt: DebtInput {
+                note: None,
                 name: self.name.map_or_else(|| debt.name.clone(), str::to_owned),
                 period: None,
                 opening_date: opening_date.to_owned(),

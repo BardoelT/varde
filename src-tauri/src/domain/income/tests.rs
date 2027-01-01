@@ -10,6 +10,7 @@ fn today() -> YearMonth {
 
 fn input(employer: &str, start: &str, end: &str) -> JobInput {
     JobInput {
+        note: None,
         employer: employer.to_owned(),
         title: None,
         start_date: Some(start.to_owned()),

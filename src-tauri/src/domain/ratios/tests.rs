@@ -25,6 +25,7 @@ fn add_income(data: &mut ProjectData, year: &str, gross: &str) {
     let job = data
         .income
         .create_job(&JobInput {
+            note: None,
             employer: "Example Employer".to_owned(),
             title: None,
             start_date: Some("01/01/2020".to_owned()),
@@ -59,6 +60,7 @@ fn add_bank(data: &mut ProjectData, name: &str, entries: &[(&str, &str)]) {
     let id = data
         .bank_accounts
         .create_account(&BankInput {
+            note: None,
             name: name.to_owned(),
             period: Some("Yearly".to_owned()),
         })
@@ -81,6 +83,7 @@ fn add_investment(data: &mut ProjectData, statements: &[(&str, &str, &str)]) {
     let id = data
         .investments
         .create_account(&InvestmentInput {
+            note: None,
             name: "Example Brokerage".to_owned(),
             period: Some("Yearly".to_owned()),
         })

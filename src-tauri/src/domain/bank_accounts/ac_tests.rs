@@ -15,6 +15,7 @@ fn period(text: &str) -> Period {
 fn account(banks: &mut BankAccounts, name: &str, kind: &str) -> BankAccountId {
     banks
         .create_account(&BankAccountInput {
+            note: None,
             name: name.to_owned(),
             period: Some(kind.to_owned()),
         })

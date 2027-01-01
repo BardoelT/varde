@@ -3,8 +3,8 @@ id: CSD-002
 title: Project file (save, open, new)
 status: approved
 owner: Thijs Bardoel
-version: 3.10
-last_updated: 31/12/2026
+version: 3.11
+last_updated: 01/01/2027
 related: [CSD-001, CSD-003, CSD-004, CSD-005, CSD-008, CSD-009, CSD-011, CSD-013, CSD-015, CSD-017, CSD-018, CSD-019, CSD-020, CSD-022, CSD-024, CSD-026, CSD-027, CSD-032, CSD-034, CSD-037, CSD-038, CSD-040, CSD-041]
 ---
 
@@ -1323,7 +1323,7 @@ Scenario: The first save writes version 10
 ```
 
 **REQ-42: A version 9 file is upgraded on opening** *(event-driven)*
-When the user opens a project file with `format_version` 9, the app shall open it as a version 10 project with box 3 turned off and no box 3 choice on any item (CSD-044), without changing the file on disk and without marking the project unsaved, and the next save shall write it as version 10 after the backup copy of REQ-28. A file below version 10 that has `box3`, `box3_without_partner`, `exclude_box3` or `second_home` is invalid (REQ-17). Version 10 adds these as optional fields: the two settings, `exclude_box3` on a bank account, investment account or debt, and `second_home` on a house; each is written only when true.
+When the user opens a project file with `format_version` 9, the app shall open it as a version 10 project with box 3 turned off and no box 3 choice on any item (CSD-044), without changing the file on disk and without marking the project unsaved, and the next save shall write it as version 10 after the backup copy of REQ-28. A file below version 10 that has `box3`, `box3_without_partner`, `exclude_box3` or `second_home`, or a `note` on an account, house, debt or job, is invalid (REQ-17). Version 10 adds these as optional fields: the two settings, `exclude_box3` on a bank account, investment account or debt, and `second_home` on a house, each written only when true; and `note` on a bank account, investment account, debt, house or job (CSD-045), written only when not empty.
 
 ```gherkin
 @AC-42.1
@@ -1336,6 +1336,12 @@ Scenario: A version 9 file opens
 @AC-42.2
 Scenario: An older file with a box 3 field
   Given a project file with "format_version" 9 and the setting "box3"
+  When the user opens it
+  Then an error with code "PROJECT_INVALID_FILE" is shown
+
+@AC-42.3
+Scenario: An older file with a note on an item
+  Given a project file with "format_version" 9 and a note on a house
   When the user opens it
   Then an error with code "PROJECT_INVALID_FILE" is shown
 ```
@@ -1424,6 +1430,7 @@ Done means fmt, clippy (`-D warnings`), `cargo test --all-features` and `npm tes
 - OQ-7: (resolved 06/12/2026) Should a version 5 file be upgraded in the app on opening or by the script of REQ-20? In the app, as REQ-30 does for version 4 (REQ-37); the script is not changed.
 
 ## 9. Changelog
+- 3.11 (01/01/2027): version 10 also holds the notes of houses, debts, accounts and jobs (CSD-045): REQ-42 and new AC-42.3. Approved by the owner.
 - 3.10 (31/12/2026): `format_version` 10 adds the box 3 choices (CSD-044, GitHub issue 145): new REQ-42, and the upgrade chain and newer-file examples move up one version; approved by the owner.
 - 3.9 (23/12/2026): `format_version` 9 adds pension savings (CSD-040, GitHub issue 125): new REQ-41, and the upgrade chain and newer-file examples move up one version. Back to `draft` until re-approved.
 - 3.8 (20/12/2026): The project file has `format_version` 8: a `people` section and owners on accounts, investment accounts, houses, debts and jobs (CSD-041, GitHub issue 18). A version 7 file is upgraded in the app on opening (new REQ-39), the household is validated (new REQ-40), and the examples of newer and older files move up by one version. Back to `draft` until re-approved.

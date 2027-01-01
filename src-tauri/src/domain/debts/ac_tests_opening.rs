@@ -17,6 +17,7 @@ fn code<T>(result: Result<T, DomainError>) -> &'static str {
 fn form(name: &str, kind: &str, date: &str, amount: &str) -> DebtFormInput {
     DebtFormInput {
         debt: DebtInput {
+            note: None,
             name: name.to_owned(),
             period: Some(kind.to_owned()),
             opening_date: date.to_owned(),

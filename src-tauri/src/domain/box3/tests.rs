@@ -25,6 +25,7 @@ fn bank(data: &mut ProjectData, name: &str, entries: &[(i32, &str)]) -> BankAcco
     let id = data
         .bank_accounts
         .create_account(&BankAccountInput {
+            note: None,
             name: name.to_owned(),
             period: Some("Yearly".to_owned()),
         })
@@ -75,6 +76,7 @@ fn debt(
 ) -> DebtId {
     let input = DebtFormInput {
         debt: DebtInput {
+            note: None,
             name: name.to_owned(),
             period: Some("Yearly".to_owned()),
             opening_date: "01/01/2020".to_owned(),

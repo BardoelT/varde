@@ -587,6 +587,8 @@ mod investments_tests;
 #[cfg(test)]
 mod job_slots_tests;
 #[cfg(test)]
+mod notes_tests;
+#[cfg(test)]
 mod opening_tests;
 #[cfg(test)]
 mod pension_tests;

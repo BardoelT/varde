@@ -86,6 +86,7 @@ fn test_csd015_ac_24_4_the_other_sections_are_untouched() {
     project
         .bank_accounts_mut()
         .create_account(&crate::domain::bank_accounts::BankAccountInput {
+            note: None,
             name: "Example Current Account".to_owned(),
             period: None,
         })
@@ -93,6 +94,7 @@ fn test_csd015_ac_24_4_the_other_sections_are_untouched() {
     project
         .investments_mut()
         .create_account(&crate::domain::InvestmentAccountInput {
+            note: None,
             name: "Example Brokerage".to_owned(),
             period: None,
         })

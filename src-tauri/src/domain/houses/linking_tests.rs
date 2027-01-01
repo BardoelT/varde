@@ -121,6 +121,7 @@ fn link_with(
 
 fn input(name: &str, sold: (&str, &str)) -> HouseInput {
     HouseInput {
+        note: None,
         name: name.to_owned(),
         period: Some("Monthly".to_owned()),
         purchase_date: Some("15/03/2024".to_owned()),

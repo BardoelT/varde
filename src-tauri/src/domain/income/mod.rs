@@ -61,6 +61,7 @@ impl Income {
             end_date: valid.end_date,
             period: valid.period.unwrap_or_default(),
             colour_slot: next_colour_slot(self.jobs.iter().map(|job| job.colour_slot)),
+            note: valid.note.unwrap_or_default(),
         };
         self.jobs.push(job.clone());
         Ok(job)
@@ -84,6 +85,9 @@ impl Income {
         job.title = valid.title;
         job.start_date = valid.start_date;
         job.end_date = valid.end_date;
+        if let Some(note) = valid.note {
+            job.note = note;
+        }
         Ok(job.clone())
     }
 

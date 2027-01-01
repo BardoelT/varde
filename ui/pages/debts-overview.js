@@ -54,6 +54,7 @@ function renderDebts(overview) {
         meta: [`${t(debt.category)} · ${t(debt.period)}${debt.house_name ? ` · ${debt.house_name}` : ''} `, debtBadge(debt)],
         tag: shareTag(ownersById[debt.id]),
         amount: latestAmount(debt.latest_balance, debt.latest_period),
+        note: debt.note,
         edit: { label: t('Edit {name}', { name: debt.name }), onClick: () => openDebtDialog(debt) },
         remove: { label: t('Delete {name}', { name: debt.name }), onClick: () => deleteDebt(debt) },
       }),
@@ -232,6 +233,7 @@ function openDebtDialog(debt) {
       form.elements.period.disabled = locked;
       setHint('debt-period-hint', locked);
       if (debt) {
+        form.elements.note.value = debt.note ?? '';
         form.elements.name.value = debt.name;
         form.elements.period.value = debt.period;
         form.elements.category.value = debt.category;
@@ -277,6 +279,7 @@ function submitDebt() {
     house_id: ['Mortgage', 'Loan'].includes(category) ? form.elements.house_id.value : '',
     opening_date: form.elements.opening_date.value,
     opening_amount: form.elements.opening_amount.value,
+    note: form.elements.note.value,
     closing: {
       date: form.elements.closing_date.value,
       amount: form.elements.closing_amount.value,

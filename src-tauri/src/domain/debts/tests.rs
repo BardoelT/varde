@@ -86,6 +86,7 @@ fn update(
 fn opened(debts: &mut Debts, name: &str, date: &str, amount: &str) -> DebtId {
     debts
         .create_debt(&DebtInput {
+            note: None,
             name: name.to_owned(),
             period: Some("Monthly".to_owned()),
             opening_date: date.to_owned(),

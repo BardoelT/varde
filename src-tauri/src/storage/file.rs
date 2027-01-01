@@ -201,8 +201,9 @@ fn upgrade_in_memory(value: &mut serde_json::Value, version: u64) -> Result<(), 
     Ok(())
 }
 
-/// Whether the file holds any of the box 3 choices.
-fn has_box3_fields(value: &serde_json::Value) -> bool {
+/// Whether the file holds anything that came with version 10: a box 3 choice or a
+/// note on a house, debt, account or job.
+fn has_version_10_fields(value: &serde_json::Value) -> bool {
     let items = |pointer: &str, field: &str| {
         value
             .pointer(pointer)
@@ -215,6 +216,11 @@ fn has_box3_fields(value: &serde_json::Value) -> bool {
         || items("/investments/accounts", "exclude_box3")
         || items("/debts/debts", "exclude_box3")
         || items("/houses/houses", "second_home")
+        || items("/bank_accounts/accounts", "note")
+        || items("/investments/accounts", "note")
+        || items("/debts/debts", "note")
+        || items("/houses/houses", "note")
+        || items("/income/jobs", "note")
 }
 
 /// Gives every transaction account the bank `other` (CSD-002 REQ-37).
@@ -308,8 +314,8 @@ pub(super) fn from_json(text: &str) -> Result<ProjectData, StorageError> {
     if version < 9 && value.pointer("/income/pension_savings").is_some() {
         return Err(StorageError::InvalidFile);
     }
-    // The box 3 choices came with version 10 (CSD-002 REQ-42).
-    if version < 10 && has_box3_fields(&value) {
+    // The box 3 choices and the record notes came with version 10 (CSD-002 REQ-42).
+    if version < 10 && has_version_10_fields(&value) {
         return Err(StorageError::InvalidFile);
     }
     if version < u64::from(FORMAT_VERSION) {
