@@ -36,7 +36,8 @@ test('test_csd044_ac_4_2_a_row_per_year_as_rust_sends_it', async () => {
   const first = app.text(rows(app)[0]);
   assert.match(first, /2027/);
   assert.match(first, /Provisional/);
-  assert.match(first, /Room left/);
+  // Only the number, under its own column (REQ-4).
+  assert.equal(app.text(rows(app)[0].lastElementChild), '41,779.50');
   assert.doesNotMatch(app.text(rows(app)[1]), /Provisional/);
   app.close();
 });

@@ -6,7 +6,6 @@
     "partner_offered": false,
     "years": [
       {
-        "above": false,
         "allowance": "60280.00",
         "assets": [
           {
@@ -43,7 +42,6 @@
           }
         ],
         "deducted": "3100.00",
-        "difference": "41779.50",
         "left_out": [
           {
             "amount": "110000.00",
@@ -53,12 +51,12 @@
           }
         ],
         "provisional": true,
+        "room": "41779.50",
         "threshold": "3900.00",
         "wealth": "18500.50",
         "year": 2027
       },
       {
-        "above": false,
         "allowance": "59357.00",
         "assets": [
           {
@@ -90,7 +88,6 @@
           }
         ],
         "deducted": "4200.00",
-        "difference": "44557.00",
         "left_out": [
           {
             "amount": "260000.00",
@@ -112,12 +109,12 @@
           }
         ],
         "provisional": false,
+        "room": "44557.00",
         "threshold": "3800.00",
         "wealth": "14800.00",
         "year": 2026
       },
       {
-        "above": false,
         "allowance": "57684.00",
         "assets": [
           {
@@ -134,9 +131,9 @@
           }
         ],
         "deducted": "0.00",
-        "difference": "52684.00",
         "left_out": [],
         "provisional": false,
+        "room": "52684.00",
         "threshold": "3800.00",
         "wealth": "5000.00",
         "year": 2025

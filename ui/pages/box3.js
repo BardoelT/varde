@@ -5,6 +5,7 @@ import { $, h, showToast } from '../shared/dom.js';
 import { formatAmount } from '../shared/format.js';
 import { t } from '../shared/i18n.js';
 import { selectedPerson } from '../shared/people.js';
+import { isNegative } from '../shared/yearly-chart.js';
 import { initViews, openView } from '../shared/views.js';
 
 /** The years whose items are shown under their row. */
@@ -73,11 +74,7 @@ function yearRows(row, index, view) {
     h('th', { scope: 'row' }, toggle, row.provisional ? h('span', { class: 'badge' }, t('Provisional')) : null),
     amountCell(row.wealth),
     amountCell(row.allowance),
-    h(
-      'td',
-      { class: `num${row.above ? ' negative' : ''}` },
-      t(row.above ? 'Above by {amount}' : 'Room left {amount}', { amount: formatAmount(row.difference) }),
-    ),
+    h('td', { class: `num${isNegative(row.room) ? ' negative' : ''}` }, formatAmount(row.room)),
   );
   // As in the yearly totals of Income, the whole year line opens and closes it; the button is the keyboard way in.
   main.addEventListener('click', (event) => event.target.closest('button') || toggle.click());

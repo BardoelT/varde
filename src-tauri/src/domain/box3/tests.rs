@@ -133,12 +133,11 @@ fn test_csd044_ac_2_1_a_partner_doubles_the_amounts_and_can_be_turned_off() {
     let view = box3_view(&data, today());
     assert!(view.partner);
     assert_eq!(row(&view, 2025).allowance, money("115368.00"));
-    assert!(!row(&view, 2025).above);
+    assert_eq!(row(&view, 2025).room, money("25368.00"));
     data.settings.box3_without_partner = true;
     let view = box3_view(&data, today());
     assert_eq!(row(&view, 2025).allowance, money("57684.00"));
-    assert!(row(&view, 2025).above);
-    assert_eq!(row(&view, 2025).difference, money("32316.00"));
+    assert_eq!(row(&view, 2025).room, money("-32316.00"));
 }
 
 #[test]

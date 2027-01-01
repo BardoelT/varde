@@ -3,7 +3,7 @@ id: CSD-044
 title: Box 3
 status: approved
 owner: Thijs Bardoel
-version: 0.3
+version: 0.4
 last_updated: 01/01/2027
 related: [CSD-000, CSD-002, CSD-003, CSD-005, CSD-009, CSD-011, CSD-015, CSD-017, CSD-020, CSD-041]
 ---
@@ -68,7 +68,7 @@ Scenario: A setting is saved
 The forms of bank accounts, investment accounts and debts shall offer "Exclude from box 3", and the form of a house "Second home (counts for box 3)", all off by default.
 
 **REQ-4: The years** *(ubiquitous)*
-The table shall hold, newest first, every year from 2018 up to the next 1 January for which the amounts of section 5 are known and a counted item has a balance, with the columns Year, Box 3 wealth, Tax-free amount, and the room left or the amount above it. It looks and works like the yearly totals of Income: the page shows the newest five years, and "See all years" opens all of them with a Back button.
+The table shall hold, newest first, every year from 2018 up to the next 1 January for which the amounts of section 5 are known and a counted item has a balance, with the columns Year, Box 3 wealth, Tax-free amount and Room left. Room left is the tax-free amount minus the wealth, shown as a number alone; it is negative when the wealth is above the tax-free amount. It looks and works like the yearly totals of Income: the page shows the newest five years, and "See all years" opens all of them with a Back button.
 
 ```gherkin
 @AC-4.1
@@ -161,6 +161,7 @@ Amounts per person, in EUR, built into the app and extended with a release. The 
 - OQ-1: The debt threshold of 2018 (3,000) is not confirmed on an official page. Two Belastingdienst pages disagree for 2023: the calculation page states 3,400, which is used, and the return guide 3,200.
 
 ## 9. Changelog
+- 0.4 (01/01/2027): the last column is "Room left" and holds only the number, negative when above the tax-free amount (REQ-4); approved by the owner.
 - 0.3 (01/01/2027): the table moved from the Net worth page to the Ratios page, below the ratios; approved by the owner.
 - 0.2 (31/12/2026): the table follows the yearly totals of Income: rows that open in place, five years on the page and "See all years" (REQ-4, AC-4.3, REQ-8); approved by the owner.
 - 0.1 (31/12/2026): first version, from GitHub issue 145 and the grill-me interview; approved by the owner.

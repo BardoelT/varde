@@ -1,13 +1,11 @@
-// Dutch texts of box 3: the table on Net worth, its settings and the form fields (CSD-044, CSD-022).
+// Dutch texts of box 3: the table on Ratios, its settings and the form fields (CSD-044, CSD-022).
 export default {
   'Box 3': 'Box 3',
   'Box 3 per 1 January': 'Box 3 op 1 januari',
   'Year': 'Jaar',
   'Box 3 wealth': 'Box 3-vermogen',
   'Tax-free amount': 'Heffingsvrij vermogen',
-  'Compared': 'Vergelijking',
-  'Above by {amount}': '{amount} erboven',
-  'Room left {amount}': '{amount} ruimte',
+  'Room left': 'Ruimte',
   'Provisional': 'Voorlopig',
   'Counted': 'Telt mee',
   'Left out': 'Telt niet mee',
@@ -20,7 +18,7 @@ export default {
   'No data yet. The table appears once an account, a second home or a debt has a balance.': 'Nog geen gegevens. De tabel verschijnt zodra een rekening, tweede woning of schuld een saldo heeft.',
   'An indication, not tax advice.': 'Een indicatie, geen belastingadvies.',
   'Show box 3': 'Box 3 tonen',
-  'Compares your wealth with the tax-free amount, on the Net worth page.': 'Vergelijkt je vermogen met het heffingsvrij vermogen, op de pagina Vermogen.',
+  'Compares your wealth with the tax-free amount, on the Ratios page.': 'Vergelijkt je vermogen met het heffingsvrij vermogen, op de pagina Kengetallen.',
   'Fiscal partners': 'Fiscale partners',
   'Doubles the tax-free amount and the debt threshold.': 'Verdubbelt het heffingsvrij vermogen en de schuldendrempel.',
   'Exclude from box 3': 'Uitsluiten van box 3',

@@ -83,10 +83,8 @@ pub struct Box3Year {
     pub wealth: Money,
     /// The tax-free amount of the year.
     pub allowance: Money,
-    /// The distance between the two, never negative.
-    pub difference: Money,
-    /// Whether the wealth is above the tax-free amount.
-    pub above: bool,
+    /// The tax-free amount minus the wealth; negative when the wealth is above it.
+    pub room: Money,
     /// Whether the year before has not ended yet.
     pub provisional: bool,
     /// The bank accounts, investment accounts and second homes counted.
@@ -234,18 +232,12 @@ fn year_of(
         Money::ZERO
     };
     let wealth = total(&lines.assets).saturating_sub(deducted);
-    let above = wealth > allowance;
-    let difference = if above {
-        wealth.saturating_sub(allowance)
-    } else {
-        allowance.saturating_sub(wealth)
-    };
+    let room = allowance.saturating_sub(wealth);
     Box3Year {
         year,
         wealth,
         allowance,
-        difference,
-        above,
+        room,
         provisional,
         assets: lines.assets,
         debts: lines.debts,
